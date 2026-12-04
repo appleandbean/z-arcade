@@ -89,6 +89,43 @@ const Vibe = {
   },
 };
 
+// 게임패드 전체화면: 블루투스·USB 게임패드가 연결돼 있으면 터치 패드를 숨기고 게임 화면을 가득 채운다.
+// 메뉴의 스위치로 끄고 켠다(휴대폰에 저장, 처음에는 켜짐). 게임패드가 끊기면 터치 패드가 다시 나온다.
+const GamepadView = {
+  KEY: "zarcade.gpfull",
+  supported: typeof navigator !== "undefined" && typeof navigator.getGamepads === "function",
+  connected: false,
+  enabled() { try { return localStorage.getItem(this.KEY) !== "0"; } catch { return true; } },
+  check() {
+    let any = false;
+    try { any = this.supported && [...navigator.getGamepads()].some(g => g && g.connected); } catch { /* 무시 */ }
+    this.connected = any;
+    this.apply();
+  },
+  apply() {
+    const on = this.connected && this.enabled();
+    document.querySelectorAll(".play").forEach(p => p.classList.toggle("gp-full", on));
+  },
+  // 메뉴 스위치와 연결. 사용자가 누른 순간이라 브라우저 전체화면도 함께 요청한다.
+  bind(input, noteEl) {
+    this.input = input;
+    input.checked = this.enabled();
+    input.onchange = () => {
+      try { localStorage.setItem(this.KEY, input.checked ? "1" : "0"); } catch { /* 무시 */ }
+      if (input.checked && this.connected) enterFullscreen();
+      this.apply();
+    };
+    if (noteEl) noteEl.textContent = this.supported
+      ? "게임패드를 연결하고 아무 버튼이나 누르면 터치 패드를 숨기고 게임 화면을 크게 보여 줘요."
+      : "이 브라우저는 게임패드를 지원하지 않아요.";
+    this.check();
+  },
+};
+if (GamepadView.supported) {
+  window.addEventListener("gamepadconnected", () => GamepadView.check());
+  window.addEventListener("gamepaddisconnected", () => GamepadView.check());
+}
+
 // 기종: EmulatorJS 코어 이름, 기본 버튼 배치, 최대 인원, 시스템 버튼 이름
 const SYSTEMS = {
   arcade: { name: "오락실 (FBNeo)", core: "fbneo", layout: "arcade4", players: 4, selectLabel: "동전", startLabel: "시작", exts: ["zip", "7z"] },
@@ -105,7 +142,8 @@ const ARCADE_PRESETS = {
   tmht24pe: { title: "터틀즈 인 타임 (4인 유럽판)", players: 4, layout: "arcade2", bootReset: true, startBits: [RP.A] },
   tmnt22pu: { title: "터틀즈 인 타임 (2인 미국판)", players: 2, layout: "arcade2", bootReset: true },
   tmht22pe: { title: "터틀즈 인 타임 (2인 유럽판)", players: 2, layout: "arcade2", bootReset: true },
-  tmnt: { title: "닌자거북이 (4인)", players: 4, layout: "arcade2" },
+  tmnt: { title: "닌자거북이 (4인)", players: 4, layout: "arcade2", bootReset: true },
+  vendetta: { title: "벤데타 (4인)", players: 4, layout: "arcade2", bootReset: true },
   ssriders: { title: "선셋 라이더스 (4인)", players: 4, layout: "arcade2", bootReset: true },
   simpsons: { title: "심슨 가족 (4인)", players: 4, layout: "arcade2", bootReset: true },
   xmen: { title: "엑스맨 (4인)", players: 4, layout: "arcade2", bootReset: true },
@@ -124,8 +162,58 @@ const PLAYER_COLORS = ["#4cc9f0", "#ff9f1c", "#b388ff", "#ff4d6d"];
 const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const PEER_PREFIX = "zarcade-v1-";
 
-// 연결 설정(PeerJS 기본 STUN/TURN 사용). 연결 중개는 PeerJS 공개 서버를 쓴다.
-const PEER_OPTIONS = { debug: 1 };
+// 연결 설정. 연결 중개(신호)는 PeerJS 공개 서버를 쓴다.
+// PeerJS 기본 TURN(eu-0/us-0.turn.peerjs.com)은 주소가 사라져 쓸 수 없으므로 ICE 설정을 직접 넣는다.
+// STUN(공인 주소 확인)은 공개 서버, TURN(중계)은 js/turn.js 에서 넣는다.
+const STUN_SERVERS = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"] }];
+let iceCache = null; // { servers, hasTurn, until }
+
+function normalizeIce(list) {
+  const out = [];
+  for (const s of Array.isArray(list) ? list : list ? [list] : []) {
+    if (!s || !s.urls) continue;
+    // 브라우저가 막는 53번 포트 주소는 뺀다(시간만 끈다)
+    const urls = (Array.isArray(s.urls) ? s.urls : [s.urls])
+      .filter(u => typeof u === "string" && /^(stun|turns?):/i.test(u) && !/:53(\?|$)/.test(u));
+    if (!urls.length) continue;
+    const e = { urls };
+    if (s.username) e.username = String(s.username);
+    if (s.credential) e.credential = String(s.credential);
+    out.push(e);
+  }
+  return out;
+}
+
+async function turnServers() {
+  if (iceCache && iceCache.until > Date.now()) return iceCache.servers;
+  let servers = normalizeIce(window.ZARCADE_TURN);
+  let fetched = true;
+  const url = window.ZARCADE_TURN_URL;
+  if (url) {
+    fetched = false;
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 5000);
+    try {
+      const r = await fetch(url, { signal: ctl.signal, cache: "no-store" });
+      if (r.ok) {
+        const j = await r.json();
+        servers = servers.concat(normalizeIce(j && j.iceServers !== undefined ? j.iceServers : j));
+        fetched = true;
+      }
+    } catch (e) { console.warn("TURN 설정을 받지 못함", e); }
+    clearTimeout(timer);
+  }
+  const hasTurn = servers.some(s => s.urls.some(u => /^turns?:/i.test(u)));
+  // 받기에 실패했으면 1분 뒤 다시 시도, 성공했으면 30분 동안 재사용
+  iceCache = { servers, hasTurn, until: Date.now() + (fetched ? 30 * 60e3 : 60e3) };
+  return servers;
+}
+function turnReady() { return !!(iceCache && iceCache.hasTurn); }
+
+async function peerOptions() {
+  const servers = await turnServers();
+  return { debug: 1, config: { iceServers: STUN_SERVERS.concat(servers), sdpSemantics: "unified-plan" } };
+}
 
 function randomCode(n = 4) {
   const a = new Uint32Array(n);
@@ -160,14 +248,41 @@ function fileExt(name) {
 }
 function guessSystem(fileName) {
   const ext = fileExt(fileName);
+  // zip·7z 는 확장자로 기종을 알 수 없으므로 4인 게임 목록(games4p.js)의 콘솔 게임 이름과 먼저 맞춰 본다
+  if (ext === "zip" || ext === "7z") {
+    const g = typeof GAMES_4P !== "undefined" ? GAMES_4P : {};
+    const base = fileBase(fileName);
+    for (const k of ["snes", "nes"]) if ((g[k] || {})[base]) return k;
+  }
   for (const [k, s] of Object.entries(SYSTEMS)) if (s.exts.includes(ext)) return k;
   return "arcade";
 }
 // 게임 설정 최종 결정: { system, core, layoutKey, layout, players, title, selectLabel, startLabel }
+// 콘솔 4인 주변기기를 켜는 RetroArch 설정(컨트롤러 포트 장치 번호는 각 코어 소스 기준)
+//  multitap: snes9x 2번 포트에 슈퍼 멀티탭((1<<8)|JOYPAD = 257) → 2P~5P
+//  fourscore: fceumm 3·4번 포트를 게임패드(SUBCLASS(JOYPAD,1) = 513)로 → NES 포스코어 켜짐
+//  fc4: fceumm 확장 포트를 패미컴 4인 어댑터(SUBCLASS(JOYPAD,2) = 769)로
+const DEVICE_CFG = {
+  multitap: "input_libretro_device_p2 = 257\n",
+  fourscore: "input_libretro_device_p3 = 513\ninput_libretro_device_p4 = 513\n",
+  fc4: "input_libretro_device_p5 = 769\n",
+};
+// RetroArch 1.21(EmulatorJS)은 retroarch.cfg 의 input_libretro_device_pN 을 읽기만 하고 코어 포트에 적용하지 않는다.
+// 같은 내용을 코어 리맵 파일(remaps/<코어 이름>/<코어 이름>.rmp)로 넣어야 실제로 적용된다(2026-12-05 슈퍼 봄버맨 2로 확인).
+const REMAP_DIR = { snes9x: "Snes9x", fceumm: "FCEUmm" };
+function deviceRemap(core, preset) {
+  const body = preset && DEVICE_CFG[preset.device];
+  return body && REMAP_DIR[core] ? { dir: REMAP_DIR[core], body } : null;
+}
+function findPreset(system, base) {
+  const g = typeof GAMES_4P !== "undefined" ? GAMES_4P : {};
+  if (system === "arcade" || system === "mame") return ARCADE_PRESETS[base] || (g.arcade || {})[base] || null;
+  return (g[system] || {})[base] || null;
+}
 function resolveGameConfig(entry) {
   const sys = SYSTEMS[entry.system] || SYSTEMS.arcade;
   const base = fileBase(entry.fileName);
-  const preset = (entry.system === "arcade" || entry.system === "mame") ? ARCADE_PRESETS[base] : null;
+  const preset = findPreset(entry.system, base);
   const layoutKey = entry.layout || (preset && preset.layout) || sys.layout;
   return {
     system: entry.system,
@@ -177,6 +292,8 @@ function resolveGameConfig(entry) {
     players: Math.max(1, Math.min(4, entry.players || (preset && preset.players) || sys.players)),
     title: entry.title || (preset && preset.title) || base,
     bootReset: !!(preset && preset.bootReset) && entry.system === "arcade",
+    raCfg: "input_max_users = 8\n" + ((preset && DEVICE_CFG[preset.device]) || ""),
+    raRemap: deviceRemap(sys.core, preset),
     selectLabel: sys.selectLabel,
     startLabel: sys.startLabel,
     // 시작 버튼이 실제로 누를 버튼(4인 기판은 시작 버튼이 없어 점프로 시작)

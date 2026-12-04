@@ -14,6 +14,8 @@ const J = {
   welcomedAt: 0,
   lastVideoReq: 0,
   peer: null,
+  peerOpts: null,
+  iceFails: 0,
   conn: null,
   call: null,
   slot: null,
@@ -83,15 +85,23 @@ function showOverlay(text) {
 function hideOverlay() { $("overlay").classList.add("hidden"); }
 function setNet(text, cls) { const n = $("netStatus"); n.textContent = text; n.className = "net " + (cls || ""); }
 
-function ensurePeer() {
+// 신호 서버로는 방장을 찾았는데 실제 연결(ICE)이 열리지 않은 횟수. 중계 서버가 없으면 안내를 띄운다.
+function noDirectRoute() { return J.iceFails >= 2 && !turnReady(); }
+const NO_DIRECT_MSG = "방장 휴대폰과 직접 연결이 안 되는 네트워크예요. 두 휴대폰을 같은 Wi‑Fi(손님용 Wi‑Fi 제외)에 연결해 보세요. 계속 다시 시도합니다…";
+
+async function ensurePeer() {
+  if (J.peer && !J.peer.destroyed) {
+    if (J.peer.open) return J.peer;
+    if (J.peer.disconnected) { try { J.peer.reconnect(); } catch { /* 무시 */ } }
+    return new Promise(resolve => J.peer.once("open", () => resolve(J.peer)));
+  }
+  // 중계 서버 설정을 받는 동안 다시 불려도 Peer 는 하나만 만든다
+  if (!J.peerOpts) J.peerOpts = peerOptions();
+  const opts = await J.peerOpts;
+  J.peerOpts = null;
+  if (J.peer && !J.peer.destroyed) return ensurePeer();
   return new Promise(resolve => {
-    if (J.peer && !J.peer.destroyed) {
-      if (J.peer.open) return resolve(J.peer);
-      if (J.peer.disconnected) { try { J.peer.reconnect(); } catch { /* 무시 */ } }
-      J.peer.once("open", () => resolve(J.peer));
-      return;
-    }
-    const peer = new Peer(PEER_OPTIONS);
+    const peer = new Peer(opts);
     J.peer = peer;
     peer.on("open", () => resolve(peer));
     peer.on("call", onCall);
@@ -112,28 +122,35 @@ function ensurePeer() {
 async function connect() {
   if (J.leaving) return;
   clearTimeout(J.retryTimer);
-  showOverlay("방장에게 연결하는 중…");
+  showOverlay(noDirectRoute() ? NO_DIRECT_MSG : "방장에게 연결하는 중…");
   setNet("연결 중", "wait");
   const peer = await ensurePeer();
+  if (J.leaving) return;
   if (J.conn) { try { J.conn.close(); } catch { /* 무시 */ } }
   J.welcomedAt = 0;
   const conn = peer.connect(PEER_PREFIX + J.code, { reliable: false, serialization: "json" });
   J.conn = conn;
+  const startedAt = performance.now();
+  let opened = false, done = false;
   conn.on("open", () => {
+    opened = true;
     conn.send({ t: "hello", cid: J.cid, name: J.name });
     showOverlay("방장 화면을 기다리는 중…");
   });
   conn.on("data", onData);
   const lost = () => {
-    if (J.conn !== conn || J.leaving) return;
+    if (done || J.conn !== conn || J.leaving) return;
+    done = true;
+    // 방이 없을 때(peer-unavailable)는 곧바로 실패하므로, 한참 기다리다 못 연 경우만 직접 연결 실패로 센다
+    if (!opened && peer.open && performance.now() - startedAt > 8000) J.iceFails++;
     setNet("끊김", "bad");
-    showOverlay("연결이 끊겼습니다. 다시 연결하는 중…");
+    showOverlay(noDirectRoute() ? NO_DIRECT_MSG : "연결이 끊겼습니다. 다시 연결하는 중…");
     scheduleRetry(1500);
   };
   conn.on("close", lost);
   conn.on("error", lost);
-  // 일정 시간 안에 열리지 않으면 다시 시도
-  setTimeout(() => { if (J.conn === conn && !conn.open) { try { conn.close(); } catch { /* 무시 */ } lost(); } }, 12000);
+  // 일정 시간 안에 열리지 않으면 다시 시도(중계를 거치면 조금 더 걸릴 수 있다)
+  setTimeout(() => { if (J.conn === conn && !conn.open) { try { conn.close(); } catch { /* 무시 */ } lost(); } }, 15000);
 }
 
 function scheduleRetry(ms) {
@@ -150,6 +167,7 @@ function onData(msg) {
       const players = Number.isInteger(msg.players) ? Math.max(1, Math.min(4, msg.players)) : 4;
       J.slot = slot;
       J.welcomedAt = performance.now();
+      J.iceFails = 0;
       const title = String(msg.title || "").slice(0, 60);
       $("gameTitle").textContent = title;
       document.title = "Z-Arcade · " + (title || "참가");
@@ -296,6 +314,7 @@ $("menuSheet").addEventListener("click", e => { if (e.target.id === "menuSheet")
 $("fsBtn").onclick = () => { toggleFullscreen(); $("menuSheet").classList.add("hidden"); };
 if (!fullscreenSupported()) $("fsBtn").classList.add("hidden");
 Vibe.bind($("vibeStick"), $("vibeBtn"), $("vibeNote"));
+GamepadView.bind($("gpFull"), $("gpNote"));
 $("sharpBtn").onclick = () => {
   const on = $("video").classList.toggle("sharp");
   $("sharpBtn").textContent = on ? "화면 부드럽게" : "화면 선명하게";

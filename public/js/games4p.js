@@ -1,0 +1,35 @@
+// 4인 동시 플레이 게임 목록(파일 이름 기준, 소문자·확장자 제외). roms/README-4인게임목록.md 와 짝을 이룬다.
+// device: multitap = 슈퍼패미컴 슈퍼 멀티탭, fourscore = NES 포스코어(북미판), fc4 = 패미컴 4인 어댑터(일본판)
+const GAMES_4P = {
+  arcade: {},
+  snes: {
+    "barkley shut up and jam!": {title: "바클리 셧 업 앤 잼! (4인)", players: 4, device: "multitap"},
+    "kunio-kun no dodge ball - zenin shuugou! tournament special": {title: "쿠니오군의 피구 전원집합! 토너먼트 스페셜 (4인)", players: 4, device: "multitap"},
+    "micro machines 2 - turbo tournament": {title: "마이크로 머신즈 2 (4인)", players: 4, device: "multitap"},
+    "nba jam - tournament edition": {title: "NBA 잼 토너먼트 에디션 (4인)", players: 4, device: "multitap"},
+    "saturday night slam masters": {title: "새터데이 나이트 슬램 마스터즈 (4인)", players: 4, device: "multitap"},
+    "secret of mana": {title: "시크릿 오브 마나(성검전설 2) (3인)", players: 3, device: "multitap"},
+    "seiken densetsu 3": {title: "성검전설 3 (3인)", players: 3, device: "multitap"},
+    "street racer": {title: "스트리트 레이서 (4인)", players: 4, device: "multitap"},
+    "super bomberman 2": {title: "슈퍼 봄버맨 2 (4인)", players: 4, device: "multitap"},
+    "super bomberman 3": {title: "슈퍼 봄버맨 3 (4인)", players: 4, device: "multitap"},
+    "super bomberman 4": {title: "슈퍼 봄버맨 4 (4인)", players: 4, device: "multitap"},
+    "super bomberman 5": {title: "슈퍼 봄버맨 5 (4인)", players: 4, device: "multitap"},
+    "super bomberman": {title: "슈퍼 봄버맨 (4인)", players: 4, device: "multitap"},
+    "top gear 3000": {title: "탑 기어 3000 (4인)", players: 4, device: "multitap"},
+  },
+  nes: {
+    "crash 'n the boys - street challenge": {title: "크래시 앤 더 보이즈 (4인)", players: 4, device: "fourscore"},
+    "danny sullivan's indy heat": {title: "인디 히트 (4인)", players: 4, device: "fourscore"},
+    "downtown - nekketsu koushin kyoku - soreyuke daiundoukai": {title: "다운타운 열혈행진곡 대운동회 (4인)", players: 4, device: "fc4"},
+    "gauntlet ii": {title: "건틀릿 II (4인)", players: 4, device: "fourscore"},
+    "ivan ironman stewart's super off-road": {title: "슈퍼 오프로드 (4인)", players: 4, device: "fourscore"},
+    "kings of the beach": {title: "킹스 오브 더 비치 (4인)", players: 4, device: "fourscore"},
+    "kunio-kun no nekketsu soccer league": {title: "쿠니오군의 열혈 축구 리그 (4인)", players: 4, device: "fc4"},
+    "magic johnson's fast break": {title: "매직 존슨 패스트 브레이크 (4인)", players: 4, device: "fourscore"},
+    "nintendo world cup": {title: "닌텐도 월드컵 (4인)", players: 4, device: "fourscore"},
+    "r.c. pro-am ii": {title: "R.C. 프로암 II (4인)", players: 4, device: "fourscore"},
+    "super dodge ball": {title: "슈퍼 닷지볼 (4인)", players: 4, device: "fourscore"},
+    "super spike v'ball": {title: "슈퍼 스파이크 V볼 (4인)", players: 4, device: "fourscore"},
+  },
+};

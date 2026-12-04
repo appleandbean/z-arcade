@@ -54,6 +54,7 @@ function createPad({ root, layout, selectLabel = "SELECT", startLabel = "START",
   const pointers = new Map(); // pointerId → { kind: 'dpad' } | { kind: 'btn', el, group }
   let dirMask = 0;
   let keyMask = 0;
+  let gpMask = 0; // 블루투스·USB 게임패드
   let mask = 0;
   let enabled = true;
   const DIR_BITS = (1 << RP.UP) | (1 << RP.DOWN) | (1 << RP.LEFT) | (1 << RP.RIGHT);
@@ -64,12 +65,13 @@ function createPad({ root, layout, selectLabel = "SELECT", startLabel = "START",
     return m;
   }
   function recompute() {
-    let m = dirMask | keyMask;
+    let m = dirMask | keyMask | gpMask;
     for (const p of pointers.values()) if (p.kind === "btn" && p.el) m |= bitsOf(p.el);
     if (!enabled) m = 0;
+    const held = keyMask | gpMask;
     root.querySelectorAll("[data-bits]").forEach(b => {
       const bm = bitsOf(b);
-      b.classList.toggle("down", [...pointers.values()].some(p => p.kind === "btn" && p.el === b) || ((keyMask & bm) === bm && bm !== 0));
+      b.classList.toggle("down", [...pointers.values()].some(p => p.kind === "btn" && p.el === b) || ((held & bm) === bm && bm !== 0));
     });
     if (m !== mask) {
       const pressedNew = m & ~mask;
@@ -176,7 +178,61 @@ function createPad({ root, layout, selectLabel = "SELECT", startLabel = "START",
   const kd = onKey(true), ku = onKey(false);
   window.addEventListener("keydown", kd);
   window.addEventListener("keyup", ku);
-  const blur = () => { keyMask = 0; pointers.clear(); dpadPointer = null; releaseDpad(); recompute(); };
+
+  // 블루투스·USB 게임패드(Gamepad API). 표준 배치에서 버튼 위치가 RetroPad 와 같다:
+  // 0 아래=B, 1 오른쪽=A, 2 왼쪽=Y, 3 위=X, 4·6 왼쪽 어깨·트리거=L, 5·7 오른쪽=R, 8 Select=동전, 9 Start=시작, 12~15 십자키
+  const bit = n => 1 << n;
+  const maskOf = list => list.reduce((m, n) => m | bit(n), 0);
+  const usedBits = new Set();
+  for (const b of layout.buttons) for (const n of b.bits) usedBits.add(n);
+  for (const b of layout.shoulders || []) for (const n of b.bits) usedBits.add(n);
+  // 2버튼 오락실처럼 Y·X 를 안 쓰는 배치는 그 버튼을 동시누르기(필살) 버튼으로 쓴다
+  const combo = layout.buttons.find(b => b.bits.length > 1);
+  const faceMask = n => (!usedBits.has(n) && combo) ? maskOf(combo.bits) : bit(n);
+  const GP_MAP = {
+    0: bit(RP.B), 1: bit(RP.A), 2: faceMask(RP.Y), 3: faceMask(RP.X),
+    4: bit(RP.L), 6: bit(RP.L), 5: bit(RP.R), 7: bit(RP.R),
+    8: bit(RP.SELECT), 9: maskOf(startBits),
+    12: bit(RP.UP), 13: bit(RP.DOWN), 14: bit(RP.LEFT), 15: bit(RP.RIGHT),
+  };
+  const STICK = 0.5; // 왼쪽 스틱을 방향으로 볼 기울기
+  function readGamepad(gp) {
+    let m = 0;
+    gp.buttons.forEach((b, i) => {
+      if (GP_MAP[i] && b && (b.pressed || b.value > 0.5)) m |= GP_MAP[i];
+    });
+    const x = gp.axes[0] || 0, y = gp.axes[1] || 0;
+    if (x < -STICK) m |= bit(RP.LEFT); else if (x > STICK) m |= bit(RP.RIGHT);
+    if (y < -STICK) m |= bit(RP.UP); else if (y > STICK) m |= bit(RP.DOWN);
+    return m;
+  }
+  let gpRaf = 0;
+  function pollGamepads() {
+    gpRaf = 0;
+    let m = 0, any = false;
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    for (const gp of pads) {
+      if (!gp || !gp.connected) continue;
+      any = true;
+      m |= readGamepad(gp);
+    }
+    if (m !== gpMask) { gpMask = m; recompute(); }
+    if (any) gpRaf = requestAnimationFrame(pollGamepads);
+  }
+  const startPoll = () => { if (!gpRaf) gpRaf = requestAnimationFrame(pollGamepads); };
+  const onGpConnect = e => {
+    if (typeof toast === "function") toast("🎮 게임패드 연결됨" + (e.gamepad && e.gamepad.id ? ": " + String(e.gamepad.id).split("(")[0].trim().slice(0, 30) : ""));
+    startPoll();
+  };
+  const onGpDisconnect = () => {
+    if (typeof toast === "function") toast("게임패드 연결이 끊겼어요");
+    startPoll();
+  };
+  window.addEventListener("gamepadconnected", onGpConnect);
+  window.addEventListener("gamepaddisconnected", onGpDisconnect);
+  try { if (navigator.getGamepads && [...navigator.getGamepads()].some(Boolean)) startPoll(); } catch { /* 지원 안 함 */ }
+
+  const blur = () => { keyMask = 0; gpMask = 0; pointers.clear(); dpadPointer = null; releaseDpad(); recompute(); };
   const onVis = () => { if (document.hidden) blur(); };
   window.addEventListener("blur", blur);
   document.addEventListener("visibilitychange", onVis);
@@ -186,10 +242,13 @@ function createPad({ root, layout, selectLabel = "SELECT", startLabel = "START",
     setEnabled(v) { enabled = !!v; root.classList.toggle("disabled", !enabled); recompute(); },
     // 모든 입력을 뗀 상태로 만든 뒤 이벤트를 모두 해제한다
     destroy() {
-      keyMask = 0; pointers.clear(); dpadPointer = null; dirMask = 0;
+      keyMask = 0; gpMask = 0; pointers.clear(); dpadPointer = null; dirMask = 0;
+      if (gpRaf) { cancelAnimationFrame(gpRaf); gpRaf = 0; }
       if (mask !== 0) { mask = 0; onChange && onChange(0); }
       window.removeEventListener("keydown", kd);
       window.removeEventListener("keyup", ku);
+      window.removeEventListener("gamepadconnected", onGpConnect);
+      window.removeEventListener("gamepaddisconnected", onGpDisconnect);
       window.removeEventListener("blur", blur);
       document.removeEventListener("visibilitychange", onVis);
       root.removeEventListener("pointerdown", onDown);

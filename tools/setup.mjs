@@ -32,7 +32,12 @@ fs.rmSync(out, { recursive: true, force: true });
 const order = ["emulator.js", "nipplejs.js", "shaders.js", "storage.js", "gamepad.js",
   "GameManager.js", "socket.io.min.js", "compression.js"];
 fs.mkdirSync(ejsOut, { recursive: true });
-const bundle = order.map(f => `/* ${f} */\n` + fs.readFileSync(path.join(ejsSrc, "src", f), "utf8")).join("\n;\n");
+let bundle = order.map(f => `/* ${f} */\n` + fs.readFileSync(path.join(ejsSrc, "src", f), "utf8")).join("\n;\n");
+// Z-Arcade 가 게임별로 RetroArch 설정(멀티탭·포스코어 같은 컨트롤러 장치)을 덧붙일 수 있게 한다.
+// host.js 가 게임 시작 전에 window.ZARCADE_RA_CFG 에 설정 줄을 넣는다.
+const CFG_HOOK = `"savefile_directory = \\"/data/saves\\"\\n";`;
+if (!bundle.includes(CFG_HOOK)) throw new Error("EmulatorJS 설정 생성 코드가 바뀌어 Z-Arcade 설정 연결을 넣지 못했습니다");
+bundle = bundle.replace(CFG_HOOK, `"savefile_directory = \\"/data/saves\\"\\n" + (window.ZARCADE_RA_CFG || "");`);
 fs.writeFileSync(path.join(ejsOut, "emulator.min.js"), bundle);
 copy(path.join(ejsSrc, "emulator.css"), path.join(ejsOut, "emulator.min.css"));
 copy(path.join(ejsSrc, "loader.js"), path.join(ejsOut, "loader.js"));

@@ -40,7 +40,9 @@ http.createServer((req, res) => {
   try { p = decodeURIComponent(new URL(req.url, "http://x").pathname); } catch { res.writeHead(400); return res.end(); }
   if (p.startsWith("/dev-roms/")) {
     if (!isLoopback(req)) { res.writeHead(403); return res.end("forbidden"); }
-    const f = path.join(roms, path.basename(p));
+    // roms/ 아래 하위 폴더(arcade/, snes/, nes/)까지 허용하되 roms/ 밖으로는 못 나가게 한다
+    const f = path.normalize(path.join(roms, p.slice("/dev-roms/".length)));
+    if (!f.startsWith(roms + path.sep)) { res.writeHead(403); return res.end(); }
     return send(res, f);
   }
   if (p.endsWith("/")) p += "index.html";

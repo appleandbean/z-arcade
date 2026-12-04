@@ -173,8 +173,10 @@ function startGame(entry, file) {
   });
   S.slots[0] = { cid: "host", name: "방장", connected: true, mask: 0 };
 
-  // EmulatorJS 설정(전역 변수 방식)
+  // EmulatorJS 설정(전역 변수 방식). ZARCADE_RA_CFG 는 멀티탭·포스코어 같은 4인 주변기기 설정
   Object.assign(window, {
+    ZARCADE_RA_CFG: S.game.raCfg,
+    ZARCADE_RA_REMAP: S.game.raRemap,
     EJS_player: "#game",
     EJS_core: S.game.core,
     EJS_gameUrl: file,
@@ -194,7 +196,8 @@ function startGame(entry, file) {
   s.src = "vendor/emulatorjs/loader.js";
   document.body.appendChild(s);
 
-  openRoom();
+  // 개발용 자동 시험(?nonet)에서는 방을 열지 않는다(연결 중개 서버에 시험용 방을 만들지 않기 위해)
+  if (!(isLocalDev && params.has("nonet"))) openRoom();
 }
 
 function onEmulatorStarted() {
@@ -325,11 +328,12 @@ function openRoom() {
   let code = normalizeCode(params.get("code")) || sessionStorage.getItem("zarcade.roomCode") || randomCode();
   // 게임을 바꿔 다시 열 때는 이전 연결이 서버에서 정리될 때까지 같은 코드로 몇 번 더 시도한다
   let sameCodeRetries = (params.get("code") || sessionStorage.getItem("zarcade.roomCode")) ? 6 : 0;
-  const tryOpen = () => {
+  const tryOpen = async () => {
     S.code = code;
     $("roomCode").textContent = "····";
     setNet("연결 중…", "wait");
-    const peer = new Peer(PEER_PREFIX + code, PEER_OPTIONS);
+    const opts = await peerOptions();
+    const peer = new Peer(PEER_PREFIX + code, opts);
     S.peer = peer;
     peer.on("open", () => {
       sessionStorage.setItem("zarcade.roomCode", code);
@@ -366,8 +370,8 @@ const INPUT_TIMEOUT = 1000; // 참가자 입력 신호가 이 시간 넘게 끊�
 function onGuestConnection(conn) {
   const g = { conn, call: null, name: "친구", cid: null, connected: false, lastSeen: Date.now(), lastIn: 0, slot: -1, lastSeq: -1 };
   conn.on("open", () => { g.connected = true; });
-  // 10초 안에 인사(hello)가 없으면 정리
-  setTimeout(() => { if (!g.cid && !g._gone) { try { conn.close(); } catch { /* 무시 */ } onGuestGone(g); } }, 10000);
+  // 16초 안에 인사(hello)가 없으면 정리(참가자 쪽 연결 대기 15초보다 조금 길게)
+  setTimeout(() => { if (!g.cid && !g._gone) { try { conn.close(); } catch { /* 무시 */ } onGuestGone(g); } }, 16000);
   conn.on("data", msg => onGuestMessage(g, msg));
   const gone = () => onGuestGone(g);
   conn.on("close", gone);
@@ -583,6 +587,7 @@ $("muteBtn").onclick = () => {
 };
 if (!fullscreenSupported()) $("fsBtn").classList.add("hidden"); // 아이폰 Safari 등
 Vibe.bind($("vibeStick"), $("vibeBtn"), $("vibeNote"));
+GamepadView.bind($("gpFull"), $("gpNote"));
 $("fsBtn").onclick = () => { toggleFullscreen(); closeSheets(); };
 
 // 참가자 입력 신호가 1초 넘게 끊기면(앱 멈춤, 통신 끊김) 그 자리 버튼을 모두 뗀다

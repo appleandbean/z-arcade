@@ -198,6 +198,19 @@ button, input, select { font: inherit; color: inherit; }
   .topbar .title { display: none; }
   .pad-sysbtn.shoulder { top: 4px; }
 }
+/* 게임패드 전체화면: 터치 패드를 숨기고 게임 화면을 가득 채운다(세로·가로 공통) */
+.play.gp-full {
+  --sw: min(calc(100vw - var(--sal) - var(--sar)), calc((100dvh - var(--sat) - var(--sab) - var(--tb)) * 4 / 3));
+  grid-template-columns: 1fr;
+  grid-template-rows: var(--tb) 1fr;
+  grid-template-areas: "top" "stage";
+}
+.play.gp-full .pad-left, .play.gp-full .pad-right, .play.gp-full .pad-sys { display: none; }
+.play.gp-full .stage { padding-top: 0; }
+.play.gp-full .screen { border-radius: 0; box-shadow: none; }
+.gp-badge { display: none; }
+.play.gp-full .gp-badge { display: inline; font-size: 13px; }
+
 /* 아주 낮은 가로 화면(작은 폰) */
 @media (orientation: landscape) and (max-height: 360px) {
   .play { --tb: 30px; --sys: 40px; }

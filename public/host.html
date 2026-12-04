@@ -36,6 +36,7 @@
     <span class="room" id="roomBadge">방 <b id="roomCode">····</b></span>
     <div id="roster" class="roster"></div>
     <span id="netStatus" class="net"></span>
+    <span class="gp-badge" title="게임패드 사용 중">🎮</span>
     <button id="inviteBtn" class="tb-btn">초대</button>
     <button id="menuBtn" class="tb-btn" aria-label="메뉴">☰</button>
   </div>
@@ -79,6 +80,11 @@
       <label class="toggle"><input type="checkbox" id="vibeBtn"><span>버튼</span></label>
     </div>
     <p id="vibeNote" class="hint small hidden">이 휴대폰 브라우저는 진동을 지원하지 않아요(아이폰 등).</p>
+    <div class="vibe-row">
+      <span class="vibe-title">게임패드</span>
+      <label class="toggle"><input type="checkbox" id="gpFull"><span>전체화면</span></label>
+    </div>
+    <p id="gpNote" class="hint small"></p>
     <div class="row">
       <button id="restartBtn" class="btn">게임 다시 시작</button>
       <button id="changeBtn" class="btn warn">게임 바꾸기</button>
@@ -102,7 +108,9 @@
 
 <script src="vendor/peerjs.min.js"></script>
 <script src="vendor/qrcode.js"></script>
+<script src="js/turn.js"></script>
 <script src="js/common.js"></script>
+<script src="js/games4p.js"></script>
 <script src="js/pad.js"></script>
 <script src="js/library.js"></script>
 <script src="js/host.js"></script>
