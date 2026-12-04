@@ -261,11 +261,11 @@ function guessSystem(fileName) {
 // 콘솔 4인 주변기기를 켜는 RetroArch 설정(컨트롤러 포트 장치 번호는 각 코어 소스 기준)
 //  multitap: snes9x 2번 포트에 슈퍼 멀티탭((1<<8)|JOYPAD = 257) → 2P~5P
 //  fourscore: fceumm 3·4번 포트를 게임패드(SUBCLASS(JOYPAD,1) = 513)로 → NES 포스코어 켜짐
-//  fc4: fceumm 확장 포트를 패미컴 4인 어댑터(SUBCLASS(JOYPAD,2) = 769)로
+//  fc4: fceumm 확장 포트를 패미컴 4인 어댑터(SUBCLASS(JOYPAD,2) = 769)로. 3·4번 포트도 게임패드로 지정해야 3P·4P 입력을 읽는다
 const DEVICE_CFG = {
   multitap: "input_libretro_device_p2 = 257\n",
   fourscore: "input_libretro_device_p3 = 513\ninput_libretro_device_p4 = 513\n",
-  fc4: "input_libretro_device_p5 = 769\n",
+  fc4: "input_libretro_device_p3 = 513\ninput_libretro_device_p4 = 513\ninput_libretro_device_p5 = 769\n",
 };
 // RetroArch 1.21(EmulatorJS)은 retroarch.cfg 의 input_libretro_device_pN 을 읽기만 하고 코어 포트에 적용하지 않는다.
 // 같은 내용을 코어 리맵 파일(remaps/<코어 이름>/<코어 이름>.rmp)로 넣어야 실제로 적용된다(2026-12-05 슈퍼 봄버맨 2로 확인).
