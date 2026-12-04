@@ -34,10 +34,20 @@ const order = ["emulator.js", "nipplejs.js", "shaders.js", "storage.js", "gamepa
 fs.mkdirSync(ejsOut, { recursive: true });
 let bundle = order.map(f => `/* ${f} */\n` + fs.readFileSync(path.join(ejsSrc, "src", f), "utf8")).join("\n;\n");
 // Z-Arcade 가 게임별로 RetroArch 설정(멀티탭·포스코어 같은 컨트롤러 장치)을 덧붙일 수 있게 한다.
-// host.js 가 게임 시작 전에 window.ZARCADE_RA_CFG 에 설정 줄을 넣는다.
+// host.js 가 게임 시작 전에 window.ZARCADE_RA_CFG 에 설정 줄을 넣는다(input_max_users 등).
 const CFG_HOOK = `"savefile_directory = \\"/data/saves\\"\\n";`;
 if (!bundle.includes(CFG_HOOK)) throw new Error("EmulatorJS 설정 생성 코드가 바뀌어 Z-Arcade 설정 연결을 넣지 못했습니다");
 bundle = bundle.replace(CFG_HOOK, `"savefile_directory = \\"/data/saves\\"\\n" + (window.ZARCADE_RA_CFG || "");`);
+// RetroArch 는 retroarch.cfg 의 input_libretro_device_pN 을 코어 포트에 적용하지 않으므로,
+// 같은 장치 설정을 코어 리맵 파일(remaps/<코어>/<코어>.rmp)로도 써 넣는다. host.js 가 window.ZARCADE_RA_REMAP({dir, body})을 넣는다.
+const REMAP_ANCHOR = `this.writeFile("/home/web_user/.config/retroarch/retroarch.cfg", this.getRetroArchCfg());`;
+if (bundle.split(REMAP_ANCHOR).length !== 2) throw new Error("EmulatorJS 설정 파일 쓰기 코드가 바뀌어 Z-Arcade 리맵 연결을 넣지 못했습니다");
+bundle = bundle.replace(REMAP_ANCHOR, REMAP_ANCHOR + `
+        // Z-Arcade: 멀티탭·포스코어 같은 포트 장치는 코어 리맵 파일로 넣어야 적용된다
+        if (window.ZARCADE_RA_REMAP) {
+            const r = window.ZARCADE_RA_REMAP;
+            this.writeFile("/home/web_user/retroarch/userdata/config/remaps/" + r.dir + "/" + r.dir + ".rmp", r.body);
+        }`);
 fs.writeFileSync(path.join(ejsOut, "emulator.min.js"), bundle);
 copy(path.join(ejsSrc, "emulator.css"), path.join(ejsOut, "emulator.min.css"));
 copy(path.join(ejsSrc, "loader.js"), path.join(ejsOut, "loader.js"));
