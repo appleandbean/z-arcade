@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Z-Arcade 4인 동시 시험</title>
+<style>
+  body { margin: 0; background: #000; color: #ccc; font: 13px sans-serif; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; padding: 4px; }
+  .cell { display: flex; flex-direction: column; }
+  .cell b { padding: 2px 4px; }
+  iframe { width: 100%; aspect-ratio: 844 / 390; border: 1px solid #333; background: #111; }
+</style>
+</head>
+<body>
+<p style="padding:4px 8px;margin:0">개발용 시험 화면(이 PC의 localhost 에서만 동작): 방장 1명 + 참가자 3명을 한 화면에 띄웁니다. ?rom=파일이름&system=기종</p>
+<div class="grid" id="grid"></div>
+<script>
+  const p = new URLSearchParams(location.search);
+  const rom = p.get("rom") || "tmnt2.zip";
+  const system = p.get("system") || "arcade";
+  const chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const code = p.get("code") || Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+  const frames = [
+    ["방장 (1P)", `../host.html?rom=/dev-roms/${encodeURIComponent(rom)}&system=${system}&code=${code}&noinvite=1`],
+    ["참가자 A", `../join.html?autojoin=1&name=A&cid=testA#${code}`],
+    ["참가자 B", `../join.html?autojoin=1&name=B&cid=testB#${code}`],
+    ["참가자 C", `../join.html?autojoin=1&name=C&cid=testC#${code}`],
+  ];
+  const grid = document.getElementById("grid");
+  frames.forEach(([label, src], i) => {
+    const d = document.createElement("div");
+    d.className = "cell";
+    d.innerHTML = `<b>${label}</b><iframe id="f${i}" allow="autoplay; fullscreen"></iframe>`;
+    grid.appendChild(d);
+    // 방장이 방을 연 뒤 참가자가 들어가도록 시간차
+    setTimeout(() => { d.querySelector("iframe").src = src; }, i === 0 ? 0 : 6000 + i * 800);
+  });
+</script>
+</body>
+</html>

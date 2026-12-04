@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Z-Arcade · 참가</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body class="guest">
+
+<!-- 1. 참가 전 -->
+<section id="joinView" class="view page">
+  <header class="brand">
+    <a href="index.html" class="logo">Z<span>-Arcade</span></a>
+    <span class="role">참가</span>
+  </header>
+  <form id="joinForm" class="join-form">
+    <label class="field">방 코드
+      <input id="codeInput" inputmode="latin" autocomplete="off" autocapitalize="characters" maxlength="8" placeholder="예: K7QX" required>
+    </label>
+    <label class="field">내 이름 (선택)
+      <input id="nameInput" maxlength="12" placeholder="친구">
+    </label>
+    <button class="btn primary big" type="submit">참가하기</button>
+  </form>
+  <p class="hint">방장 휴대폰의 QR을 찍었다면 방 코드는 자동으로 들어가 있어요. 휴대폰을 가로로 돌리면 더 크게 보입니다.</p>
+</section>
+
+<!-- 2. 플레이 화면 -->
+<section id="playView" class="view play hidden">
+  <div class="topbar">
+    <span id="slotBadge" class="slot-badge">--</span>
+    <span id="gameTitle" class="title ellipsis"></span>
+    <div id="roster" class="roster"></div>
+    <span id="netStatus" class="net"></span>
+    <button id="soundBtn" class="tb-btn hidden">🔇 소리 켜기</button>
+    <button id="menuBtn" class="tb-btn" aria-label="메뉴">☰</button>
+  </div>
+  <div class="stage">
+    <div class="screen">
+      <video id="video" playsinline autoplay muted></video>
+      <div id="overlay" class="overlay"><div class="spinner"></div><p id="overlayText">방장에게 연결하는 중…</p></div>
+    </div>
+  </div>
+  <div id="pad"></div>
+</section>
+
+<div id="menuSheet" class="sheet hidden">
+  <div class="sheet-card">
+    <h2>메뉴</h2>
+    <div class="row">
+      <button id="fsBtn" class="btn">전체화면</button>
+      <button id="sharpBtn" class="btn">화면 선명하게</button>
+    </div>
+    <button id="leaveBtn" class="btn warn">나가기</button>
+    <button class="btn ghost close-sheet">닫기</button>
+  </div>
+</div>
+
+<script src="vendor/peerjs.min.js"></script>
+<script src="js/common.js"></script>
+<script src="js/pad.js"></script>
+<script src="js/join.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "z-arcade",
+  "version": "1.0.0",
+  "private": true,
+  "description": "휴대폰 한 대가 방장이 되어 최대 4명이 함께 즐기는 레트로 게임 멀티플레이 웹앱",
+  "scripts": {
+    "setup": "node tools/setup.mjs",
+    "dev": "node tools/serve.mjs",
+    "start": "node tools/setup.mjs && node tools/serve.mjs"
+  },
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "devDependencies": {
+    "@emulatorjs/core-fbneo": "4.2.3",
+    "@emulatorjs/core-fceumm": "4.2.3",
+    "@emulatorjs/core-mame2003_plus": "4.2.3",
+    "@emulatorjs/core-snes9x": "4.2.3",
+    "@emulatorjs/emulatorjs": "4.2.3",
+    "peerjs": "^1.5.5",
+    "qrcode-generator": "^2.0.4"
+  }
+}

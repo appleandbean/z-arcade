@@ -1,0 +1,16 @@
+{
+  "name": "Z-Arcade",
+  "short_name": "Z-Arcade",
+  "description": "휴대폰 한 대가 방장이 되어 최대 4명이 함께 즐기는 레트로 게임 멀티플레이",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0b0d1f",
+  "theme_color": "#0b0d1f",
+  "lang": "ko",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
