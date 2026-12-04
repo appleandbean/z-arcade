@@ -52,6 +52,19 @@ const LAYOUTS = {
       { id: "r", label: "R", bits: [RP.R] },
     ],
   },
+  // 메가 드라이브 6버튼 패드: 아래 줄 A·B·C(3버튼 게임은 이것만 씀), 위 줄 X·Y·Z(6버튼 게임용)
+  // Genesis Plus GX 코어의 RetroPad 대응: Y→A, B→B, A→C, L→X, X→Y, R→Z, SELECT→MODE
+  md: {
+    size: 0.34,
+    buttons: [
+      { id: "x", label: "X", bits: [RP.L], color: "#4cc9f0", pos: [0.17, 0.28], size: 0.26 },
+      { id: "y", label: "Y", bits: [RP.X], color: "#4cc9f0", pos: [0.50, 0.20], size: 0.26 },
+      { id: "z", label: "Z", bits: [RP.R], color: "#4cc9f0", pos: [0.83, 0.12], size: 0.26 },
+      { id: "a", label: "A", bits: [RP.Y], color: "#ff4d6d", pos: [0.17, 0.74] },
+      { id: "b", label: "B", bits: [RP.B], color: "#ffd23f", pos: [0.50, 0.64] },
+      { id: "c", label: "C", bits: [RP.A], color: "#3ddc97", pos: [0.83, 0.54] },
+    ],
+  },
   // 패미컴
   nes: {
     size: 0.46,
@@ -132,6 +145,7 @@ const SYSTEMS = {
   mame: { name: "오락실 (MAME 2003+)", core: "mame2003_plus", layout: "arcade4", players: 4, selectLabel: "동전", startLabel: "시작", exts: [] },
   snes: { name: "슈퍼패미컴", core: "snes9x", layout: "snes", players: 2, selectLabel: "SELECT", startLabel: "START", exts: ["sfc", "smc", "fig", "swc", "bs"] },
   nes: { name: "패미컴", core: "fceumm", layout: "nes", players: 2, selectLabel: "SELECT", startLabel: "START", exts: ["nes", "fds", "unf", "unif"] },
+  md: { name: "메가 드라이브", core: "genesis_plus_gx", layout: "md", players: 2, selectLabel: "MODE", startLabel: "START", exts: ["md", "gen", "smd", "bin"] },
 };
 
 // 오락실 게임별 프리셋(ROM 파일 이름 기준). 없는 게임은 기종 기본값을 쓴다.

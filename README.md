@@ -2,7 +2,7 @@
 
 휴대폰 한 대가 **방장**이 되어 게임을 돌리고, 나머지 친구들은 휴대폰 브라우저로 **링크(QR)만 열면** 2P·3P·4P로 함께 플레이하는 레트로 게임 멀티플레이 웹앱입니다. PC나 별도 서버 없이 휴대폰끼리 직접(P2P) 연결합니다.
 
-- 지원 기종: 오락실(FBNeo, MAME 2003+), 슈퍼패미컴(snes9x), 패미컴(fceumm)
+- 지원 기종: 오락실(FBNeo, MAME 2003+), 슈퍼패미컴(snes9x), 패미컴(fceumm), 메가 드라이브(Genesis Plus GX)
 - 확인된 게임: **터틀즈 인 타임 4인판(`tmnt2.zip`)**. 4명 동시 접속, 동전, 시작, 이동, 공격, 점프를 시험했습니다.
 - ROM 파일은 방장 휴대폰 브라우저 안(IndexedDB)에만 저장되며 어디에도 올라가지 않습니다.
 
@@ -34,7 +34,7 @@ npm install
 npm run setup
 ```
 
-`npm run setup`은 `node_modules`에서 필요한 에뮬레이터 파일만 `public/vendor/`로 복사합니다(약 32MB).
+`npm run setup`은 `node_modules`에서 필요한 에뮬레이터 파일만 `public/vendor/`로 복사합니다(약 33MB).
 
 ## 휴대폰에서 쓰려면: 무료 HTTPS 호스팅에 올리기
 
@@ -67,6 +67,7 @@ PeerJS가 기본으로 넣어 두던 무료 TURN 서버(`eu-0.turn.peerjs.com`, 
 - `ZARCADE_TURN_URL`: 임시 계정을 돌려주는 주소. `[{urls, username, credential}]` 또는 `{iceServers: [...]}` 형식이면 됩니다. 예) Metered TURN의 `https://<앱이름>.metered.live/api/v1/turn/credentials?apiKey=<키>`. Cloudflare Realtime TURN은 비밀 키로 발급해야 하므로 Cloudflare Workers 같은 작은 서버를 거쳐야 합니다.
 - `ZARCADE_TURN`: 고정 계정 목록. 이 파일은 GitHub Pages로 공개되므로 계정이 누구에게나 보입니다.
 - 중계를 거치면 영상이 서버를 지나가므로 사용량(데이터)이 쌓입니다. 무료 한도와 요금은 업체마다 다릅니다.
+- **메가 드라이브**는 `.md`, `.gen`, `.smd`, `.bin` 파일을 넣으면 자동으로 메가 드라이브로 고릅니다. `.zip`으로 묶인 ROM은 게임 추가 화면에서 기종을 직접 **메가 드라이브**로 바꿔 주세요. 터치 패드는 6버튼 패드 배치(아래 줄 A·B·C, 위 줄 X·Y·Z, MODE·START)이고, 3버튼 게임은 A·B·C만 쓰면 됩니다. 블루투스 게임패드는 왼쪽=A, 아래=B, 오른쪽=C, 위=Y, 왼쪽 어깨=X, 오른쪽 어깨=Z입니다. 지금은 2인까지이며, 4인 어댑터(팀 플레이어·4-Way Play) 게임은 아직 지원하지 않습니다.
 - 슈퍼패미컴과 패미컴은 기본 2인까지입니다. `public/js/games4p.js`에 등록된 4인 게임은 멀티탭·포스코어 설정을 켜고 4자리를 열지만, 실제 휴대폰에서 3P·4P 입력이 들어가는지는 아직 확인하지 못했습니다.
 - **블루투스·USB 게임패드**를 쓸 수 있습니다(방장·참가자 모두). 휴대폰에 게임패드를 연결한 뒤 Z-Arcade 화면에서 아무 버튼이나 한 번 누르면 인식됩니다. 버튼은 위치 기준으로 맞춥니다: 아래=B(오락실 1번·공격), 오른쪽=A(2번·점프), 왼쪽=Y, 위=X, 어깨·트리거=L/R, Select=동전, Start=시작, 십자키·왼쪽 스틱=방향. 공격·점프 2버튼 게임에서는 왼쪽·위 버튼이 필살(동시 누르기)입니다.
 - 게임패드가 연결돼 있으면 터치 패드를 숨기고 게임 화면을 가득 채웁니다. 메뉴(☰)의 **게임패드 · 전체화면** 스위치로 끌 수 있고, 스위치를 켤 때 브라우저 전체화면도 함께 켜집니다. 게임패드가 끊기면 터치 패드가 다시 나옵니다.
@@ -84,7 +85,7 @@ ssriders: { title: "선셋 라이더스 (4인)", players: 4, layout: "arcade2", 
 ```
 
 - `players`: 최대 인원
-- `layout`: 버튼 배치. `arcade2`는 공격·점프·필살, `arcade4`는 버튼 4개, `arcade6`은 대전격투용, `snes`·`nes`는 각 기종용입니다. 버튼 크기는 `common.js`의 `LAYOUTS`에서 배치별 `size`(버튼 영역 너비 대비 지름)로 바꿉니다.
+- `layout`: 버튼 배치. `arcade2`는 공격·점프·필살, `arcade4`는 버튼 4개, `arcade6`은 대전격투용, `snes`·`nes`·`md`는 각 기종용입니다. 버튼 크기는 `common.js`의 `LAYOUTS`에서 배치별 `size`(버튼 영역 너비 대비 지름)로 바꿉니다.
 - `bootReset`: 첫 부팅 때 자동 리셋이 필요한 기판이면 `true`
 - `startBits`: 시작 버튼이 실제로 누를 버튼(예: `[RP.A]`)
 
@@ -96,6 +97,7 @@ npm run dev
 
 - `http://localhost:8080/` 개발 서버(같은 Wi‑Fi 휴대폰 주소도 함께 표시)
 - `http://localhost:8080/dev/test4.html?rom=tmnt2.zip&system=arcade` : `roms/` 폴더의 ROM으로 방장 1명과 참가자 3명을 한 화면에서 시험합니다(이 PC에서만 동작).
+- `node tools/md-testrom.mjs` : 메가 드라이브 패드 시험용 ROM(`roms/test/md-padtest.md`)을 만듭니다. 1P가 누른 버튼에 따라 배경색이 바뀝니다(A 빨강, B 초록, C 파랑, X 노랑, Y 자홍, Z 청록, MODE 회색, START 흰색). `http://localhost:8080/host.html?rom=/dev-roms/test/md-padtest.md&system=md&nonet` 으로 엽니다.
 
 ## 라이선스와 주의
 
