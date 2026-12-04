@@ -5,41 +5,46 @@
 const RP = { B: 0, Y: 1, SELECT: 2, START: 3, UP: 4, DOWN: 5, LEFT: 6, RIGHT: 7, A: 8, X: 9, L: 10, R: 11 };
 
 // 버튼 정의: id(고유 이름), label(화면 표시), bits(누를 RetroPad 번호들), color, pos(오른쪽 버튼 영역 배치 좌표: 0~1)
+// pos: 버튼 영역 안의 중심 위치(0~1), size: 버튼 지름(버튼 영역 너비에 대한 비율)
 const LAYOUTS = {
   // 일반 오락실 4버튼
   arcade4: {
+    size: 0.40,
     buttons: [
-      { id: "b1", label: "1", bits: [RP.B], color: "#ff4d6d", pos: [0.22, 0.70] },
-      { id: "b2", label: "2", bits: [RP.A], color: "#ffd23f", pos: [0.50, 0.52] },
-      { id: "b3", label: "3", bits: [RP.Y], color: "#3ddc97", pos: [0.22, 0.30] },
-      { id: "b4", label: "4", bits: [RP.X], color: "#4cc9f0", pos: [0.78, 0.30] },
+      { id: "b1", label: "1", bits: [RP.B], color: "#ff4d6d", pos: [0.20, 0.50] },
+      { id: "b2", label: "2", bits: [RP.A], color: "#ffd23f", pos: [0.50, 0.80] },
+      { id: "b3", label: "3", bits: [RP.Y], color: "#3ddc97", pos: [0.50, 0.20] },
+      { id: "b4", label: "4", bits: [RP.X], color: "#4cc9f0", pos: [0.80, 0.50] },
     ],
   },
   // 오락실 2버튼 + 동시누르기(필살기) 버튼
   arcade2: {
+    size: 0.46,
     buttons: [
-      { id: "b1", label: "공격", bits: [RP.B], color: "#ff4d6d", pos: [0.24, 0.66] },
-      { id: "b2", label: "점프", bits: [RP.A], color: "#4cc9f0", pos: [0.74, 0.44] },
-      { id: "sp", label: "필살", bits: [RP.B, RP.A], color: "#ffd23f", pos: [0.30, 0.20], small: true },
+      { id: "b1", label: "공격", bits: [RP.B], color: "#ff4d6d", pos: [0.27, 0.70] },
+      { id: "b2", label: "점프", bits: [RP.A], color: "#4cc9f0", pos: [0.73, 0.45] },
+      { id: "sp", label: "필살", bits: [RP.B, RP.A], color: "#ffd23f", pos: [0.30, 0.22], size: 0.36 },
     ],
   },
   // 오락실 6버튼(대전격투)
   arcade6: {
+    size: 0.32,
     buttons: [
-      { id: "b1", label: "약P", bits: [RP.Y], color: "#4cc9f0", pos: [0.16, 0.36] },
+      { id: "b1", label: "약P", bits: [RP.Y], color: "#4cc9f0", pos: [0.17, 0.34] },
       { id: "b2", label: "중P", bits: [RP.X], color: "#4cc9f0", pos: [0.50, 0.24] },
-      { id: "b3", label: "강P", bits: [RP.L], color: "#4cc9f0", pos: [0.84, 0.24] },
-      { id: "b4", label: "약K", bits: [RP.B], color: "#ff4d6d", pos: [0.16, 0.76] },
+      { id: "b3", label: "강P", bits: [RP.L], color: "#4cc9f0", pos: [0.83, 0.24] },
+      { id: "b4", label: "약K", bits: [RP.B], color: "#ff4d6d", pos: [0.17, 0.74] },
       { id: "b5", label: "중K", bits: [RP.A], color: "#ff4d6d", pos: [0.50, 0.64] },
-      { id: "b6", label: "강K", bits: [RP.R], color: "#ff4d6d", pos: [0.84, 0.64] },
+      { id: "b6", label: "강K", bits: [RP.R], color: "#ff4d6d", pos: [0.83, 0.64] },
     ],
   },
   // 슈퍼패미컴
   snes: {
+    size: 0.40,
     buttons: [
       { id: "y", label: "Y", bits: [RP.Y], color: "#3ddc97", pos: [0.20, 0.50] },
-      { id: "x", label: "X", bits: [RP.X], color: "#4cc9f0", pos: [0.50, 0.24] },
-      { id: "b", label: "B", bits: [RP.B], color: "#ffd23f", pos: [0.50, 0.78] },
+      { id: "x", label: "X", bits: [RP.X], color: "#4cc9f0", pos: [0.50, 0.20] },
+      { id: "b", label: "B", bits: [RP.B], color: "#ffd23f", pos: [0.50, 0.80] },
       { id: "a", label: "A", bits: [RP.A], color: "#ff4d6d", pos: [0.80, 0.50] },
     ],
     shoulders: [
@@ -49,10 +54,38 @@ const LAYOUTS = {
   },
   // 패미컴
   nes: {
+    size: 0.46,
     buttons: [
-      { id: "b", label: "B", bits: [RP.B], color: "#ff4d6d", pos: [0.26, 0.62] },
-      { id: "a", label: "A", bits: [RP.A], color: "#ff4d6d", pos: [0.74, 0.42] },
+      { id: "b", label: "B", bits: [RP.B], color: "#ff4d6d", pos: [0.27, 0.62] },
+      { id: "a", label: "A", bits: [RP.A], color: "#ff4d6d", pos: [0.73, 0.40] },
     ],
+  },
+};
+
+// 진동 피드백 설정(휴대폰에 저장). 처음에는 모두 꺼져 있다.
+const Vibe = {
+  KEY: "zarcade.vibe",
+  supported: typeof navigator !== "undefined" && typeof navigator.vibrate === "function",
+  get() {
+    try {
+      const v = JSON.parse(localStorage.getItem(this.KEY) || "{}");
+      return { stick: v.stick === true, buttons: v.buttons === true };
+    } catch { return { stick: false, buttons: false }; }
+  },
+  set(part, on) {
+    const v = this.get();
+    v[part] = !!on;
+    try { localStorage.setItem(this.KEY, JSON.stringify(v)); } catch { /* 무시 */ }
+  },
+  buzz(ms = 8) { if (this.supported) { try { navigator.vibrate(ms); } catch { /* 무시 */ } } },
+  // 메뉴의 진동 스위치 두 개(조이스틱, 버튼)를 설정과 연결한다
+  bind(stickInput, buttonsInput, noteEl) {
+    const v = this.get();
+    stickInput.checked = v.stick;
+    buttonsInput.checked = v.buttons;
+    stickInput.onchange = () => { this.set("stick", stickInput.checked); if (stickInput.checked) this.buzz(30); };
+    buttonsInput.onchange = () => { this.set("buttons", buttonsInput.checked); if (buttonsInput.checked) this.buzz(30); };
+    if (noteEl) noteEl.classList.toggle("hidden", this.supported);
   },
 };
 

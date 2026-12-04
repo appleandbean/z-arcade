@@ -295,6 +295,7 @@ document.querySelectorAll(".close-sheet").forEach(b => b.onclick = () => $("menu
 $("menuSheet").addEventListener("click", e => { if (e.target.id === "menuSheet") $("menuSheet").classList.add("hidden"); });
 $("fsBtn").onclick = () => { toggleFullscreen(); $("menuSheet").classList.add("hidden"); };
 if (!fullscreenSupported()) $("fsBtn").classList.add("hidden");
+Vibe.bind($("vibeStick"), $("vibeBtn"), $("vibeNote"));
 $("sharpBtn").onclick = () => {
   const on = $("video").classList.toggle("sharp");
   $("sharpBtn").textContent = on ? "화면 부드럽게" : "화면 선명하게";

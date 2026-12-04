@@ -14,7 +14,8 @@ function createPad({ root, layout, selectLabel = "SELECT", startLabel = "START",
 
   const right = el("div", "pad-buttons");
   for (const b of layout.buttons) {
-    const btn = el("button", "pad-btn" + (b.small ? " small" : ""));
+    const btn = el("button", "pad-btn");
+    btn.style.setProperty("--s", b.size || layout.size || 0.44);
     btn.type = "button";
     btn.textContent = b.label;
     btn.dataset.bits = b.bits.join(",");
@@ -55,6 +56,7 @@ function createPad({ root, layout, selectLabel = "SELECT", startLabel = "START",
   let keyMask = 0;
   let mask = 0;
   let enabled = true;
+  const DIR_BITS = (1 << RP.UP) | (1 << RP.DOWN) | (1 << RP.LEFT) | (1 << RP.RIGHT);
 
   function bitsOf(elm) {
     let m = 0;
@@ -72,7 +74,11 @@ function createPad({ root, layout, selectLabel = "SELECT", startLabel = "START",
     if (m !== mask) {
       const pressedNew = m & ~mask;
       mask = m;
-      if (pressedNew && navigator.vibrate) { try { navigator.vibrate(8); } catch { /* 무시 */ } }
+      if (pressedNew) {
+        // 진동은 메뉴에서 켠 쪽(조이스틱/버튼)만, 새로 눌린 순간에 한 번
+        const v = Vibe.get();
+        if ((v.stick && (pressedNew & DIR_BITS)) || (v.buttons && (pressedNew & ~DIR_BITS))) Vibe.buzz(8);
+      }
       onChange && onChange(mask);
     }
   }

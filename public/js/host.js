@@ -582,6 +582,7 @@ $("muteBtn").onclick = () => {
   $("muteBtn").textContent = S.muted ? "내 소리 켜기" : "내 소리 끄기";
 };
 if (!fullscreenSupported()) $("fsBtn").classList.add("hidden"); // 아이폰 Safari 등
+Vibe.bind($("vibeStick"), $("vibeBtn"), $("vibeNote"));
 $("fsBtn").onclick = () => { toggleFullscreen(); closeSheets(); };
 
 // 참가자 입력 신호가 1초 넘게 끊기면(앱 멈춤, 통신 끊김) 그 자리 버튼을 모두 뗀다
