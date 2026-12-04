@@ -163,13 +163,19 @@ function startGame(entry, file) {
   WakeLock.init();
 
   // 방장 패드 = 1P
+  S.turbo = Turbo.get(S.game.layoutKey);
   S.pad = createPad({
     root: $("pad"),
     layout: S.game.layout,
     selectLabel: S.game.selectLabel,
     startLabel: S.game.startLabel,
     startBits: S.game.startBits,
-    onChange: m => applyMask(0, m),
+    onChange: m => applyMask(0, m, S.turbo),
+  });
+  S.pad.setTurbo(S.turbo.bits);
+  Turbo.bind({
+    box: $("turboBtns"), speedSel: $("turboSpeed"), note: $("turboNote"), layoutKey: S.game.layoutKey,
+    onChange: t => { S.turbo = t; S.pad.setTurbo(t.bits); applyMask(0, S.pad.mask, t); },
   });
   S.slots[0] = { cid: "host", name: "방장", connected: true, mask: 0 };
 
@@ -222,12 +228,49 @@ function onEmulatorStarted() {
 
 // 입력 주입: 비트 마스크의 바뀐 부분만 simulateInput 으로 보낸다.
 // 아주 짧은 탭(누름·뗌이 한 프레임 안에 도착)도 게임이 읽을 수 있도록 최소 MIN_HOLD 동안은 누른 상태를 유지한다.
+// 터보(연사): 터보 버튼을 누르고 있는 동안 에뮬레이터 프레임 번호에 맞춰 누름·뗌을 번갈아 넣는다.
+// 네트워크를 거치지 않고 방장 쪽에서 만들기 때문에 친구 자리도 연타 간격이 고르다.
 const MIN_HOLD = 50; // ms (약 3프레임)
+const rawMask = [0, 0, 0, 0];      // 실제로 누르고 있는 버튼
+const turboBits = [0, 0, 0, 0];    // 터보가 켜진 버튼
+const turboFrames = [3, 3, 3, 3];  // 누름·뗌 한쪽이 이어지는 프레임 수
+const turboStart = [0, 0, 0, 0];   // 터보 버튼을 누르기 시작한 프레임(누르자마자 바로 눌린 상태로 시작)
 const wantMask = [0, 0, 0, 0];
 const pressedAt = [new Array(16).fill(0), new Array(16).fill(0), new Array(16).fill(0), new Array(16).fill(0)];
 const releaseTimer = [0, 0, 0, 0];
-function applyMask(player, mask) {
+
+function curFrame() {
+  try {
+    const f = window.EJS_emulator.gameManager.getFrameNum();
+    if (Number.isFinite(f)) return f;
+  } catch { /* 무시 */ }
+  return Math.floor(performance.now() / (1000 / 60));
+}
+
+// player 자리의 입력을 바꾼다. turbo({ bits, frames })를 주면 그 자리의 터보 설정도 바꾼다.
+function applyMask(player, mask, turbo) {
   if (player < 0 || player > 3) return;
+  const heldBefore = rawMask[player] & turboBits[player];
+  if (turbo) {
+    turboBits[player] = (Number(turbo.bits) | 0) & 0xffff;
+    turboFrames[player] = Math.max(1, Math.min(8, Number(turbo.frames) | 0 || 3));
+  }
+  rawMask[player] = mask;
+  const held = mask & turboBits[player];
+  if (held && !heldBefore) turboStart[player] = curFrame();
+  pushMask(player);
+}
+
+// 터보 위상을 반영한 최종 입력을 에뮬레이터에 넣는다
+function pushMask(player) {
+  const held = rawMask[player] & turboBits[player];
+  let mask = rawMask[player];
+  if (held) {
+    const f = curFrame();
+    if (f < turboStart[player]) turboStart[player] = f; // 게임을 다시 시작해 프레임 번호가 줄어든 경우
+    const on = Math.floor((f - turboStart[player]) / turboFrames[player]) % 2 === 0;
+    if (!on) mask &= ~held;
+  }
   wantMask[player] = mask;
   const gm = window.EJS_emulator && window.EJS_emulator.gameManager;
   if (!S.started || !gm) { S.prevMask[player] = 0; return; }
@@ -240,7 +283,8 @@ function applyMask(player, mask) {
     const want = (mask & b) !== 0, had = (prev & b) !== 0;
     if (want && !had) { gm.simulateInput(player, bit, 1); next |= b; pressedAt[player][bit] = now; }
     else if (!want && had) {
-      const left = MIN_HOLD - (now - pressedAt[player][bit]);
+      // 터보가 만든 뗌은 프레임에 맞춘 것이므로 최소 유지 시간을 기다리지 않는다
+      const left = (held & b) ? 0 : MIN_HOLD - (now - pressedAt[player][bit]);
       if (left > 0) wait = Math.max(wait, left);
       else { gm.simulateInput(player, bit, 0); next &= ~b; }
     }
@@ -248,9 +292,15 @@ function applyMask(player, mask) {
   S.prevMask[player] = next;
   if (wait > 0) {
     clearTimeout(releaseTimer[player]);
-    releaseTimer[player] = setTimeout(() => applyMask(player, wantMask[player]), wait + 1);
+    releaseTimer[player] = setTimeout(() => pushMask(player), wait + 1);
   }
 }
+
+// 터보 버튼을 누르고 있는 자리만 매 화면 갱신마다 다시 계산한다
+(function turboTick() {
+  for (let p = 0; p < 4; p++) if (rawMask[p] & turboBits[p]) pushMask(p);
+  requestAnimationFrame(turboTick);
+})();
 
 // ───────────────────────── 4. 화면·소리 송출 스트림 ─────────────────────────
 function startCapture() {
@@ -406,7 +456,8 @@ function onGuestMessage(g, msg) {
       if (seq <= g.lastSeq && g.lastSeq - seq < 100000) return; // 늦게 도착한 옛 입력은 버림
       g.lastSeq = seq;
       g.lastIn = performance.now();
-      applyMask(g.slot, (Number(msg.m) | 0) & 0xffff);
+      // tb: 터보 버튼, tr: 터보 속도(누름·뗌 한쪽 프레임 수). 예전 참가 화면은 보내지 않으므로 0(터보 없음)
+      applyMask(g.slot, (Number(msg.m) | 0) & 0xffff, { bits: Number(msg.tb) | 0, frames: Number(msg.tr) | 0 });
       break;
     }
     case "ping":
@@ -462,7 +513,7 @@ function assignSlot(g) {
     g.slot = slot;
     S.slots[slot] = g;
     saveSlot(g.cid, slot);
-    applyMask(slot, 0);
+    applyMask(slot, 0, { bits: 0, frames: 3 }); // 새 사람의 터보 설정은 첫 입력 신호로 받는다
   } else {
     if (S.spectators.size >= MAX_SPECTATORS && !S.spectators.has(g.conn.peer)) {
       safeSend(g.conn, { t: "full" });
@@ -597,7 +648,7 @@ setInterval(() => {
   for (let i = 1; i < 4; i++) {
     const g = S.slots[i];
     if (!g || g._gone) continue;
-    if ((wantMask[i] || S.prevMask[i]) && now - (g.lastIn || 0) > INPUT_TIMEOUT) applyMask(i, 0);
+    if ((rawMask[i] || wantMask[i] || S.prevMask[i]) && now - (g.lastIn || 0) > INPUT_TIMEOUT) applyMask(i, 0);
   }
 }, 250);
 $("restartBtn").onclick = () => {

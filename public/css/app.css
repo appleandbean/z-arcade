@@ -104,6 +104,10 @@ button, input, select { font: inherit; color: inherit; }
 .toggle input:checked { background: var(--cyan); }
 .toggle input:checked::after { transform: translateX(16px); background: #fff; }
 .toggle:has(input:checked) { border-color: var(--cyan); }
+/* 터보 줄: 버튼 수가 많아도(최대 6개) 줄바꿈되며 고르게 놓인다 */
+.turbo-btns { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 100%; }
+.turbo-btns .toggle { min-width: 84px; padding: 8px 10px; }
+.turbo-btns:empty { display: none; }
 
 /* ───── 플레이 화면 ───── */
 .play { position: fixed; inset: 0; display: grid; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;
@@ -183,6 +187,11 @@ button, input, select { font: inherit; color: inherit; }
 .pad-sysbtn.down { background: #333a7a; color: #fff; }
 .pad-sysbtn.shoulder { position: absolute; top: 6px; min-width: 70px; padding: 8px 18px; }
 .pad-sysbtn.shoulder.l { left: 10px; } .pad-sysbtn.shoulder.r { right: 10px; }
+/* 터보(연사)가 켜진 버튼 표시 */
+.pad-btn.turbo::after, .pad-sysbtn.shoulder.turbo::after { content: "T"; position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px;
+  border-radius: 99px; background: #ff1f7a; color: #fff; font-size: 11px; font-weight: 900; line-height: 18px; text-align: center;
+  box-shadow: 0 0 0 2px #0b0d1f; pointer-events: none; }
+.pad-btn.turbo { outline: 2px dashed color-mix(in srgb, #ff1f7a 80%, transparent); outline-offset: 3px; }
 
 /* 세로 화면: 위에 게임, 아래에 패드 */
 @media (orientation: portrait) {

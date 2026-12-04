@@ -240,6 +240,14 @@ function createPad({ root, layout, selectLabel = "SELECT", startLabel = "START",
   return {
     get mask() { return mask; },
     setEnabled(v) { enabled = !!v; root.classList.toggle("disabled", !enabled); recompute(); },
+    // 터보가 걸린 버튼 표시(모든 비트가 터보인 버튼에 "turbo" 클래스). 동전·시작 줄은 표시하지 않는다
+    setTurbo(tmask) {
+      root.querySelectorAll("[data-bits]").forEach(b => {
+        if (b.dataset.group === "sys") return;
+        const bm = bitsOf(b);
+        b.classList.toggle("turbo", bm !== 0 && (bm & tmask) === bm);
+      });
+    },
     // 모든 입력을 뗀 상태로 만든 뒤 이벤트를 모두 해제한다
     destroy() {
       keyMask = 0; gpMask = 0; pointers.clear(); dpadPointer = null; dirMask = 0;

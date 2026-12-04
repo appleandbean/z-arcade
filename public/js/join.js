@@ -22,6 +22,7 @@ const J = {
   layoutKey: null,
   pad: null,
   mask: 0,
+  turbo: { bits: 0, frames: 3 }, // 터보 버튼과 속도(방장에게 함께 보내면 방장이 프레임에 맞춰 연타한다)
   seq: 0,
   retryTimer: null,
   leaving: false,
@@ -198,6 +199,7 @@ function onData(msg) {
         });
       }
       J.pad.setEnabled(slot > 0);
+      bindTurbo(layoutKey);
       if (slot <= 0) toast(`이 게임은 최대 ${players}인이라 관전으로 들어왔어요`, 3500);
       setNet("연결됨", "ok");
       break;
@@ -289,7 +291,16 @@ function onCall(call) {
 // ───────── 입력 송신 ─────────
 function sendInput() {
   if (J.leaving || !J.conn || !J.conn.open || !(J.slot > 0)) return;
-  try { J.conn.send({ t: "in", s: ++J.seq, m: J.mask }); } catch { /* 무시 */ }
+  try { J.conn.send({ t: "in", s: ++J.seq, m: J.mask, tb: J.turbo.bits, tr: J.turbo.frames }); } catch { /* 무시 */ }
+}
+// 메뉴의 터보 줄을 지금 게임의 버튼 배치에 맞추고, 바뀌면 곧바로 방장에게 알린다
+function bindTurbo(layoutKey) {
+  J.turbo = layoutKey ? Turbo.get(layoutKey) : { bits: 0, frames: 3 };
+  if (J.pad) J.pad.setTurbo(J.turbo.bits);
+  Turbo.bind({
+    box: $("turboBtns"), speedSel: $("turboSpeed"), note: $("turboNote"), layoutKey,
+    onChange: t => { J.turbo = t; if (J.pad) J.pad.setTurbo(t.bits); sendInput(); },
+  });
 }
 function heartbeat() { sendInput(); } // 0.2초마다 현재 상태를 다시 보내 놓친 입력을 보정
 function ping() {
@@ -321,6 +332,7 @@ $("sharpBtn").onclick = () => {
 };
 $("leaveBtn").onclick = () => {
   // 먼저 모든 버튼을 뗀 상태를 보내고, 그다음 입력 전송을 멈춘다
+bindTurbo(null); // 방장에게 연결되기 전에는 안내만 보인다
   J.mask = 0;
   sendInput();
   J.leaving = true;

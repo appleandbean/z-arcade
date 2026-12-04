@@ -139,6 +139,82 @@ if (GamepadView.supported) {
   window.addEventListener("gamepaddisconnected", () => GamepadView.check());
 }
 
+// 터보(연사): 켠 버튼은 누르고 있는 동안 자동으로 눌렀다 뗐다를 반복한다.
+// 설정은 휴대폰에 저장하고, 버튼 배치(layoutKey)마다 따로 기억한다. 처음에는 모두 꺼져 있다.
+// 실제 연타는 방장 휴대폰이 에뮬레이터 프레임에 맞춰 만든다(참가자는 터보 버튼과 속도만 보낸다).
+const Turbo = {
+  KEY: "zarcade.turbo",
+  // frames: 누름·뗌 한쪽이 이어지는 프레임 수(60프레임 기준 초당 연타 횟수 = 30 / frames)
+  SPEEDS: {
+    slow: { frames: 4, label: "느림 (초당 약 8회)" },
+    mid: { frames: 3, label: "보통 (초당 10회)" },
+    fast: { frames: 2, label: "빠름 (초당 15회)" },
+  },
+  load() {
+    try {
+      const v = JSON.parse(localStorage.getItem(this.KEY) || "{}") || {};
+      return { speed: this.SPEEDS[v.speed] ? v.speed : "mid", layouts: v.layouts && typeof v.layouts === "object" ? v.layouts : {} };
+    } catch { return { speed: "mid", layouts: {} }; }
+  },
+  save(v) { try { localStorage.setItem(this.KEY, JSON.stringify(v)); } catch { /* 무시 */ } },
+  // 배치에서 터보를 걸 수 있는 버튼: 한 버튼만 누르는 것(필살 같은 동시 누르기 버튼은 제외)
+  candidates(layout) {
+    const list = [...(layout.buttons || []), ...(layout.shoulders || [])].filter(b => b.bits.length === 1);
+    const seen = new Set();
+    return list.filter(b => !seen.has(b.bits[0]) && seen.add(b.bits[0]));
+  },
+  // 지금 배치의 터보 상태: { bits(터보 버튼 비트 마스크), frames }
+  get(layoutKey) {
+    const v = this.load();
+    const layout = LAYOUTS[layoutKey];
+    let allowed = 0;
+    if (layout) for (const b of this.candidates(layout)) allowed |= 1 << b.bits[0];
+    return { bits: (Number(v.layouts[layoutKey]) | 0) & allowed, frames: this.SPEEDS[v.speed].frames };
+  },
+  // 메뉴의 터보 줄(버튼별 스위치)과 속도 선택을 지금 배치에 맞게 다시 그린다. 바뀌면 onChange(get 결과)
+  bind({ box, speedSel, note, layoutKey, onChange }) {
+    const v = this.load();
+    if (!speedSel.options.length) {
+      for (const [k, s] of Object.entries(this.SPEEDS)) speedSel.add(new Option(s.label, k));
+    }
+    speedSel.value = v.speed;
+    speedSel.onchange = () => {
+      const cur = this.load();
+      cur.speed = this.SPEEDS[speedSel.value] ? speedSel.value : "mid";
+      this.save(cur);
+      onChange && onChange(this.get(layoutKey));
+    };
+    box.textContent = "";
+    const layout = LAYOUTS[layoutKey];
+    const list = layout ? this.candidates(layout) : [];
+    const mask = this.get(layoutKey).bits;
+    for (const b of list) {
+      const bit = b.bits[0];
+      const lab = document.createElement("label");
+      lab.className = "toggle";
+      const inp = document.createElement("input");
+      inp.type = "checkbox";
+      inp.checked = (mask & (1 << bit)) !== 0;
+      inp.onchange = () => {
+        const cur = this.load();
+        let m = Number(cur.layouts[layoutKey]) | 0;
+        m = inp.checked ? (m | (1 << bit)) : (m & ~(1 << bit));
+        cur.layouts[layoutKey] = m;
+        this.save(cur);
+        onChange && onChange(this.get(layoutKey));
+      };
+      const span = document.createElement("span");
+      span.textContent = b.label;
+      lab.append(inp, span);
+      box.appendChild(lab);
+    }
+    speedSel.disabled = !list.length;
+    if (note) note.textContent = list.length
+      ? "켠 버튼은 누르고 있는 동안 자동으로 연타합니다. 이 게임의 버튼 배치마다 따로 저장돼요."
+      : "게임에 들어가면 버튼별로 켤 수 있어요.";
+  },
+};
+
 // 기종: EmulatorJS 코어 이름, 기본 버튼 배치, 최대 인원, 시스템 버튼 이름
 const SYSTEMS = {
   arcade: { name: "오락실 (FBNeo)", core: "fbneo", layout: "arcade4", players: 4, selectLabel: "동전", startLabel: "시작", exts: ["zip", "7z"] },
