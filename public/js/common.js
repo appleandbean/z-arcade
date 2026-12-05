@@ -450,6 +450,42 @@ function resolveGameConfig(entry) {
 // 방장·참가자가 자리를 직접 고르는 기종(콘솔은 지금처럼 자동 배정)
 const SEAT_SELECT_SYSTEMS = ["arcade"];
 
+// 각자 실행 모드(참가자 휴대폰도 게임을 직접 돌림)를 쓸 수 있는 기종.
+// 0단계 검증에서 결정론(같은 입력 → 같은 결과)과 상태 불러오기를 확인한 FBNeo(오락실)만 연다(docs/netplay-phase0.md).
+const LOCAL_RUN_SYSTEMS = ["arcade"];
+
+// EmulatorJS 전역 설정(EJS_*). 방장과 참가자가 완전히 같은 설정으로 에뮬레이터를 켜도록 한곳에서 만든다.
+// game: resolveGameConfig 결과, file: 게임 파일(File), localRun: 각자 실행 모드
+function emulatorGlobals(game, file, { localRun = false } = {}) {
+  return {
+    // 멀티탭·포스코어 같은 4인 주변기기 설정(tools/setup.mjs 가 EmulatorJS 에 연결해 둔 자리)
+    ZARCADE_RA_CFG: game.raCfg,
+    ZARCADE_RA_REMAP: game.raRemap,
+    EJS_player: "#game",
+    EJS_core: game.core,
+    EJS_gameUrl: file,
+    EJS_gameName: fileBase(file.name),
+    EJS_pathtodata: "vendor/emulatorjs/",
+    EJS_startOnLoaded: true,
+    EJS_language: "ko-KO",
+    EJS_color: "#ff1f7a",
+    EJS_backgroundColor: "#000",
+    EJS_volume: 0.6,
+    EJS_threads: false,
+    // 키보드는 Z-Arcade 패드가 직접 처리하므로 에뮬레이터 자체 키 설정은 비운다
+    EJS_defaultControls: { 0: {}, 1: {}, 2: {}, 3: {} },
+    // 각자 실행 모드에서는 이 브라우저에 저장된 EmulatorJS 자체 설정(코어 옵션·키·게임패드 배치)을 읽지 않는다.
+    // 휴대폰마다 저장된 값이 달라 결과가 갈라지거나, 저장된 키가 프레임 경계 밖에서 입력을 넣는 일을 막는다.
+    EJS_disableLocalStorage: !!localRun,
+  };
+}
+
+// 결과에 영향을 주는 설정만 모은 값. 방장이 참가자에게 보내고, 참가자는 직접 계산한 값과 같은지 확인한다
+// (Z-Arcade 버전이 달라 게임 프리셋이 다르면 같은 게임도 다르게 돌아가므로).
+function emulatorFingerprint(game) {
+  return JSON.stringify([game.system, game.core, game.raCfg, game.raRemap, game.bootReset, game.players]);
+}
+
 // 자리 고르기 버튼을 그린다. seats: [{ slot, sub, taken, current }], onPick(slot)
 // 이름 같은 받은 값은 textContent 로만 넣는다.
 function renderSeatButtons(box, seats, onPick) {

@@ -39,6 +39,7 @@
     <span id="gameTitle" class="title ellipsis"></span>
     <div id="roster" class="roster"></div>
     <span id="netStatus" class="net"></span>
+    <span id="runBadge" class="run-badge hidden"></span>
     <span class="gp-badge" title="게임패드 사용 중">🎮</span>
     <button id="soundBtn" class="tb-btn hidden">🔇 소리 켜기</button>
     <button id="menuBtn" class="tb-btn" aria-label="메뉴">☰</button>
@@ -46,6 +47,8 @@
   <div class="stage">
     <div class="screen">
       <video id="video" playsinline autoplay muted></video>
+      <!-- 각자 실행 모드: 이 휴대폰에서 돌리는 에뮬레이터(3단계 전까지는 가려 두고 영상을 본다) -->
+      <div id="game" class="local-emu"></div>
       <div id="overlay" class="overlay"><div class="spinner"></div><p id="overlayText">방장에게 연결하는 중…</p></div>
     </div>
   </div>
@@ -101,7 +104,10 @@
 <script src="vendor/peerjs.min.js"></script>
 <script src="js/turn.js"></script>
 <script src="js/common.js"></script>
+<script src="js/games4p.js"></script>
 <script src="js/pad.js"></script>
+<script src="js/netsync.js"></script>
+<script src="js/romshare.js"></script>
 <script src="js/join.js"></script>
 </body>
 </html>

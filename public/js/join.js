@@ -32,6 +32,9 @@ const J = {
   retryTimer: null,
   leaving: false,
   lastPong: 0,
+  // 각자 실행 모드: hash(준비 중인 게임 파일), state(idle·loading·starting·ready·failed),
+  // token(진행 중인 준비 작업 표시. 바뀌면 이전 작업은 멈춘다), xfer(진행 중인 파일 받기), started(에뮬레이터를 켰음)
+  emu: { hash: null, key: null, state: "idle", token: null, xfer: null, started: false },
 };
 
 // ───────── 참가 전 화면 ─────────
@@ -51,8 +54,14 @@ $("joinForm").addEventListener("submit", e => {
   startPlay();
 });
 
+// 각자 실행 중에 방장이 게임을 바꾸면 에뮬레이터를 새로 켜려고 페이지를 다시 연다(reloadForNewGame) → 바로 다시 참가
+const rejoinCode = sessionStorage.getItem("zarcade.rejoin");
+if (rejoinCode) sessionStorage.removeItem("zarcade.rejoin");
+// 개발용: ?showemu=1 이면 영상 대신 이 휴대폰의 에뮬레이터 화면을 보여 준다
+if (params.get("showemu") === "1") document.body.classList.add("emu-visible");
+
 // 시험용: ?autojoin=1 이면 바로 참가
-if (params.get("autojoin") === "1" && hashCode) {
+if ((params.get("autojoin") === "1" || (rejoinCode && rejoinCode === hashCode)) && hashCode) {
   J.code = hashCode;
   J.name = ($("nameInput").value || "").slice(0, 12);
   startPlay();
@@ -217,6 +226,7 @@ function onData(msg) {
       }
       J.pad.setEnabled(slot >= 0);
       bindTurbo(layoutKey);
+      onRunInfo(msg.run);
       $("seatBtn").classList.toggle("hidden", !J.seatSelect);
       if (msg.pick && J.seatSelect) openSeatPicker();
       else {
@@ -281,6 +291,8 @@ function onData(msg) {
     case "host-changing":
       // 게임이 바뀌므로 누르고 있던 입력을 모두 뗀다
       if (J.mask) { J.mask = 0; sendInput(); }
+      // 받던 게임 파일은 멈춘다(방장이 다시 방을 열면 welcome 으로 새로 알려 준다)
+      if (!J.emu.started) resetLocal();
       showOverlay("방장이 게임을 바꾸는 중… 잠시 후 자동으로 다시 연결됩니다");
       break;
   }
@@ -333,6 +345,158 @@ function onCall(call) {
   };
   call.on("close", dropped);
   call.on("error", dropped);
+}
+
+// ───────── 각자 실행 모드(넷플레이 2단계) ─────────
+// 방장이 '각자 실행'으로 게임을 시작하면, 자리에 앉은 참가자는 게임 파일을 받아(받아 둔 것이 있으면 그것을) 확인하고
+// 방장과 같은 설정으로 에뮬레이터를 켠 뒤 0프레임에서 기다린다. 화면은 3단계(lockstep) 전까지 계속 영상으로 본다.
+const LOCAL_START_LIMIT = 60_000; // 에뮬레이터를 켜기 시작해서 이 시간 안에 준비되지 않으면 실패로 본다
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// 방장이 welcome 에 넣어 보낸 연결 방식. 각자 실행이 아니거나 값이 올바르지 않으면 null
+function parseRun(run) {
+  if (!run || typeof run !== "object" || run.mode !== "local") return null;
+  const info = {
+    hash: String(run.hash || ""),
+    size: Number(run.size),
+    name: String(run.name || "").slice(0, 128),
+    system: normalizeSystem(String(run.system || "")),
+    fp: String(run.fp || "").slice(0, 2000),
+  };
+  if (!RomShare.isHash(info.hash) || !Number.isInteger(info.size) || info.size <= 0 || info.size > RomShare.MAX_SIZE) return null;
+  if (!info.name || /[\\/]/.test(info.name) || !LOCAL_RUN_SYSTEMS.includes(info.system)) return null;
+  return info;
+}
+
+// 같은 게임인지는 파일 해시뿐 아니라 이름(EmulatorJS 게임 이름·치트 파일 이름에 쓰임)과 설정 지문까지 함께 본다
+const runKey = info => `${info.hash}|${info.name}|${info.fp}`;
+
+function onRunInfo(run) {
+  const info = parseRun(run);
+  const key = info && runKey(info);
+  // 이미 다른 게임으로 에뮬레이터를 켰다: EmulatorJS 는 한 페이지에서 한 번만 켤 수 있으므로 페이지를 새로 연다
+  if (J.emu.started && key !== J.emu.key) return reloadForNewGame();
+  if (J.emu.started) return reportEmu(J.emu.state); // 같은 게임: (다시 연결된) 방장에게 지금 상태를 다시 알린다
+  const seated = Number.isInteger(J.slot) && J.slot >= 0;
+  // 영상 모드이거나, 받던 게임이 바뀌었거나, 관전으로 옮겼으면 받던 것을 멈춘다(관전은 받지 않는다. 자리에 앉으면 받는다)
+  if (!info || !seated || (J.emu.key && J.emu.key !== key)) { resetLocal(); return; }
+  if (J.emu.key === key && J.emu.state !== "failed") return reportEmu(J.emu.state); // 받는 중이면 그대로
+  // 처음이거나, 지난번에 실패했으면 다시 시도
+  prepareLocal(info).catch(e => failLocal(J.emu.token, "게임을 준비하지 못했어요: " + (e && e.message ? e.message : e)));
+}
+
+// 진행 중인 준비 작업을 멈추고 처음 상태로(에뮬레이터를 켜기 전에만)
+function resetLocal() {
+  if (J.emu.started) return;
+  if (J.emu.xfer) { try { J.emu.xfer.cancel(); } catch { /* 무시 */ } }
+  J.emu = { hash: null, key: null, state: "idle", token: null, xfer: null, started: false };
+  setRunBadge("");
+}
+
+async function prepareLocal(info) {
+  resetLocal();
+  const token = {};
+  J.emu = { hash: info.hash, key: runKey(info), state: "loading", token, xfer: null, started: false };
+  const alive = () => J.emu.token === token;
+  // 방장과 같은 프리셋(인원, 4인 장치, 자동 리셋)으로 계산되는지 먼저 확인한다
+  const game = resolveGameConfig({ system: info.system, fileName: info.name });
+  if (emulatorFingerprint(game) !== info.fp) return failLocal(token, "방장과 Z-Arcade 버전이 달라요. 두 휴대폰 모두 새로고침해 주세요");
+  reportEmu("loading");
+  setRunBadge("게임 확인 중…");
+  let blob = await RomShare.cache.get(info.hash, info.size);
+  if (!alive()) return;
+  if (!blob) {
+    let lastErr = null;
+    for (let attempt = 0; attempt < 3 && !blob; attempt++) {
+      if (attempt) await sleep(2000);
+      if (!alive()) return;
+      try {
+        const peer = await ensurePeer();
+        if (!alive()) return;
+        setRunBadge("게임 받는 중 0%");
+        J.emu.xfer = RomShare.fetch(peer, PEER_PREFIX + J.code, info, {
+          cid: J.cid,
+          onProgress: p => { if (alive()) setRunBadge(`게임 받는 중 ${Math.floor(p * 100)}%`); },
+        });
+        blob = await J.emu.xfer.promise;
+      } catch (e) {
+        lastErr = e;
+        console.warn("게임 파일 받기 실패", e);
+      }
+      if (!alive()) return;
+      J.emu.xfer = null;
+    }
+    if (!blob) return failLocal(token, "게임 파일을 받지 못했어요" + (lastErr && lastErr.message ? `: ${lastErr.message}` : ""));
+    await RomShare.cache.put(info.hash, blob, { name: info.name, system: info.system });
+    if (!alive()) return;
+  }
+  startLocalEmu(info, game, blob, token);
+}
+
+function startLocalEmu(info, game, blob, token) {
+  J.emu.state = "starting";
+  J.emu.started = true;
+  setRunBadge("게임 준비 중…");
+  reportEmu("loading");
+  const file = new File([blob], info.name);
+  Object.assign(window, emulatorGlobals(game, file, { localRun: true }), {
+    // 시간 제한(LOCAL_START_LIMIT)을 넘겨 실패로 알린 뒤에 늦게 켜져도 실제로 켜진 것이므로 준비 완료로 바로잡는다
+    EJS_onGameStart: () => {
+      if (J.emu.token !== token) return;
+      clearTimeout(J.emu.startTimer);
+      J.emu.state = "ready";
+      setRunBadge("각자 실행 준비됨", "ok");
+      reportEmu("ready");
+    },
+  });
+  // 2단계: 프레임을 진행하지 않고 0프레임에서 기다린다(이 프레임의 입력이 아직 없음 = null).
+  // 3단계에서 방장 상태를 불러온 뒤, 방장이 확정한 입력이 도착하는 만큼 진행한다.
+  NetSync.start({ inputFor: () => null });
+  // 에뮬레이터는 한 페이지에서 한 번만 켤 수 있어, 켜기에 실패하면 이 페이지에서는 다시 시도하지 않는다(새로고침하면 다시 시도)
+  J.emu.startTimer = setTimeout(() => failLocal(token, "이 휴대폰에서 게임을 켜지 못했어요. 새로고침하면 다시 시도합니다"), LOCAL_START_LIMIT);
+  const s = document.createElement("script");
+  s.src = "vendor/emulatorjs/loader.js";
+  s.onerror = () => failLocal(token, "에뮬레이터를 불러오지 못했어요. 새로고침하면 다시 시도합니다");
+  document.body.appendChild(s);
+}
+
+function failLocal(token, why) {
+  if (J.emu.token !== token || J.emu.state === "failed") return;
+  clearTimeout(J.emu.startTimer);
+  J.emu.state = "failed";
+  J.emu.xfer = null;
+  setRunBadge("각자 실행 실패 · 영상으로 계속", "bad");
+  toast(why, 4000);
+  reportEmu("failed");
+}
+
+// 방장에게 준비 상태를 알린다. 순번(s)을 붙여, 순서 보장이 없는 채널에서 늦게 도착한 옛 보고를 방장이 버리게 한다
+let emuSeq = 0;
+function reportEmu(state) {
+  if (state === "starting") state = "loading";
+  if (!J.emu.hash || !["loading", "ready", "failed"].includes(state)) return;
+  try { if (J.conn && J.conn.open) J.conn.send({ t: "emu", state, hash: J.emu.hash, s: ++emuSeq }); } catch { /* 무시 */ }
+}
+
+function setRunBadge(text, cls) {
+  const b = $("runBadge");
+  b.textContent = text || "";
+  b.className = "run-badge" + (cls ? " " + cls : "") + (text ? "" : " hidden");
+}
+
+// 방장이 다른 게임으로 바꿨는데 이 페이지의 에뮬레이터는 이미 켜져 있다 → 같은 방에 다시 참가하도록 표시하고 새로 연다.
+// 자리는 방장이 60초 동안 맡아 두므로 같은 자리로 돌아간다.
+function reloadForNewGame() {
+  if (J.reloading) return;
+  J.reloading = true;
+  J.emu.token = null; // 새로 열기 직전에 늦게 오는 시작 알림이 옛 게임 상태를 보고하지 않게
+  J.mask = 0;
+  sendInput();
+  J.leaving = true;
+  try { sessionStorage.setItem("zarcade.rejoin", J.code); } catch { /* 무시 */ }
+  try { if (J.conn && J.conn.open) J.conn.send({ t: "bye" }); } catch { /* 무시 */ }
+  showOverlay("새 게임을 준비하는 중…");
+  setTimeout(() => location.reload(), 200);
 }
 
 // ───────── 자리 고르기(오락실 게임) ─────────

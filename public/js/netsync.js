@@ -57,7 +57,8 @@ const NetSync = (() => {
       if (loadingTo >= 0) return undefined; // 불러오기에 쓰이는 루프: 입력을 건드리지 않는다
       if (!inputFor) return undefined;
       const gm = gameManager();
-      if (!gm) return undefined;
+      // 입력을 넣을 수 없는 프레임은 진행하지 않는다(세지 않고 확정 입력도 없는 프레임이 생기지 않게)
+      if (!gm) return false;
       if (pending === null) {
         const m = inputFor(frame);
         if (!m) return false; // 이 프레임의 입력이 아직 없다(넷플레이 대기)

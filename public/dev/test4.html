@@ -24,12 +24,15 @@
   // &pick=1 → 참가자 주소에 자리를 넣지 않아, 들어온 뒤 자리 고르기 창이 뜬다.
   const hostSeat = Math.max(1, Math.min(4, Number(p.get("hostSeat")) || 1));
   const pick = p.get("pick") === "1";
+  // 각자 실행 모드 시험: &run=local → 방장이 참가자에게 게임 파일을 보내고 참가자도 에뮬레이터를 켠다. &showemu=1 → 참가자 화면에 에뮬레이터를 보인다
+  const run = p.get("run") === "local" ? "&run=local" : "";
+  const showemu = p.get("showemu") === "1" ? "&showemu=1" : "";
   const guestSeats = [1, 2, 3, 4].filter(n => n !== hostSeat);
   const frames = [
-    [`방장 (${hostSeat}P)`, `../host.html?rom=/dev-roms/${encodeURIComponent(rom)}&system=${system}&code=${code}&noinvite=1&seat=${hostSeat}`],
+    [`방장 (${hostSeat}P)`, `../host.html?rom=/dev-roms/${encodeURIComponent(rom)}&system=${system}&code=${code}&noinvite=1&seat=${hostSeat}${run}`],
     ...["A", "B", "C"].map((n, i) => [
       `참가자 ${n}${pick ? "" : ` (${guestSeats[i]}P 희망)`}`,
-      `../join.html?autojoin=1&name=${n}&cid=test${n}${pick ? "" : `&seat=${guestSeats[i]}`}#${code}`,
+      `../join.html?autojoin=1&name=${n}&cid=test${n}${showemu}${pick ? "" : `&seat=${guestSeats[i]}`}#${code}`,
     ]),
   ];
   const grid = document.getElementById("grid");

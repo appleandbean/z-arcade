@@ -255,3 +255,14 @@ button, input, select { font: inherit; color: inherit; }
 @media (orientation: landscape) and (max-height: 360px) {
   .play { --tb: 30px; --sys: 40px; }
 }
+
+/* ───── 각자 실행 모드(넷플레이 2단계) ───── */
+/* 방장 게임 시작 창의 연결 방식 스위치 */
+.run-row { margin: 4px 0 10px; }
+/* 참가자 휴대폰의 에뮬레이터: 3단계(lockstep) 전까지는 가려 두고 영상을 본다. 개발용 ?showemu=1 이면 보인다 */
+#game.local-emu { opacity: 0; pointer-events: none; }
+body.emu-visible #game.local-emu { opacity: 1; }
+/* 참가자 상단 줄: 게임 받는 중·준비됨 표시 */
+.run-badge { font-size: 12px; padding: 2px 8px; border-radius: 10px; background: #262c66; color: var(--muted); white-space: nowrap; }
+.run-badge.ok { background: #1f5c46; color: #c8ffe9; }
+.run-badge.bad { background: #6b2233; color: #ffd6de; }

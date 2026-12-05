@@ -86,6 +86,8 @@ const S = {
   capStream: null,
   muted: false,
   pad: null,
+  run: "video",      // 연결 방식: "video"(방장 화면을 영상으로 보냄) | "local"(각자 실행: 참가자 휴대폰도 게임을 돌림)
+  rom: null,         // 각자 실행 모드에서 참가자에게 보낼 게임 파일 { hash, size, name, file }
 };
 
 // ───────────────────────── 2. 게임 목록 화면 ─────────────────────────
@@ -143,16 +145,33 @@ $("addOk").onclick = async () => {
   renderLibrary();
 };
 
-async function startFromLibrary(id, hostSlot) {
+async function startFromLibrary(id, hostSlot, run) {
   if (S.starting || S.game) return; // 연달아 눌러도 한 번만 시작
   S.starting = true;
   enterFullscreen(); // 터치 직후에 바로 요청해야 휴대폰에서 거부되지 않는다
   let e;
   try { e = await Library.get(id); } catch { e = null; }
   if (!e) { S.starting = false; return toast("게임을 찾을 수 없습니다"); }
-  Library.update(id, { lastPlayed: Date.now() });
   const file = new File([e.blob], e.fileName, { type: e.blob.type || "application/octet-stream" });
-  startGame(e, file, hostSlot);
+  // 각자 실행: 참가자가 받은 파일을 확인할 수 있도록 파일 해시를 구한다(한 번 구하면 목록에 기억).
+  // 기억한 해시는 그 파일을 추가한 시각(addedAt)과 짝이 맞을 때만 쓴다(다른 탭에서 같은 이름·크기의 파일로 바꿔 넣은 경우 대비)
+  let hash = null;
+  if (run === "local" && canRunLocal(resolveGameConfig(e), file)) {
+    hash = RomShare.isHash(e.sha256) && e.sha256For === e.addedAt ? e.sha256 : await RomShare.sha256(file).catch(() => null);
+    if (!hash) toast("게임 파일을 확인하지 못해 영상으로 보냅니다", 3500);
+  }
+  Library.update(id, hash ? { lastPlayed: Date.now(), sha256: hash, sha256For: e.addedAt } : { lastPlayed: Date.now() });
+  startGame(e, file, hostSlot, hash ? { mode: "local", hash } : null);
+}
+
+// 각자 실행 모드를 쓸 수 있는 게임인지(기종, 파일 크기, 참가자가 그대로 받아 쓸 수 있는 파일 이름)
+function canRunLocal(cfg, file) {
+  return LOCAL_RUN_SYSTEMS.includes(cfg.system) && file.size > 0 && file.size <= RomShare.MAX_SIZE
+    && file.name.length > 0 && file.name.length <= 128 && !/[\\/]/.test(file.name);
+}
+// 방장이 마지막으로 고른 연결 방식(게임 시작 창의 스위치)
+function loadRunMode() {
+  try { return localStorage.getItem("zarcade.runMode") === "local" ? "local" : "video"; } catch { return "video"; }
 }
 
 // 방장이 게임마다 마지막으로 고른 자리(다음에 같은 게임을 고를 때 표시)
@@ -175,10 +194,16 @@ function askHostSeat(entry, cfg) {
   $("seatHint").textContent = `${cfg.title} · 최대 ${cfg.players}인. 친구들은 들어올 때 남은 자리 중에서 고릅니다.`;
   const seats = [];
   for (let i = 0; i < cfg.players; i++) seats.push({ slot: i, sub: i === cur && hasLast ? "지난번 자리" : "", current: i === cur });
+  // 연결 방식 스위치: 각자 실행을 쓸 수 있는 게임에서만 보인다
+  const localOk = canRunLocal(cfg, { size: entry.size, name: entry.fileName });
+  $("runRow").classList.toggle("hidden", !localOk);
+  $("runLocal").checked = loadRunMode() === "local";
   renderSeatButtons($("seatBtns"), seats, slot => {
+    const run = localOk && $("runLocal").checked ? "local" : "video";
+    if (localOk) { try { localStorage.setItem("zarcade.runMode", run); } catch { /* 무시 */ } }
     closeSheets();
     rememberHostSeat(entry.id, slot);
-    startFromLibrary(entry.id, slot);
+    startFromLibrary(entry.id, slot, run);
   });
   openSheet("seatSheet");
 }
@@ -188,6 +213,7 @@ function openHostSeatPicker() {
   if (!S.game || !S.game.seatSelect) return;
   $("seatTitle").textContent = "내 자리 바꾸기";
   $("seatHint").textContent = "친구가 쓰고 있는 자리는 고를 수 없어요.";
+  $("runRow").classList.add("hidden"); // 연결 방식은 게임을 시작할 때만 고른다
   const seats = [];
   for (let i = 0; i < S.game.players; i++) {
     const s = S.slots[i];
@@ -228,9 +254,12 @@ function updateSeatBtn() {
 }
 
 // ───────────────────────── 3. 게임 실행 ─────────────────────────
-function startGame(entry, file, hostSlot) {
+// run: 각자 실행이면 { mode: "local", hash(게임 파일 SHA-256) }, 아니면 null(영상)
+function startGame(entry, file, hostSlot, run) {
   S.entry = entry;
   S.game = resolveGameConfig(entry);
+  S.run = run && run.mode === "local" && RomShare.isHash(run.hash) && canRunLocal(S.game, file) ? "local" : "video";
+  S.rom = S.run === "local" ? { hash: run.hash, size: file.size, name: file.name, file } : null;
   // 방장 자리: 오락실 게임은 방장이 고른 자리, 그 밖에는 1P
   S.hostSlot = S.game.seatSelect && Number.isInteger(hostSlot) && hostSlot >= 0 && hostSlot < S.game.players ? hostSlot : 0;
   document.title = "Z-Arcade · " + S.game.title;
@@ -260,23 +289,9 @@ function startGame(entry, file, hostSlot) {
   saveSlot("host", S.hostSlot); // 이 자리를 기억해 두던 참가자 기록은 지운다
   updateSeatBtn();
 
-  // EmulatorJS 설정(전역 변수 방식). ZARCADE_RA_CFG 는 멀티탭·포스코어 같은 4인 주변기기 설정
-  Object.assign(window, {
-    ZARCADE_RA_CFG: S.game.raCfg,
-    ZARCADE_RA_REMAP: S.game.raRemap,
-    EJS_player: "#game",
-    EJS_core: S.game.core,
-    EJS_gameUrl: file,
-    EJS_gameName: fileBase(entry.fileName),
-    EJS_pathtodata: "vendor/emulatorjs/",
-    EJS_startOnLoaded: true,
-    EJS_language: "ko-KO",
-    EJS_color: "#ff1f7a",
-    EJS_backgroundColor: "#000",
-    EJS_volume: 0.6,
-    EJS_threads: false,
-    // 키보드는 Z-Arcade 패드가 직접 처리하므로 에뮬레이터 자체 키 설정은 비운다
-    EJS_defaultControls: { 0: {}, 1: {}, 2: {}, 3: {} },
+  // EmulatorJS 설정(전역 변수 방식). 각자 실행 모드의 참가자와 같은 설정을 쓰도록 common.js 의 emulatorGlobals 로 만든다
+  // 치트 파일(js/cheats.js): 각자 실행 모드에서는 3단계에서 참가자에게도 같은 파일·구성을 맞춰야 한다(docs/netplay-phase2.md)
+  Object.assign(window, emulatorGlobals(S.game, file, { localRun: S.run === "local" }), {
     EJS_externalFiles: Cheats.filesFor(S.game.core, fileBase(entry.fileName)), // FBNeo 치트 파일(js/cheats.js)
     EJS_onGameStart: onEmulatorStarted,
   });
@@ -512,7 +527,8 @@ function openRoom() {
       setNet("방 열림", "ok");
       if (!allGuests().length && !params.has("noinvite")) openSheet("inviteSheet");
     });
-    peer.on("connection", onGuestConnection);
+    // 게임 파일 전송용 연결(각자 실행 모드)은 따로 처리한다
+    peer.on("connection", conn => (conn.metadata && conn.metadata.kind === "rom" ? onRomConnection(conn) : onGuestConnection(conn)));
     peer.on("disconnected", () => {
       setNet("중개 서버 재연결 중…", "wait");
       setTimeout(() => { if (!peer.destroyed) peer.reconnect(); }, 1500);
@@ -558,6 +574,36 @@ function onGuestConnection(conn) {
   g._watch = watch;
 }
 
+// 각자 실행 모드: 참가자가 게임 파일을 받으러 연 연결. 지금 자리에 앉아 있는 참가자(같은 PeerJS 주소)에게만 보낸다.
+const MAX_ROM_SENDS = 3; // 동시에 보내는 수(자리가 최대 3개 남으므로)
+let romSends = 0;
+function seatedGuestByPeer(peerId) {
+  return S.slots.find(s => s && s !== S.host && !s._gone && s.conn && s.conn.peer === peerId && s.slot >= 0) || null;
+}
+function onRomConnection(conn) {
+  const close = () => { try { conn.close(); } catch { /* 무시 */ } };
+  if (S.run !== "local" || !S.rom) { setTimeout(close, 0); return; }
+  // 전송 수는 "자리에 앉은 참가자의 요청을 받아들인 때"부터 연결이 닫힐 때까지 센다.
+  // 요청 없이 열어만 둔 연결은 세지 않고 10초 뒤 닫는다(정상 참가자의 자리를 막지 않게).
+  let active = false;
+  const noRequest = setTimeout(() => { if (!active) close(); }, 10_000);
+  RomShare.serve(conn, {
+    getRom: hash => {
+      if (!seatedGuestByPeer(conn.peer) || !S.rom || hash !== S.rom.hash || romSends >= MAX_ROM_SENDS) return null;
+      active = true;
+      romSends++;
+      clearTimeout(noRequest);
+      return S.rom;
+    },
+    // 보내는 도중 관전으로 옮기거나 나가면 멈춘다(진행이 멈춘 전송은 romshare.js 가 20초 뒤 끊는다)
+    allowed: () => !!(S.rom && seatedGuestByPeer(conn.peer)),
+    onClose: () => {
+      clearTimeout(noRequest);
+      if (active) { active = false; romSends--; }
+    },
+  });
+}
+
 function onGuestMessage(g, msg) {
   if (!msg || typeof msg !== "object" || g._gone) return; // 이미 나간 연결의 늦은 메시지는 무시
   g.lastSeen = Date.now();
@@ -590,6 +636,21 @@ function onGuestMessage(g, msg) {
     case "ping":
       safeSend(g.conn, { t: "pong", ts: Number(msg.ts) || 0 });
       break;
+    case "emu": {
+      // 각자 실행 모드: 참가자 휴대폰의 게임 준비 상태(loading: 받는 중, ready: 에뮬레이터 대기 중, failed: 실패)
+      const st = ["loading", "ready", "failed"].includes(msg.state) ? msg.state : null;
+      if (!st || !S.rom || msg.hash !== S.rom.hash) return;
+      // 순서 보장이 없는 채널이라 늦게 도착한 옛 보고(예: ready 뒤의 loading)는 순번으로 버린다
+      const seq = Number(msg.s) || 0;
+      if (seq && seq <= (g.emuSeq || 0)) return;
+      if (seq) g.emuSeq = seq;
+      if (g.emu === st) return;
+      g.emu = st;
+      if (st === "ready") toast(`${g.name} 님 휴대폰에서 게임 준비 완료(각자 실행)`);
+      else if (st === "failed") toast(`${g.name} 님은 게임을 받지 못해 영상으로 계속합니다`, 3500);
+      pushRoster();
+      break;
+    }
     case "need-video":
       // 참가자가 화면을 못 받고 있다고 알려 옴 → 화면 연결을 새로 건다(5초에 한 번까지)
       if (g.cid && performance.now() - (g._lastRecall || 0) > 5000) { g._lastRecall = performance.now(); ensureCall(g, true); }
@@ -773,7 +834,15 @@ function sendWelcome(g, pick) {
     selectLabel: S.game.selectLabel,
     startLabel: S.game.startLabel,
     startBits: S.game.startBits,
+    run: runInfo(),
   });
+}
+
+// 연결 방식 안내. 각자 실행이면 참가자가 받을 게임 파일과, 같은 설정인지 확인할 값(fp)을 함께 보낸다.
+// 화면은 3단계(lockstep)가 들어올 때까지 계속 영상으로 보낸다.
+function runInfo() {
+  if (S.run !== "local" || !S.rom) return { mode: "video" };
+  return { mode: "local", hash: S.rom.hash, size: S.rom.size, name: S.rom.name, system: S.game.system, fp: emulatorFingerprint(S.game) };
 }
 
 // 참가자의 자리 요청: n = 0부터의 자리 번호, -1 = 관전, "auto" = 빈자리 아무 데나
@@ -871,7 +940,9 @@ function buildRoster() {
     const s = S.slots[i];
     const on = !!(s && s.connected);
     const held = !on && !!(seatHolder(i) || reservedBy(i));
-    roster.push({ slot: i, name: on || held ? (s && s.name) || "" : "", on, host: s === S.host, held });
+    // ready: 각자 실행 모드에서 그 자리 참가자의 휴대폰에 게임이 준비됨
+    const ready = on && s !== S.host && S.run === "local" && s.emu === "ready";
+    roster.push({ slot: i, name: on || held ? (s && s.name) || "" : "", on, host: s === S.host, held, ready });
   }
   const spect = [...S.spectators.values()].filter(g => g.connected).length;
   return { roster, spect };
@@ -885,7 +956,7 @@ function pushRoster() {
   // 방장 화면 표시
   const box = $("roster");
   box.innerHTML = roster.map(r =>
-    `<span class="chip ${r.on ? "on" : ""} ${r.host ? "me" : ""}" style="--pc:${PLAYER_COLORS[r.slot]}">${r.slot + 1}P${r.on ? " " + escapeHtml(r.name) : r.held ? " 대기" : ""}</span>`
+    `<span class="chip ${r.on ? "on" : ""} ${r.host ? "me" : ""}" style="--pc:${PLAYER_COLORS[r.slot]}">${r.slot + 1}P${r.on ? " " + escapeHtml(r.name) : r.held ? " 대기" : ""}${r.ready ? " ✓" : ""}</span>`
   ).join("") + (spect ? `<span class="chip spect">관전 ${spect}</span>` : "");
   for (const g of allGuests()) safeSend(g.conn, { t: "roster", roster, spect, rv });
 }
@@ -978,8 +1049,10 @@ document.addEventListener("visibilitychange", () => {
     // &device=teamplayer|teamplayer2|wayplay|jcart : 목록에 없는 ROM(4인 시험 ROM 등)을 4인 어댑터로 시험
     const device = params.get("device");
     if (device) (GAMES_4P[entry.system] = GAMES_4P[entry.system] || {})[fileBase(name)] = { title: name, players: 4, device: device === "jcart" ? undefined : device };
+    // &run=local : 각자 실행 모드로 시작(참가자에게 게임 파일을 보내 참가자 휴대폰에서도 에뮬레이터를 켠다)
+    const run = params.get("run") === "local" ? { mode: "local", hash: await RomShare.sha256(file) } : null;
     // &seat=2 : 방장을 2P로 시작(오락실 게임만)
-    startGame(entry, file, (Number(params.get("seat")) || 1) - 1);
+    startGame(entry, file, (Number(params.get("seat")) || 1) - 1, run);
     return;
   }
   renderLibrary();

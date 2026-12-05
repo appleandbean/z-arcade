@@ -28,7 +28,7 @@
       <input type="file" id="cheatInput" accept=".ini,.xml,.cht" multiple hidden>
     </label>
   </div>
-  <p class="hint">ROM 파일은 이 휴대폰 브라우저 안에만 저장됩니다. 한 번 추가하면 다음부터 바로 시작할 수 있어요.</p>
+  <p class="hint">ROM 파일은 이 휴대폰 브라우저 안에 저장됩니다(서버로 올리지 않아요). 한 번 추가하면 다음부터 바로 시작할 수 있어요. 오락실 게임을 '각자 실행'으로 시작하면 방에 들어온 친구 휴대폰으로도 파일을 보냅니다.</p>
   <div id="cheatLib" class="cheat-lib hidden"></div>
   <ul id="gameList" class="game-list"></ul>
   <p id="emptyHint" class="hint center hidden">아직 게임이 없습니다. ＋ 게임 추가로 ROM 파일(.zip, .sfc, .nes 등)을 고르세요.</p>
@@ -113,6 +113,14 @@
   <div class="sheet-card">
     <h2 id="seatTitle">몇 P로 할까요?</h2>
     <p id="seatHint" class="hint small"></p>
+    <!-- 연결 방식: 게임을 시작할 때만 보인다(오락실 게임) -->
+    <div id="runRow" class="run-row hidden">
+      <div class="vibe-row">
+        <span class="vibe-title">연결 방식</span>
+        <label class="toggle"><input type="checkbox" id="runLocal"><span>각자 실행 (시험 중)</span></label>
+      </div>
+      <p class="hint small">켜면 친구 휴대폰으로 게임 파일을 보내 친구 휴대폰에서도 게임을 준비합니다. 아직 시험 단계라 화면은 지금처럼 영상으로 보여 줍니다.</p>
+    </div>
     <div id="seatBtns" class="seat-btns"></div>
     <button class="btn ghost close-sheet">취소</button>
   </div>
@@ -158,6 +166,7 @@
 <script src="js/library.js"></script>
 <script src="js/cheats.js"></script>
 <script src="js/netsync.js"></script>
+<script src="js/romshare.js"></script>
 <script src="js/host.js"></script>
 </body>
 </html>
