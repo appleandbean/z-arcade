@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Z-Arcade 동기화 검증 (비교)</title>
+<style>
+  body { margin: 0; background: #000; color: #ccc; font: 12px monospace; }
+  .row { display: flex; gap: 6px; padding: 4px; }
+  iframe { width: 400px; height: 620px; border: 1px solid #333; background: #111; }
+  #out { white-space: pre-wrap; padding: 6px; }
+</style>
+</head>
+<body>
+<p style="padding:4px 8px;margin:0">0단계 검증(개발 전용): 같은 ROM·같은 입력 대본으로 두 에뮬레이터를 돌립니다. B는 무작위로 프레임 진행을 막습니다. ?rom=&amp;system=arcade|snes|nes|md&amp;frames=&amp;stall=</p>
+<div class="row" id="row"></div>
+<div id="out">실행 중…</div>
+<script>
+const p = new URLSearchParams(location.search);
+const common = new URLSearchParams();
+for (const k of ["rom", "system", "frames", "seed", "bootreset", "every"]) if (p.has(k)) common.set(k, p.get(k));
+const stall = p.get("stall") || "0.3";
+const runs = { A: "stall=0", B: "stall=" + stall };
+const row = document.getElementById("row"), out = document.getElementById("out");
+const data = {};
+Object.entries(runs).forEach(([label, extra], i) => {
+  const f = document.createElement("iframe");
+  row.appendChild(f);
+  // 두 번째는 조금 늦게 시작해 시작 시점도 일부러 어긋나게 한다
+  setTimeout(() => { f.src = "sync-probe.html?" + common + "&label=" + label + "&" + extra; }, i * 1500);
+});
+window.__compare = data;
+addEventListener("message", e => {
+  if (!e.data || !e.data.probe) return;
+  data[e.data.probe] = e.data.data;
+  render();
+});
+function render() {
+  const a = data.A, b = data.B;
+  const lines = [];
+  for (const [k, d] of Object.entries(data)) {
+    lines.push(`[${k}] 상태=${d.phase} 시작프레임=${d.startFrame} 해시 ${d.hashes.length}개 정지횟수=${d.stalls} 이상=${JSON.stringify(d.anomalies)}`);
+    if (d.gate) lines.push(`    프레임 정지 시험: ${JSON.stringify(d.gate)}`);
+    if (d.save) lines.push(`    세이브: ${JSON.stringify(d.save)}`);
+    if (d.replay) lines.push(`    되감기 재실행: ${JSON.stringify(d.replay)}`);
+    if (d.bench) lines.push(`    측정: ${JSON.stringify(d.bench)}`);
+  }
+  if (a && b) {
+    const mb = new Map(b.hashes.map(h => [h[0], h[1]]));
+    let same = 0, diff = 0, firstDiff = null;
+    for (const [f, h] of a.hashes) {
+      if (!mb.has(f)) continue;
+      if (mb.get(f) === h) same++; else { diff++; if (firstDiff === null) firstDiff = f; }
+    }
+    lines.push(`\n비교: 같은 프레임 ${same + diff}개 중 일치 ${same}, 불일치 ${diff}` + (firstDiff !== null ? `, 첫 불일치 프레임 ${firstDiff}` : ""));
+    window.__verdict = { same, diff, firstDiff };
+  }
+  out.textContent = lines.join("\n");
+}
+// 첫 불일치 지점의 상태 바이트 차이(콘솔에서 diffAt(프레임) 호출)
+window.diffAt = function (f) {
+  const fa = document.querySelectorAll("iframe")[0].contentWindow.__probe.states[f];
+  const fb = document.querySelectorAll("iframe")[1].contentWindow.__probe.states[f];
+  if (!fa || !fb) return "상태 없음";
+  const ranges = []; let start = -1;
+  const n = Math.max(fa.length, fb.length);
+  for (let i = 0; i < n; i++) {
+    const d = fa[i] !== fb[i];
+    if (d && start < 0) start = i;
+    if (!d && start >= 0) { ranges.push([start, i - start]); start = -1; }
+  }
+  if (start >= 0) ranges.push([start, n - start]);
+  return { sizeA: fa.length, sizeB: fb.length, ranges: ranges.slice(0, 40), count: ranges.length };
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Z-Arcade 동기화 검증 (단일)</title>
+<style>
+  body { margin: 0; background: #000; color: #ccc; font: 12px monospace; }
+  #game { width: 384px; height: 288px; }
+  #log { white-space: pre-wrap; padding: 4px; max-height: 300px; overflow: auto; }
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="log"></div>
+<script>
+// 0단계 사전 검증용(개발 전용, localhost 에서만 ROM 을 받을 수 있음).
+// 정해진 입력을 "프레임 번호" 기준으로 넣으면서 일정 간격으로 상태 해시를 기록한다.
+//  ?rom=tmnt2.zip&system=arcade&frames=3000&seed=1&stall=0.3&bootreset=720&every=60&label=A
+//  (system 에 코어 이름을 직접 넣어도 된다. 예: system=snes9x)
+//  stall: 매 프레임 진행을 막을 확률(0~1). 네트워크 대기를 흉내 내어, 프레임을 멈췄다 가도 결과가 같은지 본다.
+const P = new URLSearchParams(location.search);
+const ROM = P.get("rom") || "tmnt2.zip";
+const SYS = P.get("system") || "arcade";
+const CORE = { arcade: "fbneo", snes: "snes9x", nes: "fceumm", md: "genesis_plus_gx" }[SYS] || SYS;
+const END = Number(P.get("frames")) || 3000;
+const SEED = Number(P.get("seed")) || 1;
+const STALL = Number(P.get("stall")) || 0;
+const BOOT_RESET = P.has("bootreset") ? Number(P.get("bootreset")) : 720;
+const EVERY = Number(P.get("every")) || 60;
+const LABEL = P.get("label") || "";
+const REPLAY = 60; // 되감기 재실행 시험 길이(프레임)
+
+const logEl = document.getElementById("log");
+function log(...a) { const s = a.join(" "); logEl.textContent += s + "\n"; console.log("[probe" + LABEL + "]", s); }
+
+// ── 결정론적 입력 대본: 프레임 번호 → 1P·2P 비트 마스크(RetroPad 번호 기준) ──
+function h32(x) { x = Math.imul(x ^ (x >>> 16), 0x7feb352d); x = Math.imul(x ^ (x >>> 15), 0x846ca68b); return (x ^ (x >>> 16)) >>> 0; }
+const B = 0, SELECT = 2, START = 3, UP = 4, DOWN = 5, LEFT = 6, RIGHT = 7, A = 8;
+function scriptMask(f, player) {
+  if (f < 600) return 0; // 부팅 중에는 입력 없음(훅 설치 시점 차이의 영향을 없애기 위해)
+  let m = 0;
+  // 동전·시작
+  if (f >= 900 + player * 60 && f < 906 + player * 60) m |= 1 << SELECT;
+  if (f >= 1020 + player * 60 && f < 1026 + player * 60) m |= 1 << START;
+  const r = h32((Math.floor(f / 7) + 1) * 2654435761 ^ (SEED * 97 + player * 7919));
+  const dir = r % 9; // 0=중립, 1~8 방향
+  if (dir === 1 || dir === 5 || dir === 6) m |= 1 << UP;
+  if (dir === 2 || dir === 7 || dir === 8) m |= 1 << DOWN;
+  if (dir === 3 || dir === 5 || dir === 7) m |= 1 << LEFT;
+  if (dir === 4 || dir === 6 || dir === 8) m |= 1 << RIGHT;
+  if ((r >>> 8) % 3 === 0) m |= 1 << B;
+  if ((r >>> 12) % 5 === 0) m |= 1 << A;
+  return m;
+}
+
+// FNV-1a 32비트
+function fnv(u8) { let h = 0x811c9dc5; for (let i = 0; i < u8.length; i++) { h ^= u8[i]; h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16).padStart(8, "0"); }
+
+const R = window.__probe = {
+  label: LABEL, core: CORE, rom: ROM, seed: SEED, stall: STALL, end: END,
+  phase: "loading", hashes: [], states: {}, stalls: 0, anomalies: [], gate: null, bench: null, replay: null, save: null, fs: null,
+};
+function report() { try { parent.postMessage({ probe: LABEL, data: Object.assign({}, R, { states: undefined }) }, "*"); } catch { /* 무시 */ } }
+
+Object.assign(window, {
+  EJS_player: "#game",
+  EJS_core: CORE,
+  EJS_gameUrl: "/dev-roms/" + ROM,
+  EJS_gameName: ROM.replace(/\.[^.]+$/, ""),
+  EJS_pathtodata: "../vendor/emulatorjs/",
+  EJS_startOnLoaded: true,
+  EJS_volume: 0,
+  EJS_threads: false,
+  EJS_defaultControls: { 0: {}, 1: {}, 2: {}, 3: {} },
+  EJS_onGameStart: onStart,
+});
+
+function listFs(FS, dir, out, depth) {
+  if (depth > 4) return;
+  let names = [];
+  try { names = FS.readdir(dir); } catch { return; }
+  for (const n of names) {
+    if (n === "." || n === "..") continue;
+    const p = (dir === "/" ? "" : dir) + "/" + n;
+    if (["/dev", "/proc", "/tmp/.", "/home/web_user/retroarch/userdata/thumbnails"].includes(p)) continue;
+    let st; try { st = FS.stat(p); } catch { continue; }
+    if (FS.isDir(st.mode)) listFs(FS, p, out, depth + 1);
+    else if (!/\.(data|wasm|js|so|cfg|opt|info|png|ttf|json)$/i.test(n)) out.push(p + " (" + st.size + ")");
+  }
+}
+
+function onStart() {
+  const emu = window.EJS_emulator, gm = emu.gameManager, M = gm.Module || emu.Module;
+  R.phase = "running";
+  R.startFrame = gm.getFrameNum();
+  log("시작: core=" + CORE + " rom=" + ROM + " 시작 프레임=" + R.startFrame + " stall=" + STALL);
+  try { const p = gm.getSaveFilePath(); const ex = gm.FS.analyzePath(p).exists; R.save = { path: p, exists: ex, hash: ex ? fnv(gm.FS.readFile(p)) : null }; log("세이브: " + JSON.stringify(R.save)); } catch (e) { R.save = { err: String(e) }; }
+  try { const out = []; listFs(gm.FS, "/", out, 0); R.fs = out; } catch { /* 무시 */ }
+
+  const cur = [0, 0];
+  let lastPost = -1, holdUntil = 0, gateBefore = null, mode = "main", replayFrom = 0, firstPassHash = null, savedState = null;
+  let emuT0 = 0; const emuMs = [];
+  const prevPre = null, prevPost = null;
+  if (!window.__hookInstalled) log("경고: 메인 루프 훅이 코어 초기화 전에 들어가지 못했습니다");
+  // 코어 초기화 때 넣어 둔 중계 함수(window.__pre/__post)에 실제 동작을 연결한다
+  const M2 = { };
+
+  function applyInputs(f) {
+    for (let pl = 0; pl < 2; pl++) {
+      const want = scriptMask(f, pl), diff = want ^ cur[pl];
+      if (!diff) continue;
+      for (let b = 0; b < 16; b++) if (diff & (1 << b)) gm.simulateInput(pl, b, (want >> b) & 1);
+      cur[pl] = want;
+    }
+  }
+
+  window.__pre = M2.preMainLoop = function () {
+    const now = performance.now();
+    if (mode === "done") return false;
+    // 프레임 정지 시험: 200프레임째에서 1초 동안 진행을 막는다
+    if (holdUntil) {
+      if (now < holdUntil) return false;
+      const after = gm.getFrameNum();
+      R.gate = { before: gateBefore, after, held: after === gateBefore };
+      log("프레임 정지 시험: 정지 전 " + gateBefore + " / 1초 뒤 " + after + " → " + (after === gateBefore ? "멈춤 확인" : "멈추지 않음"));
+      holdUntil = 0;
+    }
+    if (STALL && Math.random() < STALL) { R.stalls++; return false; }
+    applyInputs(gm.getFrameNum());
+    emuT0 = performance.now();
+    return prevPre ? prevPre.apply(this, arguments) : undefined;
+  };
+
+  window.__post = M2.postMainLoop = function () {
+    emuMs.push(performance.now() - emuT0);
+    if (prevPost) prevPost.apply(this, arguments);
+    const f = gm.getFrameNum();
+    if (lastPost >= 0 && f !== lastPost + 1 && R.anomalies.length < 20) R.anomalies.push([lastPost, f]);
+    lastPost = f;
+
+    if (mode === "main") {
+      if (f === 200 && !R.gate) { gateBefore = f; holdUntil = performance.now() + 1000; }
+      if (f === BOOT_RESET) { gm.restart(); log("부팅 리셋: 프레임 " + f); }
+      if (f % EVERY === 0 && f > 0) {
+        const st = gm.getState();
+        R.hashes.push([f, fnv(st), st.length]);
+        R.states[f] = st;
+        if (R.hashes.length % 10 === 0) { log("프레임 " + f + " 해시 " + R.hashes[R.hashes.length - 1][1] + " 크기 " + st.length); report(); }
+      }
+      if (f >= END) {
+        // 되감기 재실행 시험: END 상태를 저장 → REPLAY 프레임 진행 → END 상태로 되돌려 같은 입력으로 다시 진행 → 결과 비교
+        savedState = gm.getState();
+        replayFrom = f; mode = "replay1";
+        log("본 실행 끝(프레임 " + f + "). 되감기 재실행 시험 시작");
+      }
+    } else if (mode === "replay1" && f >= replayFrom + REPLAY) {
+      firstPassHash = fnv(gm.getState());
+      const t0 = performance.now();
+      gm.loadState(savedState);
+      const loadMs = performance.now() - t0;
+      const afterLoad = gm.getFrameNum();
+      const immediate = fnv(gm.getState()) === fnv(savedState);
+      // 프레임 번호가 저장 시점으로 되돌아가는지도 기록한다(되돌아가지 않으면 입력 대본 기준을 상대 프레임으로 맞춘다)
+      R.replay = { first: firstPassHash, loadMs, savedAt: replayFrom, afterLoadFrame: afterLoad, frameRewound: afterLoad === replayFrom, loadedImmediately: immediate };
+      log("되돌리기: " + loadMs.toFixed(2) + "ms, 직후 프레임 번호 " + afterLoad + "(저장 시점 " + replayFrom + "), 즉시 반영 " + immediate);
+      // loadState 는 다음 메인 루프 한 번을 불러오기에만 쓴다(에뮬레이션은 진행하지 않지만 프레임 번호는 1 오른다).
+      // 그래서 재실행 기준점을 한 프레임 뒤로 잡는다. 그 루프에서도 다음 프레임과 같은 입력을 넣어 둔다.
+      replayFrom = afterLoad + 1; mode = "replay2";
+    } else if (mode === "replay2" && f >= replayFrom + REPLAY) {
+      const second = fnv(gm.getState());
+      R.replay.second = second;
+      R.replay.same = second === firstPassHash;
+      log("되감기 재실행 결과: 1회차 " + firstPassHash + " / 2회차 " + second + " → " + (R.replay.same ? "같음" : "다름"));
+      mode = "done";
+      setTimeout(bench, 50);
+    }
+  };
+
+  // 프레임 번호가 loadState 로 되돌아가지 않는 경우를 위해, replay 구간의 입력은 "구간 시작부터의 상대 프레임"으로 넣는다
+  const origApply = applyInputs;
+  applyInputs = function (f) {
+    if (mode === "replay1" || mode === "replay2") return origApply(END + 1 + Math.max(0, f - replayFrom));
+    return origApply(f);
+  };
+
+  function bench() {
+    const gs = [], ls = [];
+    let st = null;
+    for (let i = 0; i < 60; i++) { const t = performance.now(); st = gm.getState(); gs.push(performance.now() - t); }
+    for (let i = 0; i < 30; i++) { const t = performance.now(); gm.loadState(st); ls.push(performance.now() - t); }
+    const hs = []; for (let i = 0; i < 30; i++) { const t = performance.now(); fnv(st); hs.push(performance.now() - t); }
+    const stat = a => { const s = a.slice().sort((x, y) => x - y); return { avg: +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(3), p95: +s[Math.floor(s.length * 0.95)].toFixed(3), max: +s[s.length - 1].toFixed(3) }; };
+    const em = emuMs.slice(300);
+    R.bench = { stateBytes: st.length, getState: stat(gs), loadState: stat(ls), hash: stat(hs), frameEmu: stat(em) };
+    log("측정: " + JSON.stringify(R.bench));
+    R.phase = "done";
+    report();
+  }
+
+  report();
+}
+
+// 코어 스크립트가 window.EJS_Runtime 을 정의하는 순간 가로채, 초기화 설정에 메인 루프 훅을 넣는다.
+// (Emscripten MainLoop 은 Module.preMainLoop/postMainLoop 를 초기화 때 한 번만 읽기 때문)
+window.__pre = null; window.__post = null; window.__hookInstalled = false;
+let realRuntime;
+Object.defineProperty(window, "EJS_Runtime", {
+  configurable: true,
+  get() { return realRuntime; },
+  set(fn) {
+    realRuntime = typeof fn !== "function" ? fn : function (opts) {
+      opts = opts || {};
+      opts.preMainLoop = () => (window.__pre ? window.__pre() : undefined);
+      opts.postMainLoop = () => { if (window.__post) window.__post(); };
+      window.__hookInstalled = true;
+      return fn.call(this, opts);
+    };
+  },
+});
+
+const s = document.createElement("script");
+s.src = "../vendor/emulatorjs/loader.js";
+document.body.appendChild(s);
+</script>
+</body>
+</html>
