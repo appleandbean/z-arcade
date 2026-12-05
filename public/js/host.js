@@ -356,6 +356,64 @@ const turboFrames = [3, 3, 3, 3];  // 누름·뗌 한쪽이 이어지는 프레�
 const turboStart = newBitArrays(); // 버튼별로 터보를 누르기 시작한 프레임(누르자마자 눌린 상태로 시작)
 const wantMask = [0, 0, 0, 0];     // 최소 유지를 적용하기 전의 입력
 const pressedAt = newBitArrays();  // 버튼별로 눌린 상태가 된 프레임
+// 롤백(넷플레이 6단계): 각자 실행하며 되감기를 쓰는 참가자는 자기 자리의 "프레임별 최종 입력"(짧은 탭·최소 유지·터보까지
+// 참가자 휴대폰이 처리한 값)을 프레임 번호를 붙여 미리 보낸다({t:"fi"}). 방장은 그 프레임이 오면 그 값을 그대로 넣는다.
+// 참가자는 자기 입력을 그 프레임에 바로 반영해 진행하고(다른 자리는 예측), 방장 확정 입력이 오면 되감아 고친다.
+// 그 프레임이 지나도록 도착하지 않으면 마지막으로 넣은 값을 유지한다(참가자는 확정 입력을 보고 되감아 맞춘다).
+// 방장은 받은 입력이 몇 프레임 일찍 왔는지(sl, 최근 FI_SLACK_MS 동안의 최솟값)를 확정 입력과 함께 알려, 참가자가 앞서갈 정도를 맞추게 한다.
+const FI_TIMEOUT = 1000;           // 이만큼 프레임 입력이 오지 않으면 그 자리는 보통 입력(rawMask)으로 돌아간다
+const FI_AHEAD = 240;              // 이보다 먼 미래 프레임의 입력은 받지 않는다
+const FI_SLACK_MS = 500;
+// 자리별 { g, id, s, masks: Map(프레임 → 마스크), cur, top: 받은 가장 큰 프레임, until: 끄기 알림이 온 뒤 이 프레임까지만 씀, at, sl: [[시각, 여유]] }
+const fiSlot = [null, null, null, null];
+// 참가자 g 의 프레임 입력 묶음 {t:"fi", id, ep, s, a: 첫 프레임, r: 한 자리 묶음} 또는 끄기 {t:"fi", id, ep, s, on: 0, f: 마지막으로 보낸 프레임}.
+// s: 참가자가 롤백을 켤 때마다 1씩 올리는 번호. 끈 번호 이하의 묶음은 늦게 온 것이므로 버린다(g.fiOff)
+function onFrameInputs(g, msg) {
+  const p = g.slot;
+  if (p < 0 || S.slots[p] !== g || !g.ls || msg.id !== g.ls.id) return;
+  if (!Number.isInteger(msg.ep) || msg.ep !== g.ep) return;
+  const s = msg.s;
+  if (!Number.isInteger(s) || s < 1 || s <= (g.fiOff || 0)) return;
+  let fs = fiSlot[p];
+  if (fs && (fs.g !== g || fs.id !== msg.id || fs.s !== s)) fs = null;
+  if (msg.on === 0) {
+    g.fiOff = s;
+    if (!fs) return;
+    // 이미 받은 프레임 입력은 그 프레임까지 그대로 쓰고(끄기 직전에 예약한 짧은 탭이 사라지지 않게) 그 뒤 보통 입력으로 돌아간다.
+    // 그때까지 보통 입력으로 모인 탭은 프레임 입력에 이미 담겼으므로 버리고, 이 알림 뒤에 오는 보통 입력부터 모은다
+    fs.until = Number.isInteger(msg.f) ? msg.f : -1;
+    tapLatch[p] = 0;
+    return;
+  }
+  if (fs && fs.until !== undefined) return; // (같은 번호로는 끄기 뒤에 묶음이 오지 않는다)
+  if (!fs) fs = { g, id: msg.id, s, masks: new Map(), cur: S.prevMask[p] | 0, top: -1, at: 0, sl: [] };
+  const next = NetSync.frame(); // 다음에 실행할 프레임
+  const prevTop = fs.top;
+  let top = -1, late = -1, lateMask = 0;
+  const ok = Lockstep.decodeSlotRuns(msg.a, msg.r, (f, m) => {
+    if (f > top) top = f;
+    if (f < next) { if (f > late) { late = f; lateMask = m; } }
+    else if (f < next + FI_AHEAD) fs.masks.set(f, m);
+  });
+  if (!ok || top < 0) return;
+  fiSlot[p] = fs;
+  const now = performance.now();
+  fs.at = now;
+  g.lastIn = now;
+  if (top <= prevTop) return; // 새 프레임이 없는 묶음(다시 보낸 것·순서가 바뀌어 늦게 온 것): 여유 계산과 늦은 값 반영에 쓰지 않는다
+  fs.top = top;
+  // 이미 지난 프레임용 입력만 왔다(늦음): 이전에 받은 어떤 프레임보다 새 값일 때만 다음 프레임부터 그 값을 유지한다
+  // (옛 묶음이 이미 적용한 버튼 뗌을 되돌리지 않게)
+  if (late > prevTop && !fs.masks.size) fs.cur = lateMask;
+  fs.sl.push([now, top - next]);
+  while (fs.sl.length && now - fs.sl[0][0] > FI_SLACK_MS) fs.sl.shift();
+}
+// 자리 p 가 프레임 입력을 쓰는 중이면 그 기록을, 아니면 null
+function fiActive(p) {
+  const fs = fiSlot[p];
+  if (!fs || S.slots[p] !== fs.g || !fs.g.ls || fs.g.ls.id !== fs.id || performance.now() - fs.at > FI_TIMEOUT) return null;
+  return fs;
+}
 
 // player 자리의 입력을 바꾼다. turbo({ bits, frames })를 주면 그 자리의 터보 설정도 바꾼다.
 function applyMask(player, mask, turbo) {
@@ -382,10 +440,28 @@ function clearSlot(player) {
   tapLatch[player] = 0;
   turboBits[player] = 0;
   releaseNow[player] = true;
+  fiSlot[player] = null;
 }
 
 // 프레임 f 직전에 player 자리의 최종 입력을 정한다
 function frameMask(player, f) {
+  // 롤백 참가자: 그 참가자가 이 프레임용으로 보낸 최종 입력(없으면 마지막 값 유지)
+  let fs = fiActive(player);
+  // 끄기 알림이 왔고 받은 프레임 입력을 다 썼다: 이 프레임부터 보통 입력으로
+  if (fs && fs.until !== undefined && f > fs.until) { fiSlot[player] = null; fs = null; }
+  if (fs) {
+    if (fs.masks.has(f)) fs.cur = fs.masks.get(f);
+    for (const k of fs.masks.keys()) if (k <= f) fs.masks.delete(k);
+    // 보통 입력으로 모인 탭은 프레임 입력에 담겨 있으므로 버린다. 끄기 알림 뒤(until 이 있음)에 온 보통 입력은 돌아간 뒤에 넣는다
+    if (fs.until === undefined) tapLatch[player] = 0;
+    const prev = S.prevMask[player];
+    // 보통 입력으로 돌아갈 때 최소 유지가 이어지도록 눌린 프레임을 기록한다
+    const pressed = fs.cur & ~prev;
+    if (pressed) for (let bit = 0; bit < 16; bit++) if (pressed & (1 << bit)) pressedAt[player][bit] = f;
+    wantMask[player] = fs.cur;
+    S.prevMask[player] = fs.cur;
+    return fs.cur;
+  }
   if (releaseNow[player]) {
     releaseNow[player] = false;
     wantMask[player] = 0;
@@ -525,7 +601,12 @@ function lsSend(g, frame) {
   // 상태와 함께 보낸 명령(F 프레임)은 빼고, 그 뒤 프레임의 명령만 함께 보낸다(방장에서 실패한 명령은 보내지 않는다)
   const c = lsCmds.filter(x => x.f >= from && x.f <= to && x.f > ls.F && !x.failed).map(x => [x.id, x.f, x.k]);
   if (c.length > Lockstep.MAX_COMMANDS) return lsStop(g, "resync");
-  safeSend(g.conn, c.length ? { t: "ls", id: ls.id, a: from, r: runs, c } : { t: "ls", id: ls.id, a: from, r: runs });
+  const m = { t: "ls", id: ls.id, a: from, r: runs };
+  if (c.length) m.c = c;
+  // 롤백 참가자: 보낸 프레임 입력이 최근에 가장 늦게(덜 일찍) 도착했을 때 몇 프레임 일찍 왔는지(음수 = 늦음)
+  const fs = g.slot >= 0 ? fiActive(g.slot) : null;
+  if (fs && fs.g === g && fs.sl.length) m.sl = Math.min(...fs.sl.map(x => x[1]));
+  safeSend(g.conn, m);
 }
 // 각자 실행을 멈추고 영상으로 돌린다. why 를 주면 참가자에게 알린다(참가자가 스스로 그만둔 경우는 알리지 않음).
 // 이 알림이 빠지더라도, 참가자가 옛 번호로 받은 프레임을 알려 오면 다시 알린다("la" 처리)
@@ -533,6 +614,7 @@ function lsStop(g, why) {
   const ls = g.ls;
   if (!ls) return;
   g.ls = null;
+  if (g.slot >= 0 && fiSlot[g.slot] && fiSlot[g.slot].g === g) fiSlot[g.slot] = null;
   if (why) safeSend(g.conn, { t: "ls-stop", id: ls.id, why });
   if (ls.live && why === "behind") toast(`${g.name} 님 휴대폰이 게임을 따라오지 못해 영상으로 돌렸어요`, 3500);
   ensureCall(g);
@@ -836,6 +918,10 @@ function onGuestMessage(g, msg) {
       applyMask(g.slot, (Number(msg.m) | 0) & 0xffff, { bits: Number(msg.tb) | 0, frames: Number(msg.tr) | 0 });
       break;
     }
+    case "fi":
+      // 롤백 참가자의 프레임별 입력(위 onFrameInputs)
+      onFrameInputs(g, msg);
+      break;
     case "ping":
       safeSend(g.conn, { t: "pong", ts: Number(msg.ts) || 0 });
       // 참가자가 연결 방식 안내를 놓쳤으면 다시 보낸다(순서·도착 보장 없는 연결)

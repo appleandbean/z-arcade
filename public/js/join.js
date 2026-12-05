@@ -63,6 +63,8 @@ const J = {
   // pref: 이 휴대폰의 선택("local" = 방이 각자 실행이면 따름, "video" = 각자 실행 방에서도 영상으로 봄. 휴대폰에 기억)
   runGen: null, runRv: -1, run: null, hostRun: "video", runLv: null,
   pref: (() => { try { return localStorage.getItem("zarcade.guestRun") === "video" ? "video" : "local"; } catch { return "local"; } })(),
+  // 반응 속도(넷플레이 6단계, 각자 실행 중): auto = 지연이 크면 롤백, stable = 롤백 없음(입력이 방장 왕복만큼 늦음), fast = 롤백. 휴대폰에 기억
+  speed: (() => { try { const v = localStorage.getItem("zarcade.speed"); return v === "stable" || v === "fast" ? v : "auto"; } catch { return "auto"; } })(),
 };
 
 // ───────── 참가 전 화면 ─────────
@@ -176,6 +178,10 @@ async function connect() {
   J.rv = 0;
   const conn = peer.connect(PEER_PREFIX + J.code, { reliable: false, serialization: "json" });
   J.conn = conn;
+  // 개발용(이 PC에서만, ?netlag=100): 게임 연결의 보내기·받기를 각각 절반씩 늦춰 왕복 지연을 흉내 낸다(롤백 시험용)
+  const NETLAG = ["localhost", "127.0.0.1"].includes(location.hostname) ? Number(params.get("netlag")) || 0 : 0;
+  if (NETLAG > 0) { const send = conn.send.bind(conn); conn.send = m => { setTimeout(() => { try { send(m); } catch { /* 무시 */ } }, NETLAG / 2); }; }
+  const deliver = d => { if (J.conn === conn) onData(d); };
   const startedAt = performance.now();
   let opened = false, done = false;
   conn.on("open", () => {
@@ -185,7 +191,7 @@ async function connect() {
     conn.send({ t: "hello", cid: J.cid, name: J.name, want: Number.isInteger(want) && want >= 0 && want < 4 ? want : -1 });
     showOverlay("방장 화면을 기다리는 중…");
   });
-  conn.on("data", d => { if (J.conn === conn) onData(d); }); // 바꾼 뒤 닫히는 옛 연결의 늦은 메시지는 버린다
+  conn.on("data", d => { if (NETLAG > 0) setTimeout(() => deliver(d), NETLAG / 2); else deliver(d); }); // 바꾼 뒤 닫히는 옛 연결의 늦은 메시지는 버린다
   const lost = () => {
     if (done || J.conn !== conn || J.leaving) return;
     done = true;
@@ -251,7 +257,7 @@ function onData(msg) {
           root: $("pad"),
           layout: LAYOUTS[layoutKey],
           selectLabel, startLabel, startBits,
-          onChange: m => { J.mask = m; sendInput(); },
+          onChange: m => { J.mask = m; sendInput(); rbOnInput(); },
         });
       }
       J.pad.setEnabled(slot >= 0);
@@ -637,6 +643,7 @@ const LS = {
   desyncAt: [],           // 최근 어긋남 감지 시각들
   ran: 0,                 // 이 코어가 실제로 진행한 프레임 수(불러오기와 무관하게 계속 센다)
   resetRan: 0,            // 마지막 부팅·다시 시작 때의 ran
+  restartAt: -1,          // 받은 다시 시작 명령 중 가장 늦은 프레임(롤백은 그 뒤 자리 잡을 때까지 켜지 않는다)
   settleWait: null,       // 코어가 자리 잡기를 기다리는 맞추기(자리 잡으면 부른다)
 };
 // 마지막 부팅·다시 시작 뒤 코어가 LS_SETTLE 프레임 넘게 돌았는지
@@ -685,6 +692,7 @@ async function lsSync(soft) {
     LS.myH.clear();
     LS.hostH.clear();
     LS.hf = -1; // 방장도 이 맞추기 번호로는 아무 해시도 보내지 않은 것으로 안다
+    LS.restartAt = -1; // 상태와 함께 오는 명령으로 다시 정한다
     // 확정 입력은 지금부터 받아 둔다. 방장에게 알리고 화면을 바꾸는 것은 불러오기 루프가 실제로 끝난 뒤(lsLoaded)
     Object.assign(LS, { id: st.id, F: st.f, gen, conn, top: st.f - 1, starving: true, over: 0, ffCool: 0, lagSince: 0, ready: false, state: "live" });
     for (const c of st.cmds) lsSchedule(c);
@@ -723,6 +731,7 @@ function lsHalt(keepView) {
   LS.settleWait = null;
   LS.ready = false;
   if (LS.state !== "failed") LS.state = "off";
+  rbOff();
   lsSetFF(false);
   if (!keepView) lsShowLocal(false);
 }
@@ -778,10 +787,27 @@ function lsShowLocal(on) {
   }
 }
 
+// 지금 바로 진행을 멈추고(다음 프레임부터 입력을 주지 않는다) 곧이어 방장 상태를 다시 받는다.
+// 프레임 훅이나 메시지 처리 도중에도 부를 수 있다(맞추기는 바로 다음에 시작하고, 그사이 다른 맞추기가 시작됐으면 그대로 둔다)
+function lsResyncNow() {
+  lsHalt(true);
+  const att = LS.att;
+  setTimeout(() => { if (LS.state === "off" && LS.att === att && !LS.token) lsSync(true); }, 0);
+}
+
 // 방장이 보낸 프레임 지정 명령을 그 프레임 직전에 실행하도록 예약한다
 function lsSchedule(c) {
+  if (LS.state !== "live") return; // 멈췄거나 다시 받는 중: 명령은 상태와 함께 다시 온다
   if (LS.seen.has(c.id)) return;
   LS.seen.add(c.id);
+  if (c.k === "restart" && c.f > LS.restartAt) LS.restartAt = c.f;
+  if (RB.on) {
+    // 롤백 중: 다시 시작 직후의 상태는 불러오면 갈라지므로 롤백을 그만둔다. 그만두기(앞서간 만큼 기다림)를 마치기 전에
+    // 그 프레임에 닿을 수 있으면(이미 지나 예측 진행했을 수도 있다) 바로 멈추고 방장 상태를 다시 받는다
+    // (방장은 다시 시작 뒤 자리 잡은 상태를 보낸다. 같은 메시지의 확정 입력도 받지 않는다)
+    if (c.f <= NetSync.next() + RB.W + 2) { RB.why = "다시 시작 명령(다시 받기)"; lsResyncNow(); return; }
+    rbExit("다시 시작 명령");
+  }
   // 이미 지난 프레임의 명령이면 방장과 다른 흐름이 된다 → 멈추고 영상으로
   if (c.f < NetSync.next()) return lsFail("방장 명령이 늦게 도착해 영상으로 바꿨어요");
   // 이 맞추기 번호로 진행 중일 때만 실행한다(멈춘 뒤 자리 잡기로 빈 입력 진행하는 동안 옛 명령이 실행되지 않게)
@@ -795,6 +821,7 @@ function lsSchedule(c) {
 // 방장 → {t:"ls", id, a: 첫 프레임, r: 입력 묶음, c: 명령}
 function lsReceive(msg) {
   if (LS.state !== "live" || msg.id !== LS.id) return;
+  if (RB.on && Number.isInteger(msg.sl)) { RB.sl = msg.sl; RB.slAt = performance.now(); }
   const cmds = Lockstep.parseCommands(msg.c);
   if (!cmds) return; // 명령 목록이 틀린 메시지는 통째로 버린다(일부 명령만 받고 진행하지 않게)
   // 명령을 먼저 예약한다(그 프레임의 입력이 같은 메시지로 오므로, 입력보다 늦게 예약되는 일이 없게)
@@ -882,6 +909,7 @@ function lsDesync(f, r) {
 function lsInput(f) {
   // 진행 중이 아니면 멈춰 있되, 코어가 아직 자리 잡지 않았으면 빈 입력으로 돌린다(상태를 불러오기 전 준비)
   if (LS.state !== "live") return lsSettled() ? null : [0, 0, 0, 0];
+  if (RB.on) return rbInput(f); // 롤백: 확정 입력을 기다리지 않고 앞서 진행
   if (f > LS.top) { LS.starving = true; return null; }
   if (LS.starving && LS.top - f + 1 < LS_CUSHION) return null;
   LS.starving = false;
@@ -898,9 +926,29 @@ function lsFrameEnd(frame) {
     if (LS.state === "off") setTimeout(lsEnsure, 0); // 기다리던 맞추기가 없으면 새로(lsEnsure 가 필요한지 따진다)
   }
   if (LS.state !== "live") return lsSetFF(false);
-  // 방장과 같은 경계(프레임 frame 을 실행하기 직전, 그 프레임의 명령보다 먼저)에서 상태 해시
-  if (LS.ready && frame > LS.F && frame % Lockstep.HASH_EVERY === 0) lsHashAt(frame);
+  if (RB.on) {
+    // 롤백 중: 원래 루프 시간을 재고(W 정하기), 해시는 확정 상태를 저장할 때 만든다(rbSaveConf). 빨리 감기로 따라잡기는 하지 않는다
+    if (RB.natT0) { RB.tNat.push(performance.now() - RB.natT0); RB.natT0 = 0; if (RB.tNat.length > RB_TUNE) RB.tNat.shift(); }
+    if (!RB.exiting && !rbWanted()) rbExit("조건 바뀜");
+  } else {
+    // 방장과 같은 경계(프레임 frame 을 실행하기 직전, 그 프레임의 명령보다 먼저)에서 상태 해시
+    if (LS.ready && frame > LS.F && frame % Lockstep.HASH_EVERY === 0) lsHashAt(frame);
+    if (LS.state !== "live") return lsSetFF(false);
+    if (!LS.ff && rbWanted()) { rbStart(); if (RB.on) return; }
+  }
   if (LS.state !== "live") return lsSetFF(false);
+  if (RB.on) {
+    // 롤백 중에도 확정 입력이 너무 쌓이면(이 휴대폰이 느림) 방장 상태를 다시 받아 건너뛴다(아래와 같은 규칙)
+    const now = performance.now(), backlog = LS.top - frame + 1;
+    if (backlog <= LS_SOFT_BACKLOG) LS.lagSince = 0;
+    else if (!LS.lagSince) LS.lagSince = now;
+    else if (now - LS.lagSince > LS_SOFT_MS && now - LS.lastSoft > LS_SOFT_GAP) {
+      LS.lastSoft = now;
+      LS.lagSince = 0;
+      setTimeout(() => { if (LS.state === "live") lsSync(true); }, 0);
+    }
+    return;
+  }
   const backlog = LS.top - frame + 1; // 받았지만 아직 진행하지 않은 프레임 수
   LS.over = backlog > LS_CUSHION + 1 ? LS.over + 1 : 0;
   if (LS.ff) {
@@ -940,6 +988,303 @@ function lsStopped(msg) {
   setTimeout(lsEnsure, 500);
 }
 
+// ───────── 롤백(넷플레이 6단계, docs/netplay-phase6.md) ─────────
+// 각자 실행 중 반응 속도가 "빠름(롤백)"이면(자동은 지연이 클 때) 방장 확정 입력을 기다리지 않고 앞서 진행한다.
+//  - 내 버튼은 짧은 탭·최소 유지·터보까지 이 휴대폰이 처리해 프레임 번호를 붙여 미리 보낸다({t:"fi"}). 방장은 그 프레임에 그대로 넣는다.
+//    그래서 내 입력은 (입력 지연 D 프레임 뒤의) 그 프레임에 바로 반영해 진행해도 방장과 같다.
+//  - 다른 자리 입력은 마지막 확정 입력을 계속 누른다고 예측한다.
+//  - 매 프레임 "W프레임 전의 확정 상태"(그 전 입력이 모두 방장 확정 입력인 상태)로 되감아 지금까지 다시 계산한다(js/rollback.js).
+//    확정 입력이 와서 예측이 틀렸으면 이 계산에서 저절로 고쳐진다. 지연이 작아 고칠 것이 없어도 W프레임을 다시 계산한다:
+//    일이 늘 같은 양이라 휴대폰 CPU 클럭이 높게 유지되고 프레임마다 걸리는 시간이 일정하다(6단계 휴대폰 측정).
+//  - 앞서가는 정도(방장 확정보다 몇 프레임 앞인가)는 W를 넘지 않는다. 방장이 알려 주는 "내 프레임 입력이 몇 프레임 일찍 도착했는가"(sl)가
+//    RB_SL_TARGET 이 되도록 앞서가는 정도와 입력 지연 D를 맞춘다. D는 가능한 한 0으로, 앞서가기(W)로 모자라는 만큼만 둔다.
+//  - W는 이 휴대폰에서 실제로 잰 "불러오기 + 다시 계산 1프레임 × W + 원래 루프"가 RB_BUDGET 안에 들도록 한 칸씩 맞춘다.
+//  - 상태 해시(4단계 디싱크 감지)는 확정 상태를 저장할 때 만든다(앞서 진행한 화면의 상태는 예측이 섞여 있어 쓰지 않는다).
+//  - 다시 시작 명령: 다시 시작 직후 저장한 상태를 불러오면 크게 갈라지므로(3단계) 그 전에 롤백을 그만두고,
+//    이미 그 프레임 가까이 앞서갔으면 방장 상태를 다시 받는다(lsSchedule).
+const RB_WMAX = 8;          // 되감는 프레임 수 상한
+const RB_WSTART = 2;        // 처음 W(재 가면서 맞춘다)
+const RB_DMAX = 20;         // 입력 지연 상한
+const RB_BUDGET = 12;       // 되감기 + 원래 루프가 이 시간(ms) 안에 들도록 W를 정한다(1/60초에 여유를 둠)
+const RB_SL_TARGET = 2;     // 내 프레임 입력이 방장에게 이만큼 일찍 도착하게(도착 간격 흔들림 여유)
+const RB_CTRL = 45;         // 앞서가는 정도·입력 지연을 고치는 간격(프레임)
+const RB_TUNE = 120;        // W를 고치는 간격(프레임)
+const RB_STAMP_SEND = 12;   // 프레임 입력을 보낼 때 다시 담는 최근 프레임 수(빠진 메시지를 메운다)
+const RB_AUTO_ON = 40, RB_AUTO_OFF = 30; // 자동: 왕복 지연이 RB_AUTO_ON ms 이상이면 롤백, RB_AUTO_OFF 미만으로 떨어지면 안정
+const RB = {
+  on: false, exiting: false,
+  slot: -1, ep: 0, id: 0,   // 롤백을 시작할 때의 내 자리·자리 번호(ep)·맞추기 번호
+  sess: 0,                  // 롤백을 켤 때마다 1씩(방장이 끈 뒤 늦게 온 옛 프레임 입력을 버리게)
+  W: RB_WSTART, D: 0,
+  conf: new Map(),          // 프레임 f → f 직전 상태(그 전 프레임 입력이 모두 확정 입력)
+  confTop: -1,              // conf 의 가장 큰 프레임
+  own: new Map(),           // 프레임 → 내 자리 최종 입력(방장에게 보낸 값)
+  ownTop: -1,               // 내 입력을 정한 마지막 프레임
+  shaper: null,
+  sl: null, slAt: 0,        // 방장이 알려 준 여유(프레임)와 받은 시각
+  ctrlAt: 0, tuneAt: 0, extra: 0, pause: 0,
+  applied: [-1, -1, -1, -1], // 에뮬레이터에 지금 들어가 있는 입력(-1 = 모름). 상태를 불러와도 입력은 그대로다
+  tLoad: [], tFrame: [], tNat: [], natT0: 0,
+  tExtra: [],               // 되감기 밖의 롤백 처리 시간(입력 정해 보내기, 마지막 확정 상태 저장 등)
+  resimMs: 0,               // 이번 프레임 되감기(불러오기 + 다시 계산)에 걸린 시간
+  hashed: -1,               // 해시를 만든 마지막 프레임
+  cant: false,              // 이 휴대폰은 롤백을 감당하지 못함(이 게임에서는 안정으로)
+  wLast: 0,                 // 마지막으로 정한 W(다시 켤 때 이어서)
+};
+
+// 내 자리 최종 입력 만들기: 방장 host.js 의 frameMask 와 같은 규칙(짧은 탭, 최소 유지, 터보)을 이 휴대폰에서 프레임 번호 기준으로 처리한다
+function rbMakeShaper(prev) {
+  const MIN_HOLD = 3; // host.js MIN_HOLD_FRAMES 와 같은 값
+  const s = { raw: 0, tap: 0, prev: prev | 0, bits: 0, frames: 3, pressedAt: new Array(16).fill(-1e9), turboStart: new Array(16).fill(0) };
+  return {
+    // 지금 누르고 있는 버튼이 바뀜. at: 다음에 입력을 정할 프레임(터보 위상 시작)
+    setRaw(mask, turbo, at) {
+      mask = (mask | 0) & 0xffff;
+      const heldBefore = s.raw & s.bits;
+      if (turbo) { s.bits = (Number(turbo.bits) | 0) & 0xffff; s.frames = Math.max(1, Math.min(8, Number(turbo.frames) | 0 || 3)); }
+      s.tap |= mask & ~s.raw;
+      s.raw = mask;
+      const newly = mask & s.bits & ~heldBefore;
+      if (newly) for (let b = 0; b < 16; b++) if (newly & (1 << b)) s.turboStart[b] = at;
+    },
+    next(f) {
+      const raw = s.raw | s.tap;
+      s.tap = 0;
+      const held = raw & s.bits;
+      let mask = raw;
+      if (held) for (let b = 0; b < 16; b++) {
+        const bit = 1 << b;
+        if ((held & bit) && Math.floor((f - s.turboStart[b]) / s.frames) % 2 !== 0) mask &= ~bit;
+      }
+      let next = mask;
+      for (let b = 0; b < 16; b++) {
+        const bit = 1 << b;
+        if ((s.prev & bit) && !(mask & bit)) { if (!(held & bit) && f - s.pressedAt[b] < MIN_HOLD) next |= bit; }
+        else if ((next & bit) && !(s.prev & bit)) s.pressedAt[b] = f;
+      }
+      s.prev = next;
+      return next;
+    },
+    // 아직 어느 프레임에도 넣지 않은 짧은 탭(이미 뗀 버튼)이 있는지
+    pendingTap() { return (s.tap & ~s.raw) !== 0; },
+  };
+}
+
+// 받아 둔 확정 입력 [m0..m3](없으면 null)
+function lsMasksAt(f) {
+  const k = f % LS_RING;
+  if (f < 0 || LS.rxF[k] !== f) return null;
+  return [LS.rx[k * 4], LS.rx[k * 4 + 1], LS.rx[k * 4 + 2], LS.rx[k * 4 + 3]];
+}
+// 프레임 f 에 넣을 입력: 확정 입력이 있으면 그것, 없으면 예측(다른 자리는 마지막 확정 입력, 내 자리는 내가 보낸 값)
+function rbMasks(f) {
+  if (f <= LS.top) { const m = lsMasksAt(f); if (m) return m; }
+  const m = lsMasksAt(LS.top) || [0, 0, 0, 0];
+  if (RB.own.has(f)) m[RB.slot] = RB.own.get(f);
+  else if (RB.own.has(RB.ownTop)) m[RB.slot] = RB.own.get(RB.ownTop);
+  return m;
+}
+// 다시 계산 중 입력 넣기(바뀐 버튼만)
+function rbApply(m) {
+  const gm = window.EJS_emulator.gameManager;
+  for (let p = 0; p < 4; p++) {
+    const d = RB.applied[p] < 0 ? 0xffff : (m[p] ^ RB.applied[p]);
+    if (!d) continue;
+    for (let b = 0; b < 16; b++) if (d & (1 << b)) gm.simulateInput(p, b, (m[p] >> b) & 1);
+    RB.applied[p] = m[p];
+  }
+}
+// 확정 상태 저장(프레임 f 직전). 해시를 만들 프레임이면 4단계 비교에 넣는다
+function rbSaveConf(f) {
+  const bytes = Rollback.saveState();
+  RB.conf.set(f, bytes);
+  if (f > RB.confTop) RB.confTop = f;
+  if (LS.ready && f > LS.F && f > RB.hashed && f % Lockstep.HASH_EVERY === 0) {
+    RB.hashed = f;
+    LS.myH.set(f, Lockstep.blockHashes(bytes));
+    lsTrimHashes(LS.myH);
+    lsCompare(f);
+  }
+}
+function rbTrimConf(target) {
+  const keep = target - RB_WMAX - 4;
+  for (const k of [...RB.conf.keys()]) if (k < keep && k !== RB.confTop) RB.conf.delete(k);
+  for (const k of [...RB.own.keys()]) if (k < keep) RB.own.delete(k);
+}
+// 내 입력을 프레임 h 까지 정하고 방장에게 보낸다(새로 정한 것이 없어도 force 면 최근 것을 다시 보낸다)
+function rbStamp(h, force) {
+  let added = false;
+  for (let f = RB.ownTop + 1; f <= h; f++) { RB.own.set(f, RB.shaper.next(f)); RB.ownTop = f; added = true; }
+  if ((!added && !force) || !RB.own.has(RB.ownTop)) return;
+  const to = RB.ownTop;
+  let from = to - RB_STAMP_SEND + 1;
+  while (from < to && !RB.own.has(from)) from++;
+  const runs = Lockstep.encodeSlotRuns(from, to, f => RB.own.get(f) | 0);
+  try { if (J.conn && J.conn.open) J.conn.send({ t: "fi", id: RB.id, ep: RB.ep, s: RB.sess, a: from, r: runs }); } catch { /* 무시 */ }
+}
+// 다시 계산을 시작하기 전: 에뮬레이터에 지금 들어가 있는 입력을 NetSync 에게서 받는다(모르면 처음 한 번 모든 버튼을 맞춘다)
+function rbSyncApplied() {
+  const a = NetSync.appliedState();
+  for (let p = 0; p < 4; p++) RB.applied[p] = a ? a[p] : -1;
+}
+// 훅 안에서 에뮬레이터 입력을 직접 바꿨다 → NetSync 가 바뀐 버튼만 넣도록 지금 들어가 있는 값을 알려 준다
+function rbHandApplied() {
+  if (RB.applied.every(x => x >= 0)) NetSync.setApplied(RB.applied);
+  else NetSync.dirty();
+}
+// 프레임 target 직전 상태를 만든다: 확정 상태로 되감아 target 직전까지 다시 계산한다(확정 입력 + 예측)
+function rbResim(target) {
+  const C = LS.top;
+  RB.resimMs = 0;
+  rbSyncApplied();
+  let S = Math.min(target - RB.W, RB.confTop);
+  const lo = Math.min(...RB.conf.keys());
+  if (S < lo) S = lo;
+  if (S >= target) return true; // 다시 계산할 프레임이 없다(지금 상태가 곧 확정 상태)
+  const base = RB.conf.get(S);
+  if (!base) return false;
+  const r = Rollback.resimulate(base, target - S, i => {
+    const fr = S + i;
+    if (i > 0 && fr > RB.confTop && fr <= C + 1) rbSaveConf(fr);
+    rbApply(rbMasks(fr));
+  });
+  if (!r.ok) { console.warn("되감기 실패", r.why); return false; }
+  RB.resimMs = r.ms;
+  if (target > RB.confTop && target <= C + 1) rbSaveConf(target);
+  RB.tLoad.push(r.loadMs);
+  RB.tFrame.push((r.ms - r.loadMs) / (target - S));
+  if (RB.tLoad.length > RB_TUNE) { RB.tLoad.shift(); RB.tFrame.shift(); }
+  rbTrimConf(target);
+  return true;
+}
+const rbP90 = a => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(s.length * 0.9))]; };
+// 잰 시간으로 W를 한 칸씩 맞춘다. 1프레임도 감당하지 못하면 이 게임에서는 롤백을 그만둔다
+// 개발용(이 PC에서만, ?rbw=4): W를 고정한다(화면 그리기가 느린 헤드리스 시험용)
+const RB_FORCE_W = ["localhost", "127.0.0.1"].includes(location.hostname) ? Math.min(RB_WMAX, Number(params.get("rbw")) || 0) : 0;
+function rbTune() {
+  if (RB_FORCE_W) { RB.W = RB_FORCE_W; return; }
+  if (RB.tLoad.length < 60 || RB.tNat.length < 60 || RB.tExtra.length < 60) return;
+  const c0 = rbP90(RB.tLoad), c1 = Math.max(0.2, rbP90(RB.tFrame)), cn = rbP90(RB.tNat), cx = rbP90(RB.tExtra);
+  const best = Math.floor((RB_BUDGET - c0 - cx - cn) / c1);
+  if (best < 1 && c0 + c1 + cx + cn > 1000 / 60) {
+    RB.cant = true;
+    rbExit("감당 못 함 " + [c0, c1, cx, cn].map(x => x.toFixed(1)).join("/"));
+    toast("이 휴대폰은 빠름(롤백)을 감당하기 어려워 안정으로 바꿨어요", 3500);
+    return;
+  }
+  const want = Math.max(1, Math.min(RB_WMAX, best));
+  if (want > RB.W) RB.W++;
+  else if (want < RB.W) RB.W--;
+  RB.wLast = RB.W;
+}
+// 앞서가는 정도와 입력 지연을 방장이 알려 준 여유(sl)에 맞춘다
+function rbControl(f) {
+  const sl = performance.now() - RB.slAt < 1000 ? RB.sl : null;
+  if (sl === null) return;
+  // 이번 프레임을 보통으로 진행하면 확정 입력보다 f - C 프레임 앞선다. 한 프레임 더 진행해도 W 안이어야 앞서가기를 늘린다
+  const ahead = f - LS.top;
+  if (sl < RB_SL_TARGET) { if (ahead + 1 <= RB.W) RB.extra = 1; else if (RB.D < RB_DMAX) RB.D++; }
+  else if (sl > RB_SL_TARGET + 1) { if (RB.D > 0) RB.D--; else RB.pause = 1; }
+  else if (RB.D > 0 && ahead + 1 <= RB.W) { RB.extra = 1; RB.D--; } // 입력 지연을 앞서가기로 바꾼다(여유는 그대로)
+}
+
+// NetSync: 롤백 중 프레임 f 의 입력(앞서가지 못하면 null 로 기다림).
+// 중간에 예외가 나면 코어(일부만 다시 계산했을 수 있음)와 NetSync 의 프레임 번호가 어긋나므로, 이 프레임을 진행하지 않고 바로 멈춰 방장 상태를 다시 받는다
+function rbInput(f) {
+  try { return rbStep(f); } catch (e) { console.warn("롤백 처리 실패", e); return rbAbort(); }
+}
+function rbStep(f) {
+  if (Rollback.suspended()) return null; // 이전 루프가 아직 소리 대기로 멈춰 있다(드묾)
+  const C = LS.top;
+  if (RB.exiting) {
+    // 그만두는 중: 앞서간 프레임이 모두 확정될 때까지 기다렸다가 확정 입력으로 마지막으로 고치고 보통 진행으로
+    if (f - 1 > C) return null;
+    if (!rbResim(f)) return rbAbort();
+    rbHandApplied();
+    rbOff();
+    return lsInput(f);
+  }
+  // 프레임 f 까지 진행하면 C+1..f 의 f-C 프레임을 예측으로 진행한 셈이다. W 를 넘으면 확정 입력을 기다린다
+  if (f - C > RB.W) return null;
+  if (RB.pause) { RB.pause = 0; return null; }
+  if (f >= RB.ctrlAt) { RB.ctrlAt = f + RB_CTRL; rbControl(f); }
+  if (f >= RB.tuneAt) { RB.tuneAt = f + RB_TUNE; rbTune(); if (RB.exiting) return null; }
+  const t0 = performance.now();
+  // 확정 입력보다 뒤처졌다(이 휴대폰이 잠깐 느렸음): 매 프레임 한 프레임씩 더 진행해 따라잡는다
+  if (C - (f - 1) >= 2) RB.extra = 1;
+  let target = f;
+  if (RB.extra) { RB.extra = 0; if (target + 1 - C <= RB.W) target++; }
+  rbStamp(target + RB.D);
+  if (!rbResim(target)) return rbAbort();
+  if (target > f && !NetSync.advance(target - f)) return rbAbort();
+  rbHandApplied();
+  const m = rbMasks(target);
+  const now = performance.now();
+  RB.tExtra.push(Math.max(0, now - t0 - RB.resimMs));
+  if (RB.tExtra.length > RB_TUNE) RB.tExtra.shift();
+  RB.natT0 = now;
+  return m;
+}
+
+// 롤백을 쓸지(반응 속도 설정·이 휴대폰·지연·게임 상태)
+function rbWanted() {
+  if (LS.state !== "live" || !LS.ready || RB.cant || J.speed === "stable") return false;
+  if (typeof Rollback === "undefined" || !Rollback.available()) return false;
+  if (!(Number.isInteger(J.slot) && J.slot >= 0) || !lsSettled()) return false;
+  if (J.speed === "auto" && (J.rtt == null || J.rtt < (RB.on ? RB_AUTO_OFF : RB_AUTO_ON))) return false;
+  if (RB.on && (J.slot !== RB.slot || J.ep !== RB.ep || LS.id !== RB.id)) return false;
+  // 아직 실행하지 않은 다시 시작 명령이 있으면 그 뒤 자리 잡을 때까지 켜지 않는다
+  if (!RB.on && LS.restartAt >= NetSync.frame()) return false;
+  return true;
+}
+// 보통 진행 → 롤백(프레임 경계 직후 lsFrameEnd 에서)
+function rbStart() {
+  if (Rollback.suspended()) return;
+  const f = NetSync.frame();
+  if (f - 1 > LS.top) return; // (보통 진행에서는 늘 확정 입력까지만 진행했다)
+  const prev = lsMasksAt(f - 1);
+  Object.assign(RB, {
+    on: true, exiting: false, slot: J.slot, ep: J.ep, id: LS.id, sess: RB.sess + 1,
+    W: RB_FORCE_W || RB.wLast || RB_WSTART,
+    // 처음에는 왕복 지연만큼 입력 지연을 두고(보통 진행과 같은 느낌), 방장이 알려 주는 여유를 보며 앞서가기로 옮긴다
+    D: Math.max(0, Math.min(RB_DMAX, Math.ceil((J.rtt || 50) / (1000 / 60)) + 1)),
+    confTop: -1, ownTop: f - 1, sl: null, slAt: 0, ctrlAt: f + RB_CTRL, tuneAt: f + RB_TUNE, extra: 0, pause: 0,
+    tLoad: [], tFrame: [], tNat: [], tExtra: [], natT0: 0, resimMs: 0, hashed: f - 1,
+  });
+  RB.conf.clear();
+  RB.own.clear();
+  RB.applied.fill(-1);
+  RB.shaper = rbMakeShaper(prev ? prev[J.slot] : 0);
+  RB.shaper.setRaw(J.mask, J.turbo, f);
+  try { rbSaveConf(f); } catch (e) { console.warn("롤백 시작 실패", e); RB.on = false; return; }
+  setTimeout(showNet, 0);
+}
+// 롤백을 그만둔다(앞서간 프레임을 확정 입력으로 고친 뒤 보통 진행으로)
+function rbExit(why) { if (RB.on && !RB.exiting) { RB.exiting = true; RB.why = why || ""; } }
+// 바로 끈다(상태를 새로 받을 때, 또는 그만두기를 마쳤을 때). 방장은 이 자리를 보통 입력으로 돌린다.
+// 아직 프레임에 넣지 않은 짧은 탭은 한 프레임 더 정해 보내고(방장은 끄기 알림 뒤에 오는 보통 입력만 새로 모은다),
+// f: 마지막으로 정해 보낸 프레임(방장은 그 프레임까지는 받은 프레임 입력을 그대로 쓴다)
+function rbOff() {
+  if (!RB.on) return;
+  try { if (RB.shaper && RB.shaper.pendingTap()) rbStamp(RB.ownTop + 1); } catch (e) { console.warn("마지막 입력 보내기 실패", e); }
+  RB.on = false;
+  RB.exiting = false;
+  RB.conf.clear();
+  RB.own.clear();
+  try { if (J.conn && J.conn.open) J.conn.send({ t: "fi", id: RB.id, ep: RB.ep, s: RB.sess, on: 0, f: RB.ownTop }); } catch { /* 무시 */ }
+  setTimeout(showNet, 0);
+}
+// 되감기가 실패했다(상태가 어긋났을 수 있음): 이 프레임부터 바로 멈추고 방장 상태를 다시 받는다
+function rbAbort() {
+  RB.why = "되감기 실패";
+  lsResyncNow();
+  return null;
+}
+// 버튼이 바뀜(롤백 중이면 다음에 정할 프레임부터 반영)
+function rbOnInput() {
+  if (RB.on && RB.shaper) RB.shaper.setRaw(J.mask, J.turbo, RB.ownTop + 1);
+}
+
 // ───────── 지연 표시 ─────────
 // "입력"은 데이터 연결 왕복 시간(ping). "영상"은 버튼을 누른 뒤 화면에 보이기까지의 추정치로,
 // ping(입력 올라감 + 영상 내려옴) + 수신 쪽 대기 버퍼·디코딩 시간(WebRTC getStats)을 더한 값이다.
@@ -948,6 +1293,7 @@ let videoStatPrev = null;
 // 각자 실행 중 이 화면이 방장보다 대략 몇 프레임 늦은지: 확정 입력이 오는 데 걸리는 시간(왕복의 절반) + 받아 두고 아직 진행하지 않은 프레임
 function lsLagText() {
   if (!LS.ready || J.rtt == null) return "";
+  if (RB.on) return " · 롤백 " + RB.W + "프레임" + (RB.D ? " · 입력 지연 " + RB.D + "프레임" : "");
   const n = Math.max(0, Math.round(J.rtt / 2 / (1000 / 60)) + Math.max(0, LS.top - NetSync.frame() + 1));
   return " · " + n + "프레임 늦음";
 }
@@ -1046,7 +1392,7 @@ function bindTurbo(layoutKey) {
   if (J.pad) J.pad.setTurbo(J.turbo.bits);
   Turbo.bind({
     box: $("turboBtns"), speedSel: $("turboSpeed"), note: $("turboNote"), layoutKey,
-    onChange: t => { J.turbo = t; if (J.pad) J.pad.setTurbo(t.bits); sendInput(); },
+    onChange: t => { J.turbo = t; if (J.pad) J.pad.setTurbo(t.bits); sendInput(); rbOnInput(); },
   });
 }
 // 0.2초마다 현재 상태를 다시 보내 놓친 입력을 보정. 각자 실행 중이면 받은 프레임 알림도 다시 보낸다(순서·도착 보장이 없으므로)
@@ -1054,6 +1400,7 @@ function heartbeat() {
   sendInput();
   if (LS.state === "live" && LS.ready) {
     lsAck(true);
+    if (RB.on && !RB.exiting) rbStamp(RB.ownTop, true); // 롤백: 최근 프레임 입력을 다시 보낸다(빠진 메시지 메우기)
     if (EmuAudio.blocked()) $("soundBtn").classList.remove("hidden");
     if (LS.retries && performance.now() - LS.liveAt > LS_RETRY_RESET) LS.retries = 0;
   }
@@ -1074,10 +1421,21 @@ function updateRunPref() {
   const show = !!parseRun(J.run) && ((Number.isInteger(J.slot) && J.slot >= 0) || J.emu.started);
   $("runPrefRow").classList.toggle("hidden", !show);
   $("runPref").checked = J.pref !== "video";
+  // 반응 속도(6단계): 이 휴대폰에서 직접 돌릴 때만 의미가 있다
+  $("speedRow").classList.toggle("hidden", !show || J.pref === "video");
+  $("speedSel").value = J.speed;
 }
+$("speedSel").onchange = () => {
+  J.speed = $("speedSel").value;
+  try { localStorage.setItem("zarcade.speed", J.speed); } catch { /* 무시 */ }
+  if (J.speed === "fast") RB.cant = false; // 직접 고르면 다시 시도한다
+  // 실제 전환은 다음 프레임 경계에서(lsFrameEnd 가 rbWanted 로 판단)
+  toast(J.speed === "stable" ? "반응 속도: 안정(딜레이)" : J.speed === "fast" ? "반응 속도: 빠름(롤백)" : "반응 속도: 자동", 2000);
+};
 $("runPref").onchange = () => {
   J.pref = $("runPref").checked ? "local" : "video";
   try { localStorage.setItem("zarcade.guestRun", J.pref); } catch { /* 무시 */ }
+  updateRunPref();
   if (J.pref === "video") {
     lsOff();
     if (!J.emu.started) resetLocal(); // 받던 게임 파일은 멈춘다(다시 켜면 이어서가 아니라 처음부터 받는다. 받아 둔 파일은 그대로)

@@ -459,7 +459,9 @@ const LOCAL_RUN_SYSTEMS = ["arcade"];
 function emulatorGlobals(game, file, { localRun = false } = {}) {
   return {
     // 멀티탭·포스코어 같은 4인 주변기기 설정(tools/setup.mjs 가 EmulatorJS 에 연결해 둔 자리)
-    ZARCADE_RA_CFG: game.raCfg,
+    // 각자 실행 모드는 롤백(넷플레이 6단계, js/rollback.js)이 되감는 동안 빨리 감기를 켜므로 빨리 감기 알림을 끄고 속도 제한을 없앤다.
+    // 에뮬레이션 결과에는 영향이 없는 설정이며, 방장·참가자 모두 같은 값을 쓴다.
+    ZARCADE_RA_CFG: (game.raCfg || "") + (localRun ? 'fastforward_ratio = "0.000000"\nnotification_show_fast_forward = "false"\n' : ""),
     ZARCADE_RA_REMAP: game.raRemap,
     EJS_player: "#game",
     EJS_core: game.core,

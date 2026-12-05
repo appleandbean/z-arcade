@@ -48,6 +48,32 @@ const Lockstep = (() => {
     }
     return true;
   }
+  // 롤백(6단계): 참가자가 자기 자리의 프레임별 입력을 미리 보낼 때 쓰는 한 자리 묶음 [[개수, 마스크], ...]
+  const SLOT_WINDOW = 120;
+  function encodeSlotRuns(from, to, maskAt) {
+    const runs = [];
+    let cur = null;
+    for (let f = from; f <= to; f++) {
+      const m = maskAt(f) & 0xffff;
+      if (cur && cur[1] === m) cur[0]++;
+      else { cur = [1, m]; runs.push(cur); }
+    }
+    return runs;
+  }
+  // 받은 한 자리 묶음을 풀어 프레임마다 put(f, 마스크). 형식이 틀리면 false(아무것도 부르지 않는다)
+  function decodeSlotRuns(from, runs, put) {
+    if (!Number.isInteger(from) || from < 0 || !Array.isArray(runs) || runs.length > SLOT_WINDOW) return false;
+    let total = 0;
+    for (const r of runs) {
+      if (!Array.isArray(r) || r.length !== 2 || !Number.isInteger(r[0]) || r[0] < 1 || (total += r[0]) > SLOT_WINDOW) return false;
+    }
+    let f = from;
+    for (const r of runs) {
+      const m = (Number(r[1]) | 0) & 0xffff;
+      for (let k = 0; k < r[0]; k++, f++) put(f, m);
+    }
+    return true;
+  }
   // 받은 명령 목록 [[id, f, 종류], ...] 을 [{ id, f, k }] 로. 없으면 [], 하나라도 틀리거나 MAX_COMMANDS 를 넘으면 null
   // (명령을 일부만 받고 그 프레임을 진행하면 방장과 갈라지므로, 받는 쪽은 null 이면 메시지 전체를 버린다)
   function parseCommands(list) {
@@ -182,5 +208,5 @@ const Lockstep = (() => {
     return { promise, cancel() { done(new Error("취소")); } };
   }
 
-  return { WINDOW, MAX_COMMANDS, HASH_EVERY, encodeRuns, decodeRuns, parseCommands, blockHashes, validHashes, compareHashes, sendJson, sendState, fetchState };
+  return { WINDOW, MAX_COMMANDS, HASH_EVERY, encodeRuns, decodeRuns, encodeSlotRuns, decodeSlotRuns, parseCommands, blockHashes, validHashes, compareHashes, sendJson, sendState, fetchState };
 })();

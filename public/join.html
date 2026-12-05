@@ -88,6 +88,16 @@
       </div>
       <p class="hint small">방장이 각자 실행을 켠 방이에요. 끄면 이 휴대폰만 영상으로 봅니다(배터리·발열이 덜하고, 화면은 조금 늦고 흐려요).</p>
     </div>
+    <div id="speedRow" class="run-row hidden">
+      <label class="field">반응 속도
+        <select id="speedSel">
+          <option value="auto">자동</option>
+          <option value="stable">안정(딜레이)</option>
+          <option value="fast">빠름(롤백)</option>
+        </select>
+      </label>
+      <p class="hint small">빠름은 내 버튼이 바로 반응하고, 다른 사람 움직임은 가끔 살짝 튀며 고쳐져요. 휴대폰을 더 많이 써서 배터리·발열이 늘어요. 자동은 방장과의 지연이 클 때만 빠름을 씁니다.</p>
+    </div>
     <button id="seatBtn" class="btn hidden">자리 바꾸기</button>
     <button id="leaveBtn" class="btn warn">나가기</button>
     <button class="btn ghost close-sheet">닫기</button>
@@ -116,6 +126,7 @@
 <script src="js/netsync.js"></script>
 <script src="js/romshare.js"></script>
 <script src="js/lockstep.js"></script>
+<script src="js/rollback.js"></script>
 <script src="js/join.js"></script>
 </body>
 </html>

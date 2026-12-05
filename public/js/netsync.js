@@ -185,5 +185,26 @@ const NetSync = (() => {
       retries = 0;
       return true;
     },
+    // 롤백(6단계)용: inputFor 안에서(프레임 경계 훅 안에서만) 부른다.
+    // advance(n): 훅 안에서 프레임 n 개를 직접 더 진행했다(Rollback.resimulate) → 프레임 번호를 n 올린다.
+    //   inputFor 는 올린 뒤의 프레임 입력을 돌려준다. 건너뛴 프레임에 예약된 명령이 있으면 하지 않고 false.
+    // dirty(): 훅 안에서 에뮬레이터 입력을 직접 바꿨다 → 이번에 넣을 때 모든 버튼을 다시 맞춘다.
+    // setApplied(masks): 훅 안에서 에뮬레이터 입력을 직접 masks 로 바꿨다 → 이번에는 그 값과 다른 버튼만 넣는다.
+    // appliedState(): 에뮬레이터에 지금 들어가 있는 4자리 마스크(모든 버튼을 다시 맞춰야 하면 null).
+    //   상태를 불러와도 입력은 그대로 남으므로, 되감기 전에 이 값을 받아 바뀐 버튼만 넣을 수 있다.
+    advance(n) {
+      n = n | 0;
+      if (n <= 0) return true;
+      for (let f = frame; f < frame + n; f++) if (commands.has(f)) return false;
+      frame += n;
+      needFull = true;
+      return true;
+    },
+    dirty() { needFull = true; },
+    setApplied(masks) {
+      for (let p = 0; p < 4; p++) applied[p] = (masks[p] | 0) & 0xffff;
+      needFull = false;
+    },
+    appliedState() { return needFull ? null : Array.from(applied); },
   };
 })();
