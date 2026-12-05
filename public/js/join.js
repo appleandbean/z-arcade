@@ -1011,6 +1011,9 @@ const RB_CTRL = 45;         // 앞서가는 정도·입력 지연을 고치는 �
 const RB_TUNE = 120;        // W를 고치는 간격(프레임)
 const RB_WARM = 180;        // 켠 뒤 이만큼은 잰 시간을 버린다(쉬던 휴대폰은 CPU 클럭이 오를 때까지 2.5~4배 느리다)
 const RB_GIVEUP = 3;        // W 정하기에서 1프레임도 감당하지 못하는 일이 이만큼 연달아야 그만둔다(약 6초)
+// 자동: 감당할 수 있는 W 가 이보다 작은 일이 RB_LOW_N 번 연달면 이 게임에서는 안정으로 돌아간다.
+// W 가 작으면 입력 지연 D 가 "왕복 지연 + 여유 − W" 만큼 남아 안정과 거의 같고 발열만 늘기 때문이다(휴대폰 실측: W 1 · D 4~5 · 왕복 34ms)
+const RB_AUTO_MINW = 3, RB_LOW_N = 2;
 const RB_STAMP_SEND = 12;   // 프레임 입력을 보낼 때 다시 담는 최근 프레임 수(빠진 메시지를 메운다)
 const RB_AUTO_ON = 40, RB_AUTO_OFF = 30; // 자동: 왕복 지연이 RB_AUTO_ON ms 이상이면 롤백, RB_AUTO_OFF 미만으로 떨어지면 안정
 const RB = {
@@ -1033,6 +1036,7 @@ const RB = {
   cant: false,              // 이 휴대폰은 롤백을 감당하지 못함(이 게임에서는 안정으로)
   warm: true,               // 예열 중(첫 W 정하기에서 잰 시간을 버린다)
   over: 0,                  // 1프레임도 감당하지 못한 W 정하기가 연달아 몇 번인지
+  low: 0,                   // 자동: 감당할 수 있는 W 가 RB_AUTO_MINW 보다 작은 W 정하기가 연달아 몇 번인지
   meas: "",                 // 마지막으로 잰 시간(메뉴에 보여 준다)
   wLast: 0,                 // 마지막으로 정한 W(다시 켤 때 이어서)
 };
@@ -1190,6 +1194,14 @@ function rbTune() {
     toast("이 휴대폰은 빠름(롤백)을 감당하기 어려워 안정으로 바꿨어요 · " + t, 8000);
     return;
   }
+  // 자동: 롤백으로 줄일 수 있는 지연(W 만큼)이 작으면 발열만 느니 이 게임에서는 안정으로 돌아간다("빠름"을 직접 고르면 계속 쓴다)
+  if (J.speed === "auto" && best < RB_AUTO_MINW) RB.low++; else RB.low = 0;
+  if (RB.low >= RB_LOW_N) {
+    J.emu.rbLow = true; // 이 게임 동안(새 게임이면 J.emu 가 새로 만들어진다)
+    rbExit("자동: 이득 적음(W " + Math.max(0, best) + ")");
+    toast(`자동: 이 휴대폰은 롤백으로 줄일 수 있는 지연이 작아(W ${Math.max(0, best)}) 안정으로 돌아갔어요`, 5000);
+    return;
+  }
   const want = RB.over ? 1 : Math.max(1, Math.min(RB_WMAX, best));
   if (want > RB.W) RB.W++;
   else if (want < RB.W) RB.W = RB.over ? want : RB.W - 1;
@@ -1257,6 +1269,7 @@ function rbWanted() {
   if (typeof Rollback === "undefined" || !Rollback.available()) return false;
   if (!(Number.isInteger(J.slot) && J.slot >= 0) || !lsSettled()) return false;
   if (J.speed === "auto" && (J.rtt == null || J.rtt < (RB.on ? RB_AUTO_OFF : RB_AUTO_ON))) return false;
+  if (J.speed === "auto" && J.emu.rbLow) return false; // 이 게임에서 이득이 적다고 판정함
   if (RB.on && (J.slot !== RB.slot || J.ep !== RB.ep || LS.id !== RB.id)) return false;
   // 아직 실행하지 않은 다시 시작 명령이 있으면 그 뒤 자리 잡을 때까지 켜지 않는다
   if (!RB.on && LS.restartAt >= NetSync.frame()) return false;
@@ -1273,7 +1286,7 @@ function rbStart() {
     W: RB_FORCE_W || RB.wLast || RB_WSTART,
     // 처음에는 왕복 지연만큼 입력 지연을 두고(보통 진행과 같은 느낌), 방장이 알려 주는 여유를 보며 앞서가기로 옮긴다
     D: Math.max(0, Math.min(RB_DMAX, Math.ceil((J.rtt || 50) / (1000 / 60)) + 1)),
-    confTop: -1, ownTop: f - 1, sl: null, slAt: 0, ctrlAt: f + RB_CTRL, tuneAt: f + RB_WARM, extra: 0, pause: 0, warm: true, over: 0,
+    confTop: -1, ownTop: f - 1, sl: null, slAt: 0, ctrlAt: f + RB_CTRL, tuneAt: f + RB_WARM, extra: 0, pause: 0, warm: true, over: 0, low: 0,
     tLoad: [], tFrame: [], tNat: [], tExtra: [], natT0: 0, resimMs: 0, hashed: f - 1,
   });
   RB.conf.clear();
