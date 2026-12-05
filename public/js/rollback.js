@@ -49,12 +49,12 @@ const Rollback = (() => {
   // state 로 돌아가 frames 프레임을 다시 계산한다. 반드시 메인 루프 훅(preMainLoop) 안에서, 그 루프가 진행될 때만 부른다
   // (빨리 감기 끄기는 이어지는 원래 루프에서 반영된다).
   // beforeFrame(i): i 번째(0부터) 다시 계산할 프레임 직전에 입력을 넣는 함수.
-  // 반환: { ok, ms, done } — ok 가 false 면 중간에 멈춤이 생겨 그만둔 것(상태가 어긋났을 수 있으니 상태를 다시 받아야 한다).
+  // 반환: { ok, ms, loadMs(불러오기 루프까지), done } — ok 가 false 면 중간에 멈춤이 생겨 그만둔 것(상태가 어긋났을 수 있으니 상태를 다시 받아야 한다).
   function resimulate(state, frames, beforeFrame) {
     const m = ml(), g = gm();
     const t0 = performance.now();
     if (suspended()) return { ok: false, ms: 0, done: -1, why: "suspended" };
-    let done = -1, ok = true, why = "";
+    let done = -1, ok = true, why = "", loadMs = 0;
     window.ZARCADE_AL_DROP = true;
     try {
       // EmulatorJS 가 게임 시작 때 자기 설정(기본 3배속)으로 비율을 덮어쓰므로 매번 0(제한 없음)으로 맞춘다.
@@ -63,6 +63,7 @@ const Rollback = (() => {
       g.functions.toggleFastForward(1);
       requestLoad(state);
       m.func();                        // 불러오기 루프
+      loadMs = performance.now() - t0;
       if (suspended()) { ok = false; why = "load"; }
       for (let i = 0; ok && i < frames; i++) {
         if (beforeFrame) beforeFrame(i);
@@ -76,7 +77,7 @@ const Rollback = (() => {
       try { g.functions.toggleFastForward(0); } catch { /* 무시 */ }
       window.ZARCADE_AL_DROP = false;
     }
-    return { ok, ms: performance.now() - t0, done, why };
+    return { ok, ms: performance.now() - t0, loadMs, done, why };
   }
 
   return { RA_CFG, available, suspended, saveState, requestLoad, resimulate };

@@ -16,12 +16,15 @@
   #status { padding: 6px 12px; color: #ffd36b; min-height: 1.5em; }
   #result { white-space: pre-wrap; font: 12px/1.45 ui-monospace, monospace; padding: 8px 12px; background: #000; margin: 0; max-height: 50vh; overflow: auto; }
   .hint { color: #999; font-size: 12px; }
+  /* 측정 중 화면을 만져도 입력이 들어가지 않게: EmulatorJS 터치 패드·메뉴를 숨기고 게임 화면 터치를 막는다 */
+  #game { pointer-events: none; }
+  #game .ejs_menu_bar, #game .ejs_virtualGamepad_parent, #game .ejs_context_menu, #game .ejs_menu_bar_hidden, #game .ejs_virtualGamepad_open { display: none !important; }
 </style>
 </head>
 <body>
 <header>
   <h1>롤백(되감기) 속도 측정</h1>
-  <div class="hint">게임 파일(zip 등)을 고르고 시작하면 약 1~2분 동안 자동으로 측정합니다. 측정이 끝날 때까지 화면을 켜 두고 다른 앱으로 가지 마세요.</div>
+  <div class="hint">게임 파일(zip 등)을 고르고 시작하면 약 2분 동안 자동으로 측정합니다. 측정이 끝날 때까지 화면을 켜 두고 다른 앱으로 가지 마세요(화면은 만져도 됩니다).</div>
   <div class="row">
     <select id="sys">
       <option value="arcade">오락실(FBNeo)</option>
@@ -87,6 +90,8 @@ function diffInfo(a, b) {
   for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) { n++; if (i < tail) { head++; if (at.length < 6) at.push(i); } }
   return { n, head, at };
 }
+// 진단용: 상태 앞부분 정수 값(20번 = FBNeo nCurrentFrame)
+function u32s(a) { const v = new DataView(a.buffer, a.byteOffset, a.byteLength); return [20, 24, 28, 32].map(o => v.getUint32(o, true)).join("/"); }
 
 // ── 측정 진행 ──
 const WARM = 900;              // 자연 실행만 하는 프레임(게임 시작·입력 대본이 돌기 시작할 때까지)
@@ -96,6 +101,7 @@ const RB_NS = [1, 2, 3, 4, 5, 6, 8, 10];
 const RB_REPS = 12;            // N 하나당 반복 횟수
 const CONT_N = 4, CONT_FRAMES = 300; // 매 프레임 되감기 부하 시험
 const RING = 16;
+const JAM = Number(P.get("jam")) || 0;
 
 let frame = 0;                 // 자체 프레임 번호(다음에 진행할 프레임)
 const cur = [0, 0];
@@ -105,32 +111,47 @@ const natEmu = [], natGap = [], saveMs = [];
 let lastPreT = 0, emuT0 = 0, sleeps = 0, sleepsAtStage = 0;
 const rb = {};                 // N → { ms:[], exact, wrong, fail }
 const contMs = [], contGap = [];
-let contExact = 0, contWrong = 0, contFail = 0, rbIdx = 0;
+let contExact = 0, contWrong = 0, contFail = 0, rbIdx = 0, rbAgainSame = 0, rbAgainDiff = 0, rbAgainAt = "";
+let contAt = "";
+// 되감기 시간 나누기: 불러오기 루프 / 다시 계산 프레임 하나(단계별), 부하 시험 중 원래 루프 시간, 일시정지 상태로 들어온 프레임 수
+const tLoad = { rb: [], cont: [] }, tFrame = { rb: [], cont: [] }, contEmu = [];
+let pausedSeen = 0;
 
+// 버튼 상태 전체(16비트)를 매번 넣는다. 대본 밖에서 들어온 입력이 있어도 덮어써, 되감기와 원래 진행의 입력이 반드시 같게 한다.
 function applyInputs(f) {
   const gm = EJS_emulator.gameManager;
   for (let p = 0; p < 2; p++) {
-    const want = scriptMask(f, p), d = want ^ cur[p];
+    const want = scriptMask(f, p), d = 0xffff;
     if (!d) continue;
     for (let b = 0; b < 16; b++) if (d & (1 << b)) gm.simulateInput(p, b, (want >> b) & 1);
     cur[p] = want;
   }
 }
 
-function doRollback(n) {
+function doRollback(n, twice) {
   const from = frame - n;
   const base = ring.get(from), expect = ring.get(frame);
   if (!base || !expect) return null;
   const r = Rollback.resimulate(base, n, i => applyInputs(from + i));
-  let d = null;
-  if (r.ok) { try { d = diffInfo(Rollback.saveState(), expect); } catch { d = { n: -3, head: -3, at: [] }; } }
-  return { ms: r.ms, ok: r.ok, diff: d, why: r.why };
+  if (r.ok && tLoad[stage]) { tLoad[stage].push(r.loadMs); tFrame[stage].push((r.ms - r.loadMs) / n); }
+  let d = null, again = null;
+  if (r.ok) {
+    try {
+      const got = Rollback.saveState();
+      d = diffInfo(got, expect);
+      // 진단: 같은 지점에서 한 번 더 되감아, 되감기 결과끼리 같은지(되감기 자체의 재현성)
+      if (twice) { const r2 = Rollback.resimulate(base, n, i => applyInputs(from + i)); if (r2.ok) { const g2 = Rollback.saveState(); again = diffInfo(g2, got); if (again.head) again.at.push("값 " + u32s(base) + " | " + u32s(got) + " | " + u32s(g2)); } }
+      if (d.head) d.at.push("값 " + u32s(base) + " | " + u32s(got) + " | " + u32s(expect));
+    } catch { d = { n: -3, head: -3, at: [] }; }
+  }
+  return { ms: r.ms, ok: r.ok, diff: d, again, why: r.why };
 }
 
 function pre() {
   try {
     const now = performance.now();
     if (Rollback.suspended()) return false;      // 이전 루프가 아직 이어 가는 중(드묾)
+    if (EJS_emulator.paused) pausedSeen++;
     if (lastPreT) {
       const gap = now - lastPreT;
       if (stage === "nat") natGap.push(gap);
@@ -146,9 +167,10 @@ function pre() {
     }
     if (stage === "rb" && frame - stageStart >= RING && (frame - stageStart) % RB_EVERY === 0) {
       const n = RB_NS[rbIdx % RB_NS.length];
-      const r = doRollback(n);
+      const r = doRollback(n, true);
       if (r) {
         const o = rb[n] || (rb[n] = { ms: [], exact: 0, tailOnly: 0, wrong: 0, fail: 0, why: "", at: "" });
+        if (r.again) { if (r.again.head === 0) rbAgainSame++; else { rbAgainDiff++; if (!rbAgainAt) rbAgainAt = "N=" + n + " " + r.again.head + "B@" + r.again.at.join(","); } }
         if (!r.ok) { o.fail++; o.why = r.why; }
         else { o.ms.push(r.ms); if (r.diff.n === 0) o.exact++; else if (r.diff.head === 0) o.tailOnly++; else { o.wrong++; if (!o.at) o.at = r.diff.head + "B@" + r.diff.at.join(","); } }
         rbIdx++;
@@ -156,9 +178,11 @@ function pre() {
     }
     if (stage === "cont" && frame - stageStart >= RING) {
       const r = doRollback(CONT_N);
-      if (r) { if (!r.ok) contFail++; else { contMs.push(r.ms); if (r.diff.head === 0) contExact++; else contWrong++; } }
+      if (r) { if (!r.ok) contFail++; else { contMs.push(r.ms); if (r.diff.head === 0) contExact++; else { contWrong++; if (!contAt) contAt = r.diff.head + "B@" + r.diff.at.join(","); } } }
     }
     applyInputs(frame);
+    // 개발용(?jam=0.3): 이 확률로 소리 장치를 4ms 멈춰, 원래 루프가 소리 대기로 잠드는 상황을 PC 에서 흉내 낸다
+    if (JAM && Math.random() < JAM) { try { const ac = EJS_emulator.Module.AL.currentCtx.audioCtx; ac.suspend(); setTimeout(() => ac.resume(), 4); } catch { /* 무시 */ } }
     emuT0 = performance.now();
     return true;
   } catch (e) {
@@ -171,6 +195,7 @@ function pre() {
 function post() {
   if (stage === "done") return;
   if (stage === "nat") natEmu.push(performance.now() - emuT0);
+  if (stage === "cont") contEmu.push(performance.now() - emuT0);
   frame++;
   advanceStage();
 }
@@ -219,11 +244,18 @@ function finish() {
     const verdict = st ? (total <= frameBudget ? "가능" : total <= frameBudget * 1.5 ? "빠듯" : "불가") : "-";
     out(`  N=${String(n).padStart(2)}: ${fmt(st)}  같음 ${o.exact} / 끝부분만 다름 ${o.tailOnly} / 다름 ${o.wrong}${o.at ? " (" + o.at + ")" : ""} / 실패 ${o.fail}${o.why ? " (" + o.why + ")" : ""}  → 원래 프레임 포함 95% ${total.toFixed(1)}ms: ${verdict}`);
   }
+  out(`  되감기끼리 비교(같은 지점에서 두 번): 같음 ${rbAgainSame} / 다름 ${rbAgainDiff}${rbAgainAt ? " (" + rbAgainAt + ")" : ""}`);
   out(`  되감기 시험 중 소리 대기 잠들기 ${R.rbSleeps}회`);
+  out(`  나눠 보기: 불러오기 루프 ${fmt(stats(tLoad.rb))}`);
+  out(`            다시 계산 1프레임 ${fmt(stats(tFrame.rb))}`);
   out("");
   const cg = stats(contGap);
   out(`[부하] 매 프레임 ${CONT_N}프레임 되감기 ${CONT_FRAMES}프레임: ${fmt(stats(contMs))}`);
-  out(`       프레임 간격: ${fmt(cg)} → 약 ${cg ? (1000 / cg.avg).toFixed(1) : "-"} fps, 같음(끝부분 제외) ${contExact} / 다름 ${contWrong} / 실패 ${contFail}, 잠들기 ${R.contSleeps}회`);
+  out(`       프레임 간격: ${fmt(cg)} → 약 ${cg ? (1000 / cg.avg).toFixed(1) : "-"} fps, 같음(끝부분 제외) ${contExact} / 다름 ${contWrong}${contAt ? " (" + contAt + ")" : ""} / 실패 ${contFail}, 잠들기 ${R.contSleeps}회`);
+  out(`       나눠 보기: 불러오기 루프 ${fmt(stats(tLoad.cont))}`);
+  out(`                  다시 계산 1프레임 ${fmt(stats(tFrame.cont))}`);
+  out(`                  원래 루프 ${fmt(stats(contEmu))}`);
+  out(`일시정지 상태로 지나간 프레임: ${pausedSeen}`);
   R.cont = { ms: stats(contMs), gap: cg, exact: contExact, wrong: contWrong, fail: contFail };
   setStatus("측정 끝. '결과 복사'를 눌러 보내 주세요.");
   $("copy").disabled = false;
