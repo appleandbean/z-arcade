@@ -10,8 +10,9 @@ const out = path.join(root, "public", "vendor");
 const ejsSrc = path.join(nm, "@emulatorjs", "emulatorjs", "data");
 const ejsOut = path.join(out, "emulatorjs");
 
-// 사용할 코어: 오락실(FBNeo·MAME2003+), 슈퍼패미컴(snes9x), 패미컴(fceumm), 메가 드라이브(genesis_plus_gx)
-const CORES = ["fbneo", "mame2003_plus", "snes9x", "fceumm", "genesis_plus_gx"];
+// 사용할 코어: 오락실(FBNeo), 슈퍼패미컴(snes9x), 패미컴(fceumm), 메가 드라이브(genesis_plus_gx)
+// MAME 2003+ 는 2026-12-05에 뺐다(public/js/common.js 의 RETIRED_SYSTEMS 참고).
+const CORES = ["fbneo", "snes9x", "fceumm", "genesis_plus_gx"];
 
 function copy(src, dst) {
   fs.mkdirSync(path.dirname(dst), { recursive: true });

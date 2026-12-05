@@ -218,11 +218,17 @@ const Turbo = {
 // 기종: EmulatorJS 코어 이름, 기본 버튼 배치, 최대 인원, 시스템 버튼 이름
 const SYSTEMS = {
   arcade: { name: "오락실 (FBNeo)", core: "fbneo", layout: "arcade4", players: 4, selectLabel: "동전", startLabel: "시작", exts: ["zip", "7z"] },
-  mame: { name: "오락실 (MAME 2003+)", core: "mame2003_plus", layout: "arcade4", players: 4, selectLabel: "동전", startLabel: "시작", exts: [] },
   snes: { name: "슈퍼패미컴", core: "snes9x", layout: "snes", players: 2, selectLabel: "SELECT", startLabel: "START", exts: ["sfc", "smc", "fig", "swc", "bs"] },
   nes: { name: "패미컴", core: "fceumm", layout: "nes", players: 2, selectLabel: "SELECT", startLabel: "START", exts: ["nes", "fds", "unf", "unif"] },
   md: { name: "메가 드라이브", core: "genesis_plus_gx", layout: "md", players: 2, selectLabel: "MODE", startLabel: "START", exts: ["md", "gen", "smd", "bin"] },
 };
+// 없앤 기종 → 대신 쓸 기종. MAME 2003+(mame)는 2026-12-05에 뺐다: 이 코어로만 되는 게임이 없었고,
+// 체감 지연이 FBNeo보다 컸으며, 상태 불러오기 뒤 진행이 매번 달라 각자 실행 모드(넷플레이)에 쓸 수 없다.
+// 예전에 mame 로 등록해 둔 게임은 FBNeo 로 연다.
+const RETIRED_SYSTEMS = { mame: "arcade" };
+function normalizeSystem(system) {
+  return RETIRED_SYSTEMS[system] || system;
+}
 
 // 오락실 게임별 프리셋(ROM 파일 이름 기준). 없는 게임은 기종 기본값을 쓴다.
 const ARCADE_PRESETS = {
@@ -405,7 +411,7 @@ function deviceRemap(core, preset) {
 }
 function findPreset(system, base) {
   const g = typeof GAMES_4P !== "undefined" ? GAMES_4P : {};
-  if (system === "arcade" || system === "mame") return ARCADE_PRESETS[base] || (g.arcade || {})[base] || null;
+  if (system === "arcade") return ARCADE_PRESETS[base] || (g.arcade || {})[base] || null;
   return consolePreset(g[system], base);
 }
 // 콘솔 게임 이름 찾기: 파일 이름 그대로 먼저, 없으면 지역·판 표시를 뗀 이름으로 찾는다.
@@ -416,6 +422,7 @@ function consolePreset(list, base) {
   return list[base] || list[plain] || null;
 }
 function resolveGameConfig(entry) {
+  entry = Object.assign({}, entry, { system: normalizeSystem(entry.system) });
   const sys = SYSTEMS[entry.system] || SYSTEMS.arcade;
   const base = fileBase(entry.fileName);
   const preset = findPreset(entry.system, base);
@@ -441,7 +448,7 @@ function resolveGameConfig(entry) {
 }
 
 // 방장·참가자가 자리를 직접 고르는 기종(콘솔은 지금처럼 자동 배정)
-const SEAT_SELECT_SYSTEMS = ["arcade", "mame"];
+const SEAT_SELECT_SYSTEMS = ["arcade"];
 
 // 자리 고르기 버튼을 그린다. seats: [{ slot, sub, taken, current }], onPick(slot)
 // 이름 같은 받은 값은 textContent 로만 넣는다.

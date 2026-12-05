@@ -33,9 +33,14 @@ const Library = (() => {
     async list() {
       const all = await tx("readonly", s => req(s.getAll()));
       // 목록에는 파일 내용(blob)을 빼고 돌려준다
-      return (all || []).map(({ blob, ...meta }) => meta).sort((a, b) => (b.lastPlayed || b.addedAt) - (a.lastPlayed || a.addedAt));
+      // 없앤 기종(예: MAME 2003+)으로 등록된 게임은 대신 쓸 기종으로 보여 준다
+      return (all || []).map(({ blob, ...meta }) => Object.assign(meta, { system: normalizeSystem(meta.system) })).sort((a, b) => (b.lastPlayed || b.addedAt) - (a.lastPlayed || a.addedAt));
     },
-    async get(id) { return tx("readonly", s => req(s.get(id))); },
+    async get(id) {
+      const e = await tx("readonly", s => req(s.get(id)));
+      if (e) e.system = normalizeSystem(e.system); // update() 로 다시 저장될 때 새 기종으로 바뀐다
+      return e;
+    },
     async add(file, system) {
       // 같은 파일 이름+크기면 덮어쓴다
       const existing = (await this.list()).find(e => e.fileName === file.name && e.size === file.size);

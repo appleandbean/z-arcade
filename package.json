@@ -13,7 +13,6 @@
   "devDependencies": {
     "@emulatorjs/core-fbneo": "4.2.3",
     "@emulatorjs/core-fceumm": "4.2.3",
-    "@emulatorjs/core-mame2003_plus": "4.2.3",
     "@emulatorjs/core-snes9x": "4.2.3",
     "@emulatorjs/emulatorjs": "4.2.3",
     "peerjs": "^1.5.5",
