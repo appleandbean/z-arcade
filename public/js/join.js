@@ -14,8 +14,17 @@ const EmuAudio = (() => {
     try { window[k] = class extends C { constructor(...a) { super(...a); list.push(this); } }; } catch { /* 무시 */ }
   }
   const resume = () => { for (const c of list) if (c.state === "suspended") c.resume().catch(() => {}); };
+  // park: 영상으로 보는 동안(그리고 각자 실행 화면이 나오기 전) 에뮬레이터 소리를 0으로(영상 소리와 겹치지 않게).
+  // 소리 장치를 멈추면(suspend) 안 된다: EmulatorJS 가 소리 출력에 맞춰 프레임을 돌려, 멈추면 에뮬레이터도 멈춘다(docs/netplay-phase5.md)
+  let parked = false;
+  const park = on => {
+    parked = !!on;
+    const e = window.EJS_emulator;
+    try { if (e && typeof e.setVolume === "function") e.setVolume(parked ? 0 : (e.volume || 0.6)); } catch { /* 무시 */ }
+    if (!parked) resume();
+  };
   for (const ev of ["pointerdown", "touchstart", "keydown"]) document.addEventListener(ev, resume, { capture: true, passive: true });
-  return { resume, blocked: () => list.some(c => c.state === "suspended") };
+  return { resume, park, parked: () => parked, blocked: () => list.some(c => c.state === "suspended") };
 })();
 
 const J = {
@@ -49,6 +58,11 @@ const J = {
   // 각자 실행 모드: hash(준비 중인 게임 파일), state(idle·loading·starting·ready·failed),
   // token(진행 중인 준비 작업 표시. 바뀌면 이전 작업은 멈춘다), xfer(진행 중인 파일 받기), started(에뮬레이터를 켰음)
   emu: { hash: null, key: null, state: "idle", token: null, xfer: null, started: false },
+  // 연결 방식(넷플레이 5단계): 방장이 게임 중에 바꿀 수 있다. runGen·runRv: 마지막으로 받은 안내의 게임 회차와 번호(늦게 온 옛 안내를 거른다),
+  // run: 마지막으로 받은 안내, hostRun: 방장의 지금 연결 방식("local" | "video"),
+  // pref: 이 휴대폰의 선택("local" = 방이 각자 실행이면 따름, "video" = 각자 실행 방에서도 영상으로 봄. 휴대폰에 기억)
+  runGen: null, runRv: -1, run: null, hostRun: "video", runLv: null,
+  pref: (() => { try { return localStorage.getItem("zarcade.guestRun") === "video" ? "video" : "local"; } catch { return "local"; } })(),
 };
 
 // ───────── 참가 전 화면 ─────────
@@ -312,6 +326,10 @@ function onData(msg) {
     case "lh":
       lsHostHash(msg);
       break;
+    case "run":
+      // 방장이 게임 중에 연결 방식을 바꿈(또는 놓친 안내를 다시 보냄)
+      if (J.welcomedAt) onRunInfo(msg.run);
+      break;
     case "ls-stop":
       lsStopped(msg);
       break;
@@ -382,9 +400,11 @@ const LOCAL_START_LIMIT = 60_000; // 에뮬레이터를 켜기 시작해서 이 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // 방장이 welcome 에 넣어 보낸 연결 방식. 각자 실행이 아니거나 값이 올바르지 않으면 null
+// 방장이 게임 중에 영상으로 바꿨어도 게임 정보는 함께 온다(mode: "video"). active: 지금 각자 실행인지
 function parseRun(run) {
-  if (!run || typeof run !== "object" || run.mode !== "local") return null;
+  if (!run || typeof run !== "object" || (run.mode !== "local" && run.mode !== "video") || run.hash === undefined) return null;
   const info = {
+    active: run.mode === "local",
     hash: String(run.hash || ""),
     size: Number(run.size),
     name: String(run.name || "").slice(0, 128),
@@ -401,20 +421,43 @@ function parseRun(run) {
 const runKey = info => `${info.hash}|${info.name}|${info.fp}`;
 
 function onRunInfo(run) {
+  // 게임 정보가 들어 있는데 형식이 틀린 안내는 받지 않은 것으로 한다(방장이 다시 보내게 번호도 올리지 않는다)
+  if (run && typeof run === "object" && run.hash !== undefined && !parseRun(run)) return;
+  // 늦게 도착한 옛 안내(같은 게임 회차 안에서 번호가 작으면)는 쓰지 않고, 마지막으로 받은 안내를 다시 적용한다
+  // (자리 안내와 함께 온 옛 안내 때문에, 자리가 바뀐 뒤 최신 연결 방식을 적용하지 못하는 일이 없게). 번호가 없으면(옛 방장) 그대로 받는다
+  if (run && typeof run === "object" && typeof run.gen === "string" && Number.isInteger(run.rv)) {
+    if (run.gen === J.runGen && run.rv < J.runRv) run = J.run;
+    else { J.runGen = run.gen; J.runRv = run.rv; }
+  }
+  J.run = run;
   const info = parseRun(run);
   const key = info && runKey(info);
+  const wasRun = J.hostRun;
+  J.hostRun = info && info.active ? "local" : "video";
+  updateRunPref();
+  // 방장이 각자 실행을 새로 켰다(영상을 거쳐 다시 켬. 사이의 영상 안내를 놓쳤어도 lv 로 안다):
+  // 옛 맞추기는 방장이 이미 잊었으므로 버리고, 지난번에 따라가지 못해 영상으로 굳은 것도 새로 시도한다
+  const lv = info && Number.isInteger(run.lv) ? run.lv : null;
+  const newRound = J.hostRun === "local" && (wasRun !== "local" || (lv !== null && J.runLv !== null && lv !== J.runLv));
+  if (lv !== null) J.runLv = lv;
+  if (newRound) {
+    if (LS.state === "live" || LS.state === "syncing") lsHalt(true);
+    if (LS.state === "failed") lsReset();
+  }
   // 이미 다른 게임으로 에뮬레이터를 켰다: EmulatorJS 는 한 페이지에서 한 번만 켤 수 있으므로 페이지를 새로 연다
   if (J.emu.started && key !== J.emu.key) return reloadForNewGame();
   if (J.emu.started) {
-    // 같은 게임: (다시 연결된) 방장에게 지금 상태를 다시 알리고, 방장과 아직 맞추지 않았으면(새 연결·새 회차) 맞춘다
+    // 같은 게임: (다시 연결된) 방장에게 지금 상태를 다시 알리고, 방장과 아직 맞추지 않았으면(새 연결·새 회차) 맞춘다.
+    // 방장이 영상으로 바꿨거나 이 휴대폰이 영상을 골랐으면 각자 실행을 멈추고 영상으로 본다(에뮬레이터는 켜 둔 채로)
     J.emu.gen = info.gen;
     reportEmu(J.emu.state);
+    if (!info.active || J.pref === "video") return lsOff();
     return lsEnsure();
   }
   const seated = Number.isInteger(J.slot) && J.slot >= 0;
-  // 영상 모드이거나, 받던 게임이 바뀌었거나, 관전으로 옮겼으면 받던 것을 멈춘다(관전은 받지 않는다. 자리에 앉으면 받는다)
-  if (!info || !seated || (J.emu.key && J.emu.key !== key)) { resetLocal(); return; }
-  if (J.emu.key === key && J.emu.state !== "failed") return reportEmu(J.emu.state); // 받는 중이면 그대로
+  // 영상 모드이거나, 영상을 골랐거나, 받던 게임이 바뀌었거나, 관전으로 옮겼으면 받던 것을 멈춘다(관전은 받지 않는다. 자리에 앉으면 받는다)
+  if (!info || !info.active || J.pref === "video" || !seated || (J.emu.key && J.emu.key !== key)) { resetLocal(); return; }
+  if (J.emu.key === key && J.emu.state !== "failed") { J.emu.gen = info.gen; return reportEmu(J.emu.state); } // 받는 중이면 그대로(방장이 새로 열렸으면 새 회차로)
   // 처음이거나, 지난번에 실패했으면 다시 시도
   prepareLocal(info).catch(e => failLocal(J.emu.token, "게임을 준비하지 못했어요: " + (e && e.message ? e.message : e)));
 }
@@ -468,6 +511,7 @@ async function prepareLocal(info) {
 }
 
 function startLocalEmu(info, game, blob, token) {
+  EmuAudio.park(true); // 각자 실행 화면이 나올 때(lsShowLocal) 켠다
   J.emu.state = "starting";
   J.emu.started = true;
   setRunBadge("게임 준비 중…");
@@ -479,6 +523,7 @@ function startLocalEmu(info, game, blob, token) {
       if (J.emu.token !== token) return;
       clearTimeout(J.emu.startTimer);
       J.emu.state = "ready";
+      if (EmuAudio.parked()) setTimeout(() => { if (EmuAudio.parked()) EmuAudio.park(true); }, 0); // 켜지며 EmulatorJS 가 음량을 되돌리므로 다시 0으로
       setRunBadge("각자 실행 준비됨", "ok");
       reportEmu("ready");
       lsEnsure();
@@ -600,6 +645,7 @@ const lsSettled = () => LS.ran - LS.resetRan >= LS_SETTLE;
 // 상태를 받아야 하면 받는다(게임 준비 완료, 방장에게 새로 연결, 새 게임 회차)
 function lsEnsure() {
   if (J.emu.state !== "ready" || !J.emu.gen || LS.state === "failed" || LS.state === "syncing") return;
+  if (J.hostRun !== "local" || J.pref === "video") return; // 방장이 영상으로 바꿨거나 이 휴대폰이 영상을 골랐다
   if (LS.state === "live" && LS.gen === J.emu.gen && LS.conn === J.conn) return;
   if (!J.conn || !J.conn.open || !J.welcomedAt) return;
   if (!lsSettled()) return; // 빈 입력으로 마저 돌리고(lsInput), 자리 잡으면 lsFrameEnd 가 다시 부른다
@@ -692,15 +738,35 @@ function lsFail(why) {
   toast(why, 4000);
 }
 
+// 각자 실행을 그만두고 영상으로 본다(방장이 영상으로 바꿨거나 이 휴대폰이 영상을 골랐을 때. 실패로 세지 않는다).
+// 방장이 아직 이 휴대폰을 각자 실행으로 알고 있으면 영상을 다시 걸도록 알린다
+function lsOff() {
+  if (LS.state === "live" || LS.state === "syncing") {
+    const id = LS.id, att = LS.att;
+    lsHalt();
+    try { if (J.conn && J.conn.open) J.conn.send({ t: "ls-quit", id, att }); } catch { /* 무시 */ }
+  }
+  if (J.emu.state === "ready") setRunBadge(J.pref === "video" ? "영상으로 보는 중" : "", "ok");
+}
+// 영상으로 굳은 각자 실행을 처음 상태로(다시 시도할 수 있게)
+function lsReset() {
+  if (LS.state === "failed") LS.state = "off";
+  LS.retries = 0;
+  LS.desyncAt = [];
+  setRunBadge("");
+}
+
 function lsShowLocal(on) {
   const was = document.body.classList.contains("local-live");
   document.body.classList.toggle("local-live", on);
+  setTimeout(showNet, 0); // 지연 표시도 바로 바꾼다(LS.state 가 바뀐 뒤에)
   if (on) {
     $("video").muted = true; // 영상이 잠시 더 와도 소리가 겹치지 않게(방장이 곧 끊는다)
     hideOverlay();
     setRunBadge("각자 실행 중", "ok");
-    EmuAudio.resume();
+    EmuAudio.park(false);
   } else if (was) {
+    EmuAudio.park(true);
     if (LS.state !== "failed") setRunBadge(J.emu.state === "ready" ? "각자 실행 준비됨" : "", "ok");
     // 영상으로 돌아감: 이미 받고 있던 영상이 있으면 소리를 되살린다(각자 실행 중에 도착한 영상은 음소거해 두었다)
     if (J.gotStream) {
@@ -879,12 +945,18 @@ function lsStopped(msg) {
 // ping(입력 올라감 + 영상 내려옴) + 수신 쪽 대기 버퍼·디코딩 시간(WebRTC getStats)을 더한 값이다.
 // 방장 쪽 화면 캡처·인코딩 시간과 화면 출력 시간은 포함하지 않으므로 실제 지연은 이보다 조금 크다.
 let videoStatPrev = null;
+// 각자 실행 중 이 화면이 방장보다 대략 몇 프레임 늦은지: 확정 입력이 오는 데 걸리는 시간(왕복의 절반) + 받아 두고 아직 진행하지 않은 프레임
+function lsLagText() {
+  if (!LS.ready || J.rtt == null) return "";
+  const n = Math.max(0, Math.round(J.rtt / 2 / (1000 / 60)) + Math.max(0, LS.top - NetSync.frame() + 1));
+  return " · " + n + "프레임 늦음";
+}
 function showNet() {
   const rtt = J.rtt;
   if (rtt == null) return;
   const v = J.videoDelay;
   const worst = v != null ? v : rtt;
-  const tail = LS.state === "live" ? " · 각자 실행" : v != null ? " · 영상 ≈" + v + "ms" : "";
+  const tail = LS.state === "live" ? " · 각자 실행" + lsLagText() : v != null ? " · 영상 ≈" + v + "ms" : "";
   setNet("입력 " + rtt + "ms" + tail, worst < 60 ? "ok" : worst < 150 ? "wait" : "bad");
   $("netStatus").title = J.videoDetail || "";
 }
@@ -987,7 +1059,7 @@ function heartbeat() {
   }
 }
 function ping() {
-  if (J.conn && J.conn.open) { try { J.conn.send({ t: "ping", ts: performance.now() }); } catch { /* 무시 */ } }
+  if (J.conn && J.conn.open) { try { J.conn.send({ t: "ping", ts: performance.now(), rv: J.runRv, gen: J.runGen }); } catch { /* 무시 */ } }
   // 6초 넘게 응답이 없으면 끊긴 것으로 보고 다시 연결
   if (J.lastPong && performance.now() - J.lastPong > 6000 && J.conn && J.conn.open) {
     J.lastPong = 0;
@@ -996,6 +1068,26 @@ function ping() {
 }
 
 // ───────── 메뉴 ─────────
+// 연결 방식 선택(넷플레이 5단계): 방장이 각자 실행을 켠 적이 있는 게임에서, 자리에 앉아 있으면 보인다
+function updateRunPref() {
+  // 관전으로 옮겨도 이미 켠 에뮬레이터로 각자 실행 중일 수 있으므로 그때도 보인다
+  const show = !!parseRun(J.run) && ((Number.isInteger(J.slot) && J.slot >= 0) || J.emu.started);
+  $("runPrefRow").classList.toggle("hidden", !show);
+  $("runPref").checked = J.pref !== "video";
+}
+$("runPref").onchange = () => {
+  J.pref = $("runPref").checked ? "local" : "video";
+  try { localStorage.setItem("zarcade.guestRun", J.pref); } catch { /* 무시 */ }
+  if (J.pref === "video") {
+    lsOff();
+    if (!J.emu.started) resetLocal(); // 받던 게임 파일은 멈춘다(다시 켜면 이어서가 아니라 처음부터 받는다. 받아 둔 파일은 그대로)
+    toast("이 휴대폰은 영상으로 봅니다", 2500);
+  } else {
+    if (LS.state === "failed") lsReset();
+    if (J.hostRun === "local") toast("이 휴대폰에서 직접 돌리도록 바꾸는 중…", 2500);
+    if (J.run) onRunInfo(J.run);
+  }
+};
 $("soundBtn").onclick = () => {
   EmuAudio.resume();
   const v = $("video");

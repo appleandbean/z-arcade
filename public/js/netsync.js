@@ -144,6 +144,11 @@ const NetSync = (() => {
       window.ZARCADE_PRE_FRAME = preFrame;
       window.ZARCADE_POST_FRAME = postFrame;
     },
+    // 게임 중에 엄격 모드를 바꾼다(방장이 연결 방식을 영상 ↔ 각자 실행으로 바꿀 때). 프레임 번호·기록은 그대로 둔다
+    setStrict(st, giveUp) {
+      strict = !!st;
+      onGiveUp = giveUp || null;
+    },
     // 지금까지 실행한 프레임 수(= 다음에 실행할 프레임 번호)
     frame() { return frame; },
     // 에뮬레이터에 지금 들어가 있는 player 자리의 마스크
@@ -174,6 +179,7 @@ const NetSync = (() => {
       gm.loadState(state);
       loadingTo = Math.max(0, frameNo | 0);
       commands.clear();
+      halted = null; // 새 상태로 다시 시작하므로(엄격 모드 오류로 멈췄던 참가자가 다시 맞출 때)
       pending = null;
       needFull = true;
       retries = 0;

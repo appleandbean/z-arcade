@@ -89,6 +89,11 @@ const S = {
   run: "video",      // 연결 방식: "video"(방장 화면을 영상으로 보냄) | "local"(각자 실행: 참가자 휴대폰도 게임을 돌림)
   rom: null,         // 각자 실행 모드에서 참가자에게 보낼 게임 파일 { hash, size, name, file }
   gen: randomId(8),  // 게임 회차: 방장 페이지가 새로 열릴 때마다 바뀐다(참가자의 맞추기 요청이 이번 게임의 것인지 확인)
+  localOk: false,    // 이 게임은 각자 실행을 쓸 수 있다(게임 중에 연결 방식을 바꿀 수 있다. 넷플레이 5단계)
+  file: null,        // 지금 게임 파일(게임 중에 각자 실행으로 바꿀 때 해시를 구하고 참가자에게 보낸다)
+  runVer: 0,         // 연결 방식 안내 번호(바꿀 때마다 1씩. 참가자가 놓친 안내를 ping 으로 알아채 다시 받는다)
+  runLv: 0,          // 각자 실행을 켠 횟수(참가자가 영상 안내를 놓친 채 다시 각자 실행 안내를 받아도 옛 맞추기를 버리게)
+  switching: false,  // 연결 방식을 바꾸는 중
 };
 
 // ───────────────────────── 2. 게임 목록 화면 ─────────────────────────
@@ -261,6 +266,9 @@ function startGame(entry, file, hostSlot, run) {
   S.game = resolveGameConfig(entry);
   S.run = run && run.mode === "local" && RomShare.isHash(run.hash) && canRunLocal(S.game, file) ? "local" : "video";
   S.rom = S.run === "local" ? { hash: run.hash, size: file.size, name: file.name, file } : null;
+  S.file = file;
+  S.localOk = canRunLocal(S.game, file);
+  S.runLv = S.run === "local" ? 1 : 0;
   // 방장 자리: 오락실 게임은 방장이 고른 자리, 그 밖에는 1P
   S.hostSlot = S.game.seatSelect && Number.isInteger(hostSlot) && hostSlot >= 0 && hostSlot < S.game.players ? hostSlot : 0;
   document.title = "Z-Arcade · " + S.game.title;
@@ -289,19 +297,25 @@ function startGame(entry, file, hostSlot, run) {
   S.slots[S.hostSlot] = S.host;
   saveSlot("host", S.hostSlot); // 이 자리를 기억해 두던 참가자 기록은 지운다
   updateSeatBtn();
+  updateRunSwitch();
 
   // EmulatorJS 설정(전역 변수 방식). 각자 실행 모드의 참가자와 같은 설정을 쓰도록 common.js 의 emulatorGlobals 로 만든다
   // 치트(js/cheats.js)는 각자 실행 모드에서 쓰지 않는다: 참가자 휴대폰에 같은 치트 파일·구성을 맞추는 일은 아직 없다(docs/netplay-phase3.md)
+  // 각자 실행을 쓸 수 있는 게임은 연결 방식과 상관없이 같은 설정으로 켠다(게임 중에 바꿀 수 있게). 치트 파일도 늘 넣고,
+  // 각자 실행 중에는 치트를 잠근다(Cheats.lock): 켜지 않은 치트 파일만으로는 결과가 갈라지지 않았다(docs/netplay-phase5.md)
   const local = S.run === "local";
-  Object.assign(window, emulatorGlobals(S.game, file, { localRun: local }), {
-    EJS_externalFiles: local ? {} : Cheats.filesFor(S.game.core, fileBase(entry.fileName)), // FBNeo 치트 파일(js/cheats.js)
+  if (local) Cheats.lock(true);
+  Object.assign(window, emulatorGlobals(S.game, file, { localRun: S.localOk }), {
+    EJS_externalFiles: Cheats.filesFor(S.game.core, fileBase(entry.fileName)), // FBNeo 치트 파일(js/cheats.js)
     EJS_onGameStart: onEmulatorStarted,
   });
   // 프레임 단위 입력: 매 프레임 직전에 4자리의 최종 입력을 확정해 넣는다(첫 프레임부터 세도록 게임을 불러오기 전에 시작)
   // 각자 실행: 실행한 프레임의 확정 입력을 참가자에게 보내고(lsFrameEnd), 입력을 넣지 못하면 넣을 때까지 진행하지 않는다(strict)
   // 참가자가 상태를 받아 불러오는 동안에는 잠깐 진행을 멈춘다(lsHolding): 참가자가 뒤처지지 않은 채로 출발하게
   // 입력을 끝내 넣지 못하고 진행하면(onGiveUp) 참가자에게 보낸 흐름과 달라졌을 수 있으므로 모두 다시 맞추게 한다
-  NetSync.start({ inputFor: local ? f => (lsHolding() ? null : frameInputs(f)) : frameInputs, onFrameEnd: local ? lsFrameEnd : null, strict: local, onGiveUp: local ? lsResyncAll : null });
+  // 각자 실행을 쓸 수 있는 게임은 영상으로 시작해도 이 경로로 진행한다(각자 실행하는 참가자가 없으면 하는 일이 없다).
+  // 엄격 모드만 연결 방식에 따라 바꾼다(setRunMode)
+  NetSync.start({ inputFor: S.localOk ? f => (lsHolding() ? null : frameInputs(f)) : frameInputs, onFrameEnd: S.localOk ? lsFrameEnd : null, strict: local, onGiveUp: local ? lsResyncAll : null });
   // EEPROM 초기화 후 리셋을 기다리는 기판: 정확히 BOOT_RESET_FRAME 프레임째 직전에 한 번 다시 시작
   if (S.game.bootReset) restartEmu(BOOT_RESET_FRAME);
   const s = document.createElement("script");
@@ -317,8 +331,9 @@ function onEmulatorStarted() {
   const emu = window.EJS_emulator;
   try { emu.elements.parent.blur && emu.elements.parent.blur(); } catch { /* 무시 */ }
   startCapture();
-  if (S.run !== "local") Cheats.onStarted(emu.gameManager, S.game.core, fileBase(S.entry.fileName));
+  Cheats.onStarted(emu.gameManager, S.game.core, fileBase(S.entry.fileName)); // 각자 실행 중이면 잠긴 채로(메뉴 숨김)
   if (S.game.bootReset) toast("첫 부팅 초기화 중… 잠시 후 자동으로 다시 시작합니다", 5000);
+  updateRunSwitch();
   // 이미 들어와 있던 친구들에게 화면 보내기
   for (const g of allGuests()) ensureCall(g);
   pushRoster();
@@ -427,7 +442,8 @@ function restartEmu(frame) {
     if (entry) entry.done = true;
     lsSettleFrame = at + LS_SETTLE; // 다시 시작 직후에는 참가자에게 보낼 상태를 저장하지 않는다(아래 LS_SETTLE)
   });
-  if (S.run === "local") entry = lsCommand(f, "restart");
+  // 영상으로 진행 중이어도 기록한다(게임 중에 각자 실행으로 바꾼 뒤 맞추는 참가자에게 아직 실행하지 않은 다시 시작을 보내야 한다)
+  if (S.localOk) entry = lsCommand(f, "restart");
   return f;
 }
 
@@ -450,6 +466,7 @@ let lsSettleFrame = LS_SETTLE;
 const lsCmds = [];        // 프레임 지정 명령 기록 { id, f, k, done, failed }
 const lsSyncAt = new Map(); // 기기(cid) → 마지막 맞추기 요청 시각
 let lsCmdSeq = 0, lsSyncSeq = 0, lsLastHold = -1e9;
+const lsSyncConns = new Set(); // 열려 있는 맞추기 연결
 // 디싱크 감지(4단계): 방장이 Lockstep.HASH_EVERY 프레임마다 만든 마지막 상태 해시 { f, s, bs, h }.
 // 각자 실행 중인 참가자에게 보내면 참가자가 같은 프레임의 자기 해시와 비교해, 크게 다르면 스스로 다시 맞춘다
 let lsHash = null;
@@ -535,6 +552,7 @@ function onSyncConnection(conn) {
   if (S.run !== "local" || !S.rom) { setTimeout(close, 0); return; }
   let asked = false, reqGuest = null, req = null, captured = false;
   const noRequest = setTimeout(() => { if (!asked) close(); }, 10_000);
+  lsSyncConns.add(conn); // 영상으로 바꾸면 닫는다(setRunMode)
   const no = reason => { Lockstep.sendJson(conn, { t: "err", reason }); setTimeout(close, 500); };
   conn.on("data", d => {
     if (asked || typeof d !== "string") return;
@@ -560,6 +578,7 @@ function onSyncConnection(conn) {
     // 부팅·다시 시작 직후라면 자리 잡을 때까지 미룬다(그 사이 다시 시작하면 또 미룬다)
     const capture = f => {
       if (g.lsReq !== token) return; // 그사이 연결이 닫혀 취소됨
+      if (S.run !== "local") { finish(); return no("영상으로 바뀌었어요"); } // 그사이 방장이 연결 방식을 바꿈
       if (f < lsSettleFrame) { NetSync.at(lsSettleFrame, capture); return; }
       captured = true;
       let bytes = null;
@@ -585,6 +604,7 @@ function onSyncConnection(conn) {
   });
   conn.on("close", () => {
     clearTimeout(noRequest);
+    lsSyncConns.delete(conn);
     // 상태를 저장하기 전에 닫혔으면 요청을 취소한다(저장한 뒤라면 보내기가 실패하며 정리된다)
     if (reqGuest && reqGuest.lsReq === req && !captured) reqGuest.lsReq = null;
   });
@@ -818,6 +838,8 @@ function onGuestMessage(g, msg) {
     }
     case "ping":
       safeSend(g.conn, { t: "pong", ts: Number(msg.ts) || 0 });
+      // 참가자가 연결 방식 안내를 놓쳤으면 다시 보낸다(순서·도착 보장 없는 연결)
+      if (S.game && (msg.rv !== S.runVer || msg.gen !== S.gen)) sendRun(g);
       break;
     case "emu": {
       // 각자 실행 모드: 참가자 휴대폰의 게임 준비 상태(loading: 받는 중, ready: 에뮬레이터 대기 중, failed: 실패)
@@ -1059,9 +1081,65 @@ function sendWelcome(g, pick) {
 
 // 연결 방식 안내. 각자 실행이면 참가자가 받을 게임 파일과, 같은 설정인지 확인할 값(fp), 게임 회차(gen)를 함께 보낸다.
 // 참가자는 게임을 준비한 뒤 gen 을 붙여 상태를 요청하고, 상태를 불러오면 영상 대신 자기 휴대폰 화면으로 본다.
+// 게임 중에 영상으로 바꾼 뒤에도 게임 정보를 함께 보낸다(참가자가 이미 켠 에뮬레이터를 같은 게임으로 알아보고 두었다가 다시 쓰게).
+// rv·gen: 안내 번호와 게임 회차. 참가자가 ping 에 받은 번호를 실어 보내면, 놓친 안내를 pong 과 함께 다시 보낸다
 function runInfo() {
-  if (S.run !== "local" || !S.rom) return { mode: "video" };
-  return { mode: "local", hash: S.rom.hash, size: S.rom.size, name: S.rom.name, system: S.game.system, fp: emulatorFingerprint(S.game), gen: S.gen };
+  if (!S.rom) return { mode: "video", rv: S.runVer, gen: S.gen };
+  return { mode: S.run, hash: S.rom.hash, size: S.rom.size, name: S.rom.name, system: S.game.system, fp: emulatorFingerprint(S.game), gen: S.gen, rv: S.runVer, lv: S.runLv };
+}
+function sendRun(g) { safeSend(g.conn, { t: "run", run: runInfo() }); }
+
+// 게임 중에 연결 방식을 바꾼다(방장 메뉴). 게임은 그대로 이어 간다.
+//  - 각자 실행으로: 게임 파일 해시를 구하고(처음이면) 켜 둔 치트를 끈 뒤 엄격 모드로 바꾸고 알린다. 참가자는 게임 파일을 받아
+//    (받아 둔 것이 있으면 그것으로) 에뮬레이터를 켜고 지금 상태를 받아 맞춘다(3단계의 중간 입장과 같은 경로)
+//  - 영상으로: 각자 실행 중인 참가자를 모두 멈추고 영상을 다시 건다. 참가자는 켠 에뮬레이터를 그대로 두었다가 다시 바꾸면 쓴다
+async function setRunMode(mode) {
+  if (!S.game || !S.started || !S.localOk || S.switching || (mode !== "local" && mode !== "video") || mode === S.run) return updateRunSwitch();
+  S.switching = true;
+  updateRunSwitch();
+  try {
+    if (mode === "local") {
+      if (!S.rom) {
+        const e = S.entry;
+        let hash = RomShare.isHash(e.sha256) && e.sha256For === e.addedAt ? e.sha256 : null;
+        if (!hash) {
+          toast("게임 파일을 확인하는 중…", 2000);
+          hash = await RomShare.sha256(S.file).catch(() => null);
+          if (hash && e.id) Library.update(e.id, { sha256: hash, sha256For: e.addedAt }).catch(() => {});
+        }
+        if (!hash) { toast("게임 파일을 확인하지 못해 바꾸지 못했어요", 3500); return; }
+        if (S.run === "local") return; // 그사이 바뀜(일어나지 않지만 안전하게)
+        S.rom = { hash, size: S.file.size, name: S.file.name, file: S.file };
+      }
+      Cheats.lock(true);
+      S.run = "local";
+      S.runLv++;
+      NetSync.setStrict(true, lsResyncAll);
+      toast("각자 실행으로 바꿨어요. 친구 휴대폰이 게임을 받아 맞추는 대로 바뀝니다", 3500);
+    } else {
+      S.run = "video";
+      NetSync.setStrict(false, null);
+      for (const g of allGuests()) if (g.ls) lsStop(g, null); // 영상을 다시 건다(참가자에게는 아래 안내로 알린다)
+      // 저장을 기다리거나 보내는 중인 상태도 그만둔다(닫히면 요청이 취소되고, 보내던 것은 실패로 정리된다)
+      for (const c of [...lsSyncConns]) { try { c.close(); } catch { /* 무시 */ } }
+      for (const g of allGuests()) g.lsReq = null;
+      Cheats.lock(false);
+      toast("영상으로 바꿨어요", 2500);
+    }
+    S.runVer++;
+    for (const g of allGuests()) sendRun(g);
+    pushRoster();
+  } finally {
+    S.switching = false;
+    updateRunSwitch();
+  }
+}
+// 메뉴의 연결 방식 스위치(각자 실행을 쓸 수 있는 게임에서만 보인다)
+function updateRunSwitch() {
+  const on = !!(S.game && S.localOk);
+  $("runSwitchRow").classList.toggle("hidden", !on);
+  $("runSwitch").checked = S.run === "local";
+  $("runSwitch").disabled = !S.started || S.switching;
 }
 
 // 참가자의 자리 요청: n = 0부터의 자리 번호, -1 = 관전, "auto" = 빈자리 아무 데나
@@ -1203,6 +1281,7 @@ document.querySelectorAll(".sheet").forEach(s => s.addEventListener("click", e =
 
 $("inviteBtn").onclick = () => openSheet("inviteSheet");
 $("seatBtn").onclick = openHostSeatPicker;
+$("runSwitch").onchange = () => setRunMode($("runSwitch").checked ? "local" : "video");
 $("menuBtn").onclick = () => openSheet("menuSheet");
 $("shareBtn").onclick = async () => {
   const url = joinUrl(S.code);

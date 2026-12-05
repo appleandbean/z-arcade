@@ -365,7 +365,7 @@ const Cheats = (() => {
     gm = gameManager; core = coreName; game = gameName; items = []; codeItems = [];
     const supported = coreName === "fbneo" || !!CODE_CORES[coreName];
     const btn = document.getElementById("cheatBtn");
-    if (btn) btn.classList.toggle("hidden", !supported);
+    if (btn) btn.classList.toggle("hidden", !supported || locked); // 각자 실행 중이면 숨긴 채로(아래 lock)
     if (!supported || !gm) return render();
     if (CODE_CORES[coreName]) {
       await ready;
@@ -406,7 +406,7 @@ const Cheats = (() => {
   // 게임에 영향을 주는 조작은 프레임 경계(NetSync.at)에서 한다. 넷플레이에서 모든 기기가 같은 프레임에 바꾸게 하기 위해서다.
   // 화면(목록·배지)은 바로 바꾸고, 에뮬레이터 호출만 다음 프레임 직전으로 미룬다.
   function atFrame(fn) {
-    if (window.NetSync && typeof NetSync.at === "function") NetSync.at(NetSync.frame(), fn);
+    if (typeof NetSync !== "undefined" && typeof NetSync.at === "function") NetSync.at(NetSync.frame(), fn); // NetSync 는 전역 const 라 window 속성이 아니다
     else fn();
   }
 
@@ -624,8 +624,26 @@ const Cheats = (() => {
   });
   renderLibrary();
 
+  // 각자 실행으로 바꿀 때: 켜 둔 치트를 모두 끄고(프레임 경계에서) 치트 메뉴를 숨긴다. 영상으로 돌아오면 다시 보인다.
+  // 참가자 휴대폰에는 같은 치트를 맞추지 않으므로, 켠 채로 각자 실행하면 방장과 결과가 갈라진다
+  let locked = false;
+  function lock(on) {
+    locked = !!on;
+    if (locked) {
+      let n = 0;
+      for (const it of items) if (!isOff(it, it.value)) { setValue(it, it.values[0], true); n++; }
+      if (codeItems.some(c => c.on)) { for (const c of codeItems) c.on = false; applyCodes(); n++; }
+      if (n) toast("각자 실행에서는 치트를 쓸 수 없어 모두 껐어요", 3000);
+      const sheet = document.getElementById("cheatSheet");
+      if (sheet) sheet.classList.add("hidden");
+    }
+    const btn = document.getElementById("cheatBtn");
+    const supported = !!gm && (core === "fbneo" || !!CODE_CORES[core]);
+    if (btn) btn.classList.toggle("hidden", locked || !supported);
+  }
+
   return {
-    ready, parseIni, parseCht, convertMameXml, convertMameXmlCodes, nesGG, snesGG, addFiles, addCodes, remove, filesFor, onStarted,
+    ready, parseIni, parseCht, convertMameXml, convertMameXmlCodes, nesGG, snesGG, addFiles, addCodes, remove, filesFor, onStarted, lock,
     list: () => [...cache.values()],
   };
 })();
