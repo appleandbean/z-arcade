@@ -57,6 +57,37 @@ bundle = bundle.replace(RUNTIME_ANCHOR, RUNTIME_ANCHOR + `
             // Z-Arcade: 프레임 경계 훅(넷플레이 입력 동기화)
             preMainLoop: () => (window.ZARCADE_PRE_FRAME ? window.ZARCADE_PRE_FRAME() : undefined),
             postMainLoop: () => { if (window.ZARCADE_POST_FRAME) window.ZARCADE_POST_FRAME(); },`);
+// 코어 JS 패치(넷플레이 6단계 롤백용, docs/netplay-phase6.md): 코어 JS 를 실행하기 직전에 텍스트를 바꾼다.
+// - MainLoop: Emscripten 메인 루프 객체는 Module 에 드러나 있지 않다. window.ZARCADE_MAINLOOP 로 드러내
+//   바깥에서 MainLoop.func(루프 한 번)를 직접 불러 여러 프레임을 한 번에 다시 계산한다.
+// - Asyncify: 코어는 소리 대기 등에서 emscripten_sleep 으로 "멈췄다가 타이머로 이어 가기"를 한다.
+//   멈춰 있는 동안 루프를 또 부르면 실행이 꼬이므로, window.ZARCADE_ASYNCIFY.currData 로 멈춤 여부를 본다.
+// - OpenAL(_alBufferData·_alSourceQueueBuffers·_alGetSourcei·_alSourceUnqueueBuffers): window.ZARCADE_AL_DROP 이 켜져 있는 동안
+//   RetroArch 가 넣는 소리 버퍼를 실제 재생 대기열에 넣지 않고 "곧바로 재생 끝남"으로 돌려준다(window.ZARCADE_AL_FAKE).
+//   다시 계산한 프레임의 소리를 버리면서도 소리 대기열·재생 시간이 늘지 않아, 이어지는 원래 프레임이 소리 자리를 기다리며 잠들지 않는다.
+//   (길이 0 버퍼만 넣는 방식은 버퍼가 다음 실제 버퍼 재생이 끝날 때까지 자리를 차지해 원래 프레임이 잠들었다.)
+// 각 문자열이 코어에 정확히 한 번 나올 때만 바꾸고, 못 찾으면 그대로 둔다(그 코어는 롤백을 못 쓸 뿐 게임은 된다).
+const CORE_JS_ANCHOR = `script.src = URL.createObjectURL(new Blob([js], { type: "application/javascript" }));`;
+if (bundle.split(CORE_JS_ANCHOR).length !== 2) throw new Error("EmulatorJS 코어 실행 코드가 바뀌어 Z-Arcade 코어 패치를 넣지 못했습니다");
+bundle = bundle.replace(CORE_JS_ANCHOR, `// Z-Arcade: 코어 JS 패치(롤백용 메인 루프·Asyncify 노출, 다시 계산한 소리 버리기)
+        try {
+            const text = new TextDecoder().decode(js);
+            let t = text;
+            const ok = [];
+            for (const [k, v] of [
+                ["var MainLoop={", "var MainLoop=window.ZARCADE_MAINLOOP={"],
+                ["var Asyncify={", "var Asyncify=window.ZARCADE_ASYNCIFY={"],
+                ["var _alBufferData=(bufferId,format,pData,size,freq)=>{", "var _alBufferData=(bufferId,format,pData,size,freq)=>{if(window.ZARCADE_AL_DROP)size=0;"],
+                ["var _alSourceQueueBuffers=(sourceId,count,pBufferIds)=>{", "var _alSourceQueueBuffers=(sourceId,count,pBufferIds)=>{if(window.ZARCADE_AL_DROP){var zf=(window.ZARCADE_AL_FAKE||(window.ZARCADE_AL_FAKE={}));zf[sourceId]=zf[sourceId]||[];for(var zi=0;zi<count;zi++)zf[sourceId].push(HEAP32[pBufferIds+zi*4>>2]);return}"],
+                ["var _alGetSourcei=(sourceId,param,pValue)=>{", "var _alGetSourcei=(sourceId,param,pValue)=>{if(param===4118&&pValue){var zf=window.ZARCADE_AL_FAKE;if(zf&&zf[sourceId]&&zf[sourceId].length){HEAP32[pValue>>2]=zf[sourceId].length;return}}"],
+                ["var _alSourceUnqueueBuffers=(sourceId,count,pBufferIds)=>{", "var _alSourceUnqueueBuffers=(sourceId,count,pBufferIds)=>{var zf=window.ZARCADE_AL_FAKE;if(zf&&zf[sourceId]&&zf[sourceId].length>=count&&count>0){for(var zi=0;zi<count;zi++)HEAP32[pBufferIds+zi*4>>2]=zf[sourceId].shift();return}"],
+            ]) {
+                if (t.split(k).length === 2) { t = t.replace(k, v); ok.push(k.slice(4, 12)); }
+            }
+            window.ZARCADE_CORE_PATCHED = ok.length === 6;
+            if (t !== text) js = new TextEncoder().encode(t);
+        } catch (e) { window.ZARCADE_CORE_PATCHED = false; console.warn("Z-Arcade: 코어 JS 패치 실패", e); }
+        ` + CORE_JS_ANCHOR);
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(ejsOut, { recursive: true });
 fs.writeFileSync(path.join(ejsOut, "emulator.min.js"), bundle);

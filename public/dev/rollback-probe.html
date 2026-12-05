@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Z-Arcade 롤백 측정</title>
+<style>
+  body { margin: 0; background: #111; color: #ddd; font: 14px/1.5 system-ui, sans-serif; }
+  header { padding: 10px 12px; background: #1c1c22; }
+  h1 { font-size: 16px; margin: 0 0 6px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+  select, button, input[type=file] { font: inherit; }
+  button { padding: 8px 14px; border-radius: 8px; border: 0; background: #ff1f7a; color: #fff; }
+  button:disabled { background: #555; }
+  #game { width: 100%; max-width: 480px; aspect-ratio: 4 / 3; margin: 0 auto; background: #000; }
+  #status { padding: 6px 12px; color: #ffd36b; min-height: 1.5em; }
+  #result { white-space: pre-wrap; font: 12px/1.45 ui-monospace, monospace; padding: 8px 12px; background: #000; margin: 0; max-height: 50vh; overflow: auto; }
+  .hint { color: #999; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>롤백(되감기) 속도 측정</h1>
+  <div class="hint">게임 파일(zip 등)을 고르고 시작하면 약 1~2분 동안 자동으로 측정합니다. 측정이 끝날 때까지 화면을 켜 두고 다른 앱으로 가지 마세요.</div>
+  <div class="row">
+    <select id="sys">
+      <option value="arcade">오락실(FBNeo)</option>
+      <option value="snes">슈퍼패미컴</option>
+      <option value="nes">패미컴</option>
+      <option value="md">메가 드라이브</option>
+    </select>
+    <input type="file" id="file">
+    <button id="go" disabled>측정 시작</button>
+  </div>
+  <div class="row"><button id="copy" disabled>결과 복사</button><span class="hint" id="copied"></span></div>
+</header>
+<div id="game"></div>
+<div id="status"></div>
+<pre id="result"></pre>
+<script src="../js/rollback.js"></script>
+<script>
+// 6단계 측정용(개발 전용) 페이지. 게임 파일은 이 휴대폰 안에서만 쓰이고 어디로도 보내지 않는다.
+// 이 PC(localhost)에서는 ?rom=4인/arcade/tmnt2.zip&system=arcade 로 바로 시작할 수 있다(자동 시험용).
+const P = new URLSearchParams(location.search);
+const CORES = { arcade: "fbneo", snes: "snes9x", nes: "fceumm", md: "genesis_plus_gx" };
+const $ = id => document.getElementById(id);
+const statusEl = $("status"), resultEl = $("result");
+const setStatus = s => { statusEl.textContent = s; };
+
+// 결과(window.__rb 로도 읽을 수 있음)
+const R = window.__rb = { phase: "idle", ua: navigator.userAgent, lines: [] };
+function out(s) { R.lines.push(s); resultEl.textContent = R.lines.join("\n"); }
+
+// ── 결정론적 입력 대본: 프레임 번호 → 1P·2P 버튼 비트(RetroPad 번호) ──
+function h32(x) { x = Math.imul(x ^ (x >>> 16), 0x7feb352d); x = Math.imul(x ^ (x >>> 15), 0x846ca68b); return (x ^ (x >>> 16)) >>> 0; }
+function scriptMask(f, p) {
+  if (f < 300) return 0;
+  let m = 0;
+  if (f >= 320 + p * 40 && f < 326 + p * 40) m |= 1 << 2;   // 동전(SELECT)
+  if (f >= 420 + p * 40 && f < 426 + p * 40) m |= 1 << 3;   // 시작(START)
+  if (f < 600) return m;
+  const r = h32((Math.floor(f / 6) + 1) * 2654435761 ^ (p * 7919 + 17));
+  const d = r % 9;
+  if (d === 1 || d === 5 || d === 6) m |= 1 << 4;
+  if (d === 2 || d === 7 || d === 8) m |= 1 << 5;
+  if (d === 3 || d === 5 || d === 7) m |= 1 << 6;
+  if (d === 4 || d === 6 || d === 8) m |= 1 << 7;
+  if ((r >>> 8) % 3 === 0) m |= 1 << 0;
+  if ((r >>> 12) % 4 === 0) m |= 1 << 8;
+  if (f % 900 < 4) m |= 1 << 2;
+  if (f % 900 > 40 && f % 900 < 44) m |= 1 << 3;
+  return m;
+}
+
+function stats(a) {
+  if (!a.length) return null;
+  const s = a.slice().sort((x, y) => x - y);
+  const q = k => +s[Math.min(s.length - 1, Math.floor(s.length * k))].toFixed(2);
+  return { n: a.length, avg: +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(2), p50: q(0.5), p95: q(0.95), max: +s[s.length - 1].toFixed(2) };
+}
+const fmt = st => st ? `평균 ${st.avg} / 중앙 ${st.p50} / 95% ${st.p95} / 최대 ${st.max} ms (${st.n}회)` : "-";
+// 다른 바이트 수와 위치. FBNeo 상태 끝부분(약 5%)에는 실행 시각에 따라 바뀌는 값이 있어 따로 센다(docs/netplay-phase4.md).
+function diffInfo(a, b) {
+  if (a.length !== b.length) return { n: -1, head: -1, at: [] };
+  const tail = Math.floor(a.length * 0.95);
+  let n = 0, head = 0; const at = [];
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) { n++; if (i < tail) { head++; if (at.length < 6) at.push(i); } }
+  return { n, head, at };
+}
+
+// ── 측정 진행 ──
+const WARM = 900;              // 자연 실행만 하는 프레임(게임 시작·입력 대본이 돌기 시작할 때까지)
+const NAT = 600;               // 자연 실행 측정 프레임
+const RB_EVERY = 4;            // 되감기 시험 간격(프레임)
+const RB_NS = [1, 2, 3, 4, 5, 6, 8, 10];
+const RB_REPS = 12;            // N 하나당 반복 횟수
+const CONT_N = 4, CONT_FRAMES = 300; // 매 프레임 되감기 부하 시험
+const RING = 16;
+
+let frame = 0;                 // 자체 프레임 번호(다음에 진행할 프레임)
+const cur = [0, 0];
+let stage = "warm", stageStart = 0;
+const ring = new Map();        // 프레임 번호 → 그 프레임 직전 상태
+const natEmu = [], natGap = [], saveMs = [];
+let lastPreT = 0, emuT0 = 0, sleeps = 0, sleepsAtStage = 0;
+const rb = {};                 // N → { ms:[], exact, wrong, fail }
+const contMs = [], contGap = [];
+let contExact = 0, contWrong = 0, contFail = 0, rbIdx = 0;
+
+function applyInputs(f) {
+  const gm = EJS_emulator.gameManager;
+  for (let p = 0; p < 2; p++) {
+    const want = scriptMask(f, p), d = want ^ cur[p];
+    if (!d) continue;
+    for (let b = 0; b < 16; b++) if (d & (1 << b)) gm.simulateInput(p, b, (want >> b) & 1);
+    cur[p] = want;
+  }
+}
+
+function doRollback(n) {
+  const from = frame - n;
+  const base = ring.get(from), expect = ring.get(frame);
+  if (!base || !expect) return null;
+  const r = Rollback.resimulate(base, n, i => applyInputs(from + i));
+  let d = null;
+  if (r.ok) { try { d = diffInfo(Rollback.saveState(), expect); } catch { d = { n: -3, head: -3, at: [] }; } }
+  return { ms: r.ms, ok: r.ok, diff: d, why: r.why };
+}
+
+function pre() {
+  try {
+    const now = performance.now();
+    if (Rollback.suspended()) return false;      // 이전 루프가 아직 이어 가는 중(드묾)
+    if (lastPreT) {
+      const gap = now - lastPreT;
+      if (stage === "nat") natGap.push(gap);
+      if (stage === "cont") contGap.push(gap);
+    }
+    lastPreT = now;
+    // 링 버퍼: 이 프레임 직전 상태
+    if (stage === "rb" || stage === "cont") {
+      const t = performance.now();
+      ring.set(frame, Rollback.saveState());
+      saveMs.push(performance.now() - t);
+      ring.delete(frame - RING);
+    }
+    if (stage === "rb" && frame - stageStart >= RING && (frame - stageStart) % RB_EVERY === 0) {
+      const n = RB_NS[rbIdx % RB_NS.length];
+      const r = doRollback(n);
+      if (r) {
+        const o = rb[n] || (rb[n] = { ms: [], exact: 0, tailOnly: 0, wrong: 0, fail: 0, why: "", at: "" });
+        if (!r.ok) { o.fail++; o.why = r.why; }
+        else { o.ms.push(r.ms); if (r.diff.n === 0) o.exact++; else if (r.diff.head === 0) o.tailOnly++; else { o.wrong++; if (!o.at) o.at = r.diff.head + "B@" + r.diff.at.join(","); } }
+        rbIdx++;
+      }
+    }
+    if (stage === "cont" && frame - stageStart >= RING) {
+      const r = doRollback(CONT_N);
+      if (r) { if (!r.ok) contFail++; else { contMs.push(r.ms); if (r.diff.head === 0) contExact++; else contWrong++; } }
+    }
+    applyInputs(frame);
+    emuT0 = performance.now();
+    return true;
+  } catch (e) {
+    out("오류(pre): " + (e && e.message || e));
+    stage = "done";
+    return false;
+  }
+}
+
+function post() {
+  if (stage === "done") return;
+  if (stage === "nat") natEmu.push(performance.now() - emuT0);
+  frame++;
+  advanceStage();
+}
+
+function advanceStage() {
+  const since = frame - stageStart;
+  if (stage === "warm" && since >= WARM) next("nat", `자연 실행 측정 중(${NAT}프레임)`);
+  else if (stage === "nat" && since >= NAT) {
+    R.natural = { emu: stats(natEmu), gap: stats(natGap), sleeps: sleeps - sleepsAtStage, fps: +(1000 / (stats(natGap).avg || 16.7)).toFixed(1) };
+    next("rb", "되감기 측정 중(1~10프레임)");
+  } else if (stage === "rb" && rbIdx >= RB_NS.length * RB_REPS) {
+    R.rbSleeps = sleeps - sleepsAtStage;
+    next("cont", `매 프레임 ${CONT_N}프레임 되감기 부하 시험 중`);
+  } else if (stage === "cont" && since >= CONT_FRAMES + RING) {
+    R.contSleeps = sleeps - sleepsAtStage;
+    finish();
+  } else if (stage !== "done" && frame % 60 === 0) {
+    const pct = stage === "rb" ? ` ${Math.round(100 * rbIdx / (RB_NS.length * RB_REPS))}%` : "";
+    setStatus(statusEl.textContent.replace(/ \d+%$/, "") + pct);
+  }
+}
+
+function next(s, msg) { stage = s; stageStart = frame; sleepsAtStage = sleeps; ring.clear(); setStatus(msg); }
+
+function finish() {
+  stage = "done";
+  R.phase = "done";
+  const g = EJS_emulator.gameManager;
+  const frameBudget = 1000 / 60;
+  R.lines = [];
+  out(`Z-Arcade 롤백 측정 결과 (${new Date().toLocaleString("ko-KR")})`);
+  out(`기기: ${navigator.userAgent}`);
+  out(`코어: ${R.core}  게임: ${R.game}  상태 크기: ${R.stateBytes} B  코어 패치: ${window.ZARCADE_CORE_PATCHED}`);
+  out("");
+  out(`[자연 실행] 루프 한 번(에뮬+화면): ${fmt(R.natural.emu)}`);
+  out(`            프레임 간격: ${fmt(R.natural.gap)} → 약 ${R.natural.fps} fps, 소리 대기 잠들기 ${R.natural.sleeps}회`);
+  out(`[상태 저장] ${fmt(stats(saveMs))}`);
+  out("");
+  out("[되감기] 불러오기 + N프레임 다시 계산(빨리 감기·소리 버림) / 결과를 원래와 비교(끝부분 = 상태 끝 5%, FBNeo 는 실행 시각 값이 있어 달라도 정상)");
+  R.rb = {};
+  for (const n of RB_NS) {
+    const o = rb[n]; if (!o) continue;
+    const st = stats(o.ms);
+    R.rb[n] = { ms: st, exact: o.exact, tailOnly: o.tailOnly, wrong: o.wrong, fail: o.fail, at: o.at };
+    const total = st ? st.p95 + (R.natural.emu ? R.natural.emu.p50 : 0) : 0;
+    const verdict = st ? (total <= frameBudget ? "가능" : total <= frameBudget * 1.5 ? "빠듯" : "불가") : "-";
+    out(`  N=${String(n).padStart(2)}: ${fmt(st)}  같음 ${o.exact} / 끝부분만 다름 ${o.tailOnly} / 다름 ${o.wrong}${o.at ? " (" + o.at + ")" : ""} / 실패 ${o.fail}${o.why ? " (" + o.why + ")" : ""}  → 원래 프레임 포함 95% ${total.toFixed(1)}ms: ${verdict}`);
+  }
+  out(`  되감기 시험 중 소리 대기 잠들기 ${R.rbSleeps}회`);
+  out("");
+  const cg = stats(contGap);
+  out(`[부하] 매 프레임 ${CONT_N}프레임 되감기 ${CONT_FRAMES}프레임: ${fmt(stats(contMs))}`);
+  out(`       프레임 간격: ${fmt(cg)} → 약 ${cg ? (1000 / cg.avg).toFixed(1) : "-"} fps, 같음(끝부분 제외) ${contExact} / 다름 ${contWrong} / 실패 ${contFail}, 잠들기 ${R.contSleeps}회`);
+  R.cont = { ms: stats(contMs), gap: cg, exact: contExact, wrong: contWrong, fail: contFail };
+  setStatus("측정 끝. '결과 복사'를 눌러 보내 주세요.");
+  $("copy").disabled = false;
+}
+
+// ── 게임 시작 ──
+function start(file, system) {
+  const core = CORES[system] || "fbneo";
+  R.core = core; R.game = typeof file === "string" ? file : file.name;
+  $("go").disabled = true;
+  setStatus("게임을 켜는 중…");
+  Object.assign(window, {
+    ZARCADE_RA_CFG: "input_max_users = 8\n" + Rollback.RA_CFG,
+    EJS_player: "#game",
+    EJS_core: core,
+    EJS_gameUrl: file,
+    EJS_gameName: R.game.replace(/^.*\//, "").replace(/\.[^.]+$/, ""),
+    EJS_pathtodata: "../vendor/emulatorjs/",
+    EJS_startOnLoaded: true,
+    EJS_volume: 0.3,
+    EJS_threads: false,
+    EJS_disableLocalStorage: true,
+    EJS_defaultControls: { 0: {}, 1: {}, 2: {}, 3: {} },
+    EJS_onGameStart: () => {
+      R.phase = "running";
+      if (!Rollback.available()) { setStatus("이 코어는 롤백 패치가 적용되지 않았습니다(코어 패치 " + window.ZARCADE_CORE_PATCHED + ")"); stage = "done"; return; }
+      try { R.stateBytes = Rollback.saveState().length; } catch (e) { R.stateBytes = "오류 " + e.message; }
+      const AS = window.ZARCADE_ASYNCIFY, orig = AS.handleSleep;
+      AS.handleSleep = function (s) { sleeps++; return orig.call(this, s); };
+      window.ZARCADE_PRE_FRAME = pre;
+      window.ZARCADE_POST_FRAME = post;
+      setStatus(`게임 시작. 준비 중(${WARM}프레임)`);
+    },
+  });
+  const s = document.createElement("script");
+  s.src = "../vendor/emulatorjs/loader.js";
+  document.body.appendChild(s);
+}
+
+$("file").onchange = () => { $("go").disabled = !$("file").files.length; };
+$("go").onclick = () => { const f = $("file").files[0]; if (f) start(f, $("sys").value); };
+$("copy").onclick = async () => {
+  const text = R.lines.join("\n");
+  try { await navigator.clipboard.writeText(text); $("copied").textContent = "복사했습니다"; }
+  catch { const r = document.createRange(); r.selectNodeContents(resultEl); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); $("copied").textContent = "결과를 길게 눌러 복사하세요"; }
+};
+// 이 PC 자동 시험
+if (P.get("rom") && ["localhost", "127.0.0.1"].includes(location.hostname)) start("/dev-roms/" + P.get("rom"), P.get("system") || "arcade");
+</script>
+</body>
+</html>
