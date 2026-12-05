@@ -1009,6 +1009,8 @@ const RB_BUDGET = 12;       // 되감기 + 원래 루프가 이 시간(ms) 안�
 const RB_SL_TARGET = 2;     // 내 프레임 입력이 방장에게 이만큼 일찍 도착하게(도착 간격 흔들림 여유)
 const RB_CTRL = 45;         // 앞서가는 정도·입력 지연을 고치는 간격(프레임)
 const RB_TUNE = 120;        // W를 고치는 간격(프레임)
+const RB_WARM = 180;        // 켠 뒤 이만큼은 잰 시간을 버린다(쉬던 휴대폰은 CPU 클럭이 오를 때까지 2.5~4배 느리다)
+const RB_GIVEUP = 3;        // W 정하기에서 1프레임도 감당하지 못하는 일이 이만큼 연달아야 그만둔다(약 6초)
 const RB_STAMP_SEND = 12;   // 프레임 입력을 보낼 때 다시 담는 최근 프레임 수(빠진 메시지를 메운다)
 const RB_AUTO_ON = 40, RB_AUTO_OFF = 30; // 자동: 왕복 지연이 RB_AUTO_ON ms 이상이면 롤백, RB_AUTO_OFF 미만으로 떨어지면 안정
 const RB = {
@@ -1029,6 +1031,9 @@ const RB = {
   resimMs: 0,               // 이번 프레임 되감기(불러오기 + 다시 계산)에 걸린 시간
   hashed: -1,               // 해시를 만든 마지막 프레임
   cant: false,              // 이 휴대폰은 롤백을 감당하지 못함(이 게임에서는 안정으로)
+  warm: true,               // 예열 중(첫 W 정하기에서 잰 시간을 버린다)
+  over: 0,                  // 1프레임도 감당하지 못한 W 정하기가 연달아 몇 번인지
+  meas: "",                 // 마지막으로 잰 시간(메뉴에 보여 준다)
   wLast: 0,                 // 마지막으로 정한 W(다시 켤 때 이어서)
 };
 
@@ -1161,21 +1166,41 @@ const rbP90 = a => { if (!a.length) return 0; const s = [...a].sort((x, y) => x 
 // 잰 시간으로 W를 한 칸씩 맞춘다. 1프레임도 감당하지 못하면 이 게임에서는 롤백을 그만둔다
 // 개발용(이 PC에서만, ?rbw=4): W를 고정한다(화면 그리기가 느린 헤드리스 시험용)
 const RB_FORCE_W = ["localhost", "127.0.0.1"].includes(location.hostname) ? Math.min(RB_WMAX, Number(params.get("rbw")) || 0) : 0;
+const rbP50 = a => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+// 잰 시간 글(ms): 불러오기 · 다시 계산 1프레임 · 그 밖 처리 · 원래 루프
+const rbMeasText = (c0, c1, cx, cn) => `불러오기 ${c0.toFixed(1)} · 1프레임 ${c1.toFixed(1)} · 그 밖 ${cx.toFixed(1)} · 원래 ${cn.toFixed(1)}ms`;
 function rbTune() {
-  if (RB_FORCE_W) { RB.W = RB_FORCE_W; return; }
+  // 예열: 켠 직후(CPU 클럭이 오르기 전, 새 코드가 아직 느릴 때) 잰 시간은 버린다
+  if (RB.warm) { RB.warm = false; RB.tLoad = []; RB.tFrame = []; RB.tNat = []; RB.tExtra = []; return; }
   if (RB.tLoad.length < 60 || RB.tNat.length < 60 || RB.tExtra.length < 60) return;
   const c0 = rbP90(RB.tLoad), c1 = Math.max(0.2, rbP90(RB.tFrame)), cn = rbP90(RB.tNat), cx = rbP90(RB.tExtra);
+  RB.meas = rbMeasText(c0, c1, cx, cn) + " (90%값)";
+  rbShowInfo();
+  if (RB_FORCE_W) { RB.W = RB_FORCE_W; return; }
   const best = Math.floor((RB_BUDGET - c0 - cx - cn) / c1);
-  if (best < 1 && c0 + c1 + cx + cn > 1000 / 60) {
+  // 그만두기는 가운데값으로 따진다(가끔 튀는 프레임 때문에 그만두지 않게). 연달아 넘칠 때만 그만둔다. 그동안은 W 를 1 로
+  const m0 = rbP50(RB.tLoad), m1 = rbP50(RB.tFrame), mx = rbP50(RB.tExtra), mn = rbP50(RB.tNat);
+  if (m0 + m1 + mx + mn > 1000 / 60) RB.over++; else RB.over = 0;
+  if (RB.over >= RB_GIVEUP) {
     RB.cant = true;
-    rbExit("감당 못 함 " + [c0, c1, cx, cn].map(x => x.toFixed(1)).join("/"));
-    toast("이 휴대폰은 빠름(롤백)을 감당하기 어려워 안정으로 바꿨어요", 3500);
+    const t = rbMeasText(m0, m1, mx, mn);
+    RB.meas = t + " (가운데값)";
+    rbShowInfo();
+    rbExit("감당 못 함 " + t);
+    toast("이 휴대폰은 빠름(롤백)을 감당하기 어려워 안정으로 바꿨어요 · " + t, 8000);
     return;
   }
-  const want = Math.max(1, Math.min(RB_WMAX, best));
+  const want = RB.over ? 1 : Math.max(1, Math.min(RB_WMAX, best));
   if (want > RB.W) RB.W++;
-  else if (want < RB.W) RB.W--;
+  else if (want < RB.W) RB.W = RB.over ? want : RB.W - 1;
   RB.wLast = RB.W;
+}
+// 메뉴의 반응 속도 아래에 마지막으로 잰 롤백 시간을 보여 준다(휴대폰 시험 때 그대로 알려 줄 수 있게)
+function rbShowInfo() {
+  const el = $("rbInfo");
+  if (!el) return;
+  el.textContent = RB.meas ? "롤백 측정: " + RB.meas + (RB.on ? ` · W ${RB.W} · D ${RB.D}` : "") : "";
+  el.classList.toggle("hidden", !RB.meas);
 }
 // 앞서가는 정도와 입력 지연을 방장이 알려 준 여유(sl)에 맞춘다
 function rbControl(f) {
@@ -1248,7 +1273,7 @@ function rbStart() {
     W: RB_FORCE_W || RB.wLast || RB_WSTART,
     // 처음에는 왕복 지연만큼 입력 지연을 두고(보통 진행과 같은 느낌), 방장이 알려 주는 여유를 보며 앞서가기로 옮긴다
     D: Math.max(0, Math.min(RB_DMAX, Math.ceil((J.rtt || 50) / (1000 / 60)) + 1)),
-    confTop: -1, ownTop: f - 1, sl: null, slAt: 0, ctrlAt: f + RB_CTRL, tuneAt: f + RB_TUNE, extra: 0, pause: 0,
+    confTop: -1, ownTop: f - 1, sl: null, slAt: 0, ctrlAt: f + RB_CTRL, tuneAt: f + RB_WARM, extra: 0, pause: 0, warm: true, over: 0,
     tLoad: [], tFrame: [], tNat: [], tExtra: [], natT0: 0, resimMs: 0, hashed: f - 1,
   });
   RB.conf.clear();
