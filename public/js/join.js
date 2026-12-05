@@ -285,7 +285,9 @@ function onData(msg) {
     case "pong": {
       const rtt = Math.round(performance.now() - msg.ts);
       J.lastPong = performance.now();
-      setNet(rtt + "ms", rtt < 60 ? "ok" : rtt < 150 ? "wait" : "bad");
+      J.rtt = rtt;
+      showNet();
+      updateVideoDelay();
       break;
     }
     case "host-changing":
@@ -497,6 +499,51 @@ function reloadForNewGame() {
   try { if (J.conn && J.conn.open) J.conn.send({ t: "bye" }); } catch { /* 무시 */ }
   showOverlay("새 게임을 준비하는 중…");
   setTimeout(() => location.reload(), 200);
+}
+
+// ───────── 지연 표시 ─────────
+// "입력"은 데이터 연결 왕복 시간(ping). "영상"은 버튼을 누른 뒤 화면에 보이기까지의 추정치로,
+// ping(입력 올라감 + 영상 내려옴) + 수신 쪽 대기 버퍼·디코딩 시간(WebRTC getStats)을 더한 값이다.
+// 방장 쪽 화면 캡처·인코딩 시간과 화면 출력 시간은 포함하지 않으므로 실제 지연은 이보다 조금 크다.
+let videoStatPrev = null;
+function showNet() {
+  const rtt = J.rtt;
+  if (rtt == null) return;
+  const v = J.videoDelay;
+  const worst = v != null ? v : rtt;
+  setNet("입력 " + rtt + "ms" + (v != null ? " · 영상 ≈" + v + "ms" : ""), worst < 60 ? "ok" : worst < 150 ? "wait" : "bad");
+  $("netStatus").title = J.videoDetail || "";
+}
+async function updateVideoDelay() {
+  const pc = J.call && J.gotStream && J.call.peerConnection;
+  if (!pc || !pc.getStats) { J.videoDelay = null; J.videoDetail = ""; videoStatPrev = null; return; }
+  let cur = null;
+  try {
+    const stats = await pc.getStats();
+    stats.forEach(r => {
+      if (r.type === "inbound-rtp" && (r.kind === "video" || r.mediaType === "video")) {
+        cur = {
+          jb: r.jitterBufferDelay || 0, jbn: r.jitterBufferEmittedCount || 0,
+          dec: r.totalDecodeTime || 0, decn: r.framesDecoded || 0,
+          proc: r.totalProcessingDelay, fps: r.framesPerSecond || 0,
+        };
+      }
+    });
+  } catch { return; }
+  if (!cur) return;
+  const prev = videoStatPrev;
+  videoStatPrev = cur;
+  if (!prev) return; // 직전 측정과의 차이(약 2초 평균)로 계산하므로 첫 측정은 건너뜀
+  const dn = cur.jbn - prev.jbn, dd = cur.decn - prev.decn;
+  if (dn <= 0 || dd <= 0) return;
+  const jbMs = (cur.jb - prev.jb) / dn * 1000;
+  const decMs = (cur.dec - prev.dec) / dd * 1000;
+  // totalProcessingDelay(받은 뒤 디코딩이 끝날 때까지)가 있으면 그것을, 없으면 버퍼 + 디코딩
+  const procMs = (cur.proc != null && prev.proc != null) ? (cur.proc - prev.proc) / dd * 1000 : jbMs + decMs;
+  J.videoDelay = Math.round((J.rtt || 0) + procMs);
+  J.videoDetail = "ping " + J.rtt + "ms + 수신 처리 " + Math.round(procMs) + "ms(버퍼 " + Math.round(jbMs) + " · 디코딩 " + Math.round(decMs) + ")" +
+    (cur.fps ? " · " + Math.round(cur.fps) + "fps" : "") + " / 방장 쪽 인코딩·화면 출력 시간은 빠져 있어 실제 지연은 조금 더 큽니다";
+  showNet();
 }
 
 // ───────── 자리 고르기(오락실 게임) ─────────
