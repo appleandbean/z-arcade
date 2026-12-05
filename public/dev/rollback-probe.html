@@ -35,6 +35,7 @@
     <input type="file" id="file">
     <button id="go" disabled>측정 시작</button>
   </div>
+  <div class="row"><label><input type="checkbox" id="burn"> CPU 계속 바쁘게(매 프레임 8ms 빈 계산)</label></div>
   <div class="row"><button id="copy" disabled>결과 복사</button><span class="hint" id="copied"></span></div>
 </header>
 <div id="game"></div>
@@ -102,6 +103,9 @@ const RB_REPS = 12;            // N 하나당 반복 횟수
 const CONT_N = 4, CONT_FRAMES = 300; // 매 프레임 되감기 부하 시험
 const RING = 16;
 const JAM = Number(P.get("jam")) || 0;
+// CPU 계속 바쁘게(?burn=8 또는 체크 상자): 매 프레임 이만큼(ms) 빈 계산을 한다. 휴대폰은 한가하면 CPU 클럭을 낮추므로,
+// 클럭이 올라간 상태의 되감기 비용을 재기 위한 것이다. 시간 측정(원래 루프·되감기)에는 들어가지 않는다.
+let BURN = Number(P.get("burn")) || 0;
 
 let frame = 0;                 // 자체 프레임 번호(다음에 진행할 프레임)
 const cur = [0, 0];
@@ -183,6 +187,7 @@ function pre() {
     applyInputs(frame);
     // 개발용(?jam=0.3): 이 확률로 소리 장치를 4ms 멈춰, 원래 루프가 소리 대기로 잠드는 상황을 PC 에서 흉내 낸다
     if (JAM && Math.random() < JAM) { try { const ac = EJS_emulator.Module.AL.currentCtx.audioCtx; ac.suspend(); setTimeout(() => ac.resume(), 4); } catch { /* 무시 */ } }
+    if (BURN) { const until = performance.now() + BURN; let x = 0; while (performance.now() < until) x += Math.sqrt(x + 1); window.__burnSink = x; }
     emuT0 = performance.now();
     return true;
   } catch (e) {
@@ -228,7 +233,7 @@ function finish() {
   R.lines = [];
   out(`Z-Arcade 롤백 측정 결과 (${new Date().toLocaleString("ko-KR")})`);
   out(`기기: ${navigator.userAgent}`);
-  out(`코어: ${R.core}  게임: ${R.game}  상태 크기: ${R.stateBytes} B  코어 패치: ${window.ZARCADE_CORE_PATCHED}`);
+  out(`코어: ${R.core}  게임: ${R.game}  상태 크기: ${R.stateBytes} B  코어 패치: ${window.ZARCADE_CORE_PATCHED}  CPU 바쁘게: ${BURN ? BURN + "ms" : "안 함"}`);
   out("");
   out(`[자연 실행] 루프 한 번(에뮬+화면): ${fmt(R.natural.emu)}`);
   out(`            프레임 간격: ${fmt(R.natural.gap)} → 약 ${R.natural.fps} fps, 소리 대기 잠들기 ${R.natural.sleeps}회`);
@@ -296,7 +301,8 @@ function start(file, system) {
 }
 
 $("file").onchange = () => { $("go").disabled = !$("file").files.length; };
-$("go").onclick = () => { const f = $("file").files[0]; if (f) start(f, $("sys").value); };
+$("go").onclick = () => { const f = $("file").files[0]; if ($("burn").checked) BURN = 8; if (f) start(f, $("sys").value); };
+if (BURN) $("burn").checked = true;
 $("copy").onclick = async () => {
   const text = R.lines.join("\n");
   try { await navigator.clipboard.writeText(text); $("copied").textContent = "복사했습니다"; }
