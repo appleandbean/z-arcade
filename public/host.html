@@ -24,8 +24,12 @@
     <label class="btn primary big">＋ 게임 추가
       <input type="file" id="fileInput" multiple hidden>
     </label>
+    <label class="btn cheat-add">＋ 치트 추가
+      <input type="file" id="cheatInput" accept=".ini,.xml,.cht" multiple hidden>
+    </label>
   </div>
   <p class="hint">ROM 파일은 이 휴대폰 브라우저 안에만 저장됩니다. 한 번 추가하면 다음부터 바로 시작할 수 있어요.</p>
+  <div id="cheatLib" class="cheat-lib hidden"></div>
   <ul id="gameList" class="game-list"></ul>
   <p id="emptyHint" class="hint center hidden">아직 게임이 없습니다. ＋ 게임 추가로 ROM 파일(.zip, .sfc, .nes 등)을 고르세요.</p>
 </section>
@@ -71,6 +75,7 @@
       </select>
     </label>
     <button id="seatBtn" class="btn hidden">내 자리 바꾸기</button>
+    <button id="cheatBtn" class="btn hidden">치트</button>
     <div class="row">
       <button id="muteBtn" class="btn">내 소리 끄기</button>
       <button id="fsBtn" class="btn">전체화면</button>
@@ -113,6 +118,25 @@
   </div>
 </div>
 
+<!-- 치트 켜기/끄기(오락실 FBNeo·슈퍼패미컴·패미컴, js/cheats.js) -->
+<div id="cheatSheet" class="sheet hidden">
+  <div class="sheet-card">
+    <h2>치트</h2>
+    <p id="cheatHint" class="hint small"></p>
+    <div id="cheatList" class="cheat-list"></div>
+    <div id="cheatCodeRow" class="cheat-code hidden">
+      <input id="cheatName" type="text" placeholder="이름 (선택)" maxlength="40" autocomplete="off">
+      <input id="cheatCode" type="text" placeholder="코드 (예: SXIOPO, 7E0DBE:63)" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button id="cheatCodeAdd" class="btn primary">추가</button>
+    </div>
+    <label id="cheatFileLabel" class="btn cheat-add">＋ 치트 파일 추가 (.ini · .xml)
+      <input type="file" id="cheatInputGame" accept=".ini,.xml" multiple hidden>
+    </label>
+    <p id="cheatFileHint" class="hint small"></p>
+    <button class="btn ghost close-sheet">닫기</button>
+  </div>
+</div>
+
 <!-- 게임 추가 시 기종 확인 -->
 <div id="addSheet" class="sheet hidden">
   <div class="sheet-card">
@@ -132,6 +156,7 @@
 <script src="js/games4p.js"></script>
 <script src="js/pad.js"></script>
 <script src="js/library.js"></script>
+<script src="js/cheats.js"></script>
 <script src="js/netsync.js"></script>
 <script src="js/host.js"></script>
 </body>

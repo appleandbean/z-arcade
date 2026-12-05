@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Z-Arcade 치트 시험 (개발 전용)</title>
+<style>
+  body { margin: 0; background: #000; color: #ccc; font: 12px monospace; }
+  #game { width: 640px; height: 480px; }
+  #log { white-space: pre-wrap; padding: 4px; max-height: 240px; overflow: auto; }
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="log"></div>
+<script>
+// 치트 적용 시험용(개발 전용, localhost 에서만 ROM 을 받을 수 있음).
+//  ?rom=2인/arcade/ffight.zip&system=arcade&ini=1
+//  ini=1 이면 아래 FBNeo 치트 파일(ini)을 후보 시스템 폴더에 넣고 시작한다.
+const P = new URLSearchParams(location.search);
+const ROM = P.get("rom") || "2인/arcade/ffight.zip";
+const SYS = P.get("system") || "arcade";
+const CORE = { arcade: "fbneo", mame: "mame2003_plus" }[SYS] || SYS;
+const NAME = ROM.split("/").pop().replace(/\.[^.]+$/, "");
+const logEl = document.getElementById("log");
+function log(...a) { const s = a.join(" "); logEl.textContent += s + "\n"; console.log("[cheat]", s); }
+
+// FBNeo 치트 파일 형식: 번호 "이름", CPU번호, 주소, 값
+const INI = [
+  'cheat "Infinite Time"',
+  'default 0',
+  '0 "Disabled"',
+  '1 "Enabled", 0, 0xFF80AF, 0x99',
+  '',
+].join("\r\n");
+
+const ext = {};
+if (P.get("ini") === "1") {
+  // blob: 주소는 ArrayBuffer 로 넘어가 0바이트로 써지므로, Blob 객체를 직접 넘긴다(EmulatorJS 가 Uint8Array 로 바꿔 씀)
+  const blob = new Blob([INI], { type: "text/plain" });
+  const where = P.get("where") || "both"; // root: /fbneo/cheats/, sys: retroarch/system/fbneo/cheats/
+  if (where !== "sys") ext["/fbneo/cheats/" + NAME + ".ini"] = blob;
+  if (where !== "root") ext["/home/web_user/retroarch/system/fbneo/cheats/" + NAME + ".ini"] = blob;
+}
+
+Object.assign(window, {
+  EJS_player: "#game",
+  EJS_core: CORE,
+  EJS_gameUrl: "/dev-roms/" + ROM,
+  EJS_gameName: NAME,
+  EJS_pathtodata: "../vendor/emulatorjs/",
+  EJS_startOnLoaded: true,
+  EJS_volume: 0,
+  EJS_threads: false,
+  EJS_externalFiles: ext,
+  EJS_onGameStart: () => {
+    const gm = window.EJS_emulator.gameManager;
+    window.T = {
+      gm,
+      opts: () => gm.getCoreOptions ? gm.getCoreOptions() : gm.functions.getCoreOptions(),
+      exists: p => { try { return gm.FS.analyzePath(p).exists; } catch { return false; } },
+      ls: p => { try { return gm.FS.readdir(p); } catch (e) { return String(e); } },
+      press: (pl, b, ms = 120) => { gm.simulateInput(pl, b, 1); setTimeout(() => gm.simulateInput(pl, b, 0), ms); },
+      frame: () => gm.getFrameNum(),
+    };
+    log("시작: core=" + CORE + " rom=" + ROM + " ini=" + (P.get("ini") || "0"));
+  },
+});
+
+const s = document.createElement("script");
+s.src = "../vendor/emulatorjs/loader.js";
+document.body.appendChild(s);
+</script>
+</body>
+</html>

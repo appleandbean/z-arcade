@@ -119,6 +119,26 @@ button, input, select { font: inherit; color: inherit; }
 .turbo-btns { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 100%; }
 .turbo-btns .toggle { min-width: 84px; padding: 8px 10px; }
 .turbo-btns:empty { display: none; }
+/* 치트(js/cheats.js) */
+.lib-actions .cheat-add { width: 100%; margin-top: 8px; }
+.cheat-lib { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cheat-lib-title { font-weight: 800; color: var(--muted); font-size: 13px; margin-right: 2px; }
+.cheat-chip { display: inline-flex; align-items: center; gap: 4px; background: var(--card); border: 1px solid #333a7a; border-radius: 99px;
+  padding: 3px 4px 3px 10px; font-size: 13px; }
+.cheat-chip button { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 13px; padding: 2px 6px; }
+.cheat-list { display: flex; flex-direction: column; gap: 8px; }
+.cheat-list .toggle { justify-content: space-between; text-align: left; }
+.cheat-list .toggle span { flex: 1; }
+.cheat-list .toggle input { order: 2; }
+.cheat-row.code { display: flex; gap: 6px; align-items: stretch; }
+.cheat-row.code .toggle span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cheat-row.code small { color: var(--muted); font-weight: 500; font-size: 12px; overflow-wrap: anywhere; }
+.cheat-del { background: var(--card); border: 1px solid #333a7a; border-radius: 14px; color: var(--muted); padding: 0 12px; cursor: pointer; }
+.cheat-code { display: flex; flex-wrap: wrap; gap: 6px; }
+.cheat-code input { flex: 1 1 140px; min-width: 0; background: var(--bg2); border: 1px solid #333a7a; border-radius: 12px; padding: 10px 12px;
+  color: var(--text); font-size: 16px; }
+#cheatCode { text-transform: uppercase; font-family: ui-monospace, monospace; }
+.cheat-code .btn { flex: 0 0 auto; }
 
 /* ───── 플레이 화면 ───── */
 .play { position: fixed; inset: 0; display: grid; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;

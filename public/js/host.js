@@ -277,6 +277,7 @@ function startGame(entry, file, hostSlot) {
     EJS_threads: false,
     // 키보드는 Z-Arcade 패드가 직접 처리하므로 에뮬레이터 자체 키 설정은 비운다
     EJS_defaultControls: { 0: {}, 1: {}, 2: {}, 3: {} },
+    EJS_externalFiles: Cheats.filesFor(S.game.core, fileBase(entry.fileName)), // FBNeo 치트 파일(js/cheats.js)
     EJS_onGameStart: onEmulatorStarted,
   });
   // 프레임 단위 입력: 매 프레임 직전에 4자리의 최종 입력을 확정해 넣는다(첫 프레임부터 세도록 게임을 불러오기 전에 시작)
@@ -296,6 +297,7 @@ function onEmulatorStarted() {
   const emu = window.EJS_emulator;
   try { emu.elements.parent.blur && emu.elements.parent.blur(); } catch { /* 무시 */ }
   startCapture();
+  Cheats.onStarted(emu.gameManager, S.game.core, fileBase(S.entry.fileName));
   if (S.game.bootReset) toast("첫 부팅 초기화 중… 잠시 후 자동으로 다시 시작합니다", 5000);
   // 이미 들어와 있던 친구들에게 화면 보내기
   for (const g of allGuests()) ensureCall(g);
