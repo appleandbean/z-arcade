@@ -1,0 +1,243 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@100195=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Time">
+    <script state="run">
+      <action>maincpu.pb@1000BB=20</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Enable to Get Secret Bonus">
+    <script state="run">
+      <action condition="(maincpu.pb@10165D LT 00) OR (maincpu.pb@10165D GT 01)">maincpu.pb@10165D=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="One hit for boss Now!">
+    <script state="on">
+      <action>maincpu.pw@1018CA=0001</action>
+      <action>maincpu.pw@10190A=0001</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Next Floor Now!">
+    <parameter>
+      <item value="0x04">Floor 5</item>
+      <item value="0x09">Floor 10</item>
+      <item value="0x0D">Floor 15</item>
+      <item value="0x12">Floor 20</item>
+      <item value="0x17">Floor 25</item>
+      <item value="0x1C">Floor 30</item>
+      <item value="0x21">Floor 35</item>
+      <item value="0x26">Floor 40</item>
+      <item value="0x2B">Floor 45</item>
+      <item value="0x30">Floor 50</item>
+    </parameter>
+    <script state="change">
+      <action>maincpu.pb@101573=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@101591=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Invincibility"> <comment>Turn it OFF temporarily when you get the green potion. See the Dip Switch Menu to enable an alternate Invincibility cheat.</comment>
+    <script state="run">
+      <action condition="(maincpu.pb@1015EB LT 00) OR (maincpu.pb@1015EB GT 27)">maincpu.pb@1015EB=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Get Invincibility Item Now!">
+    <script state="on">
+      <action>maincpu.pb@1015EB=24</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Rapid Fire">
+    <script state="run">
+      <action>maincpu.pb@1015D7=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always have all powers">
+    <script state="run">
+      <action>maincpu.pb@1015A8=70</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always have pow-up shot">
+    <script state="run">
+      <action>maincpu.pb@1015A8=10|(maincpu.pb@1015A8 BAND ~10)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always have pow-up range">
+    <script state="run">
+      <action>maincpu.pb@1015A8=20|(maincpu.pb@1015A8 BAND ~20)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always have pow-up speed">
+    <script state="run">
+      <action>maincpu.pb@1015A8=40|(maincpu.pb@1015A8 BAND ~40)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Get all powers Now!">
+    <script state="on">
+      <action>maincpu.pb@1015A8=70</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Get pow-up shot Now!">
+    <script state="on">
+      <action>maincpu.pb@1015A8=10|(maincpu.pb@1015A8 BAND ~10)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Get pow-up range Now!">
+    <script state="on">
+      <action>maincpu.pb@1015A8=20|(maincpu.pb@1015A8 BAND ~20)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Get pow-up speed Now!">
+    <script state="on">
+      <action>maincpu.pb@1015A8=40|(maincpu.pb@1015A8 BAND ~40)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Get Letter 'S' Now!">
+    <script state="on">
+      <action>maincpu.pb@1015AA=01|(maincpu.pb@1015AA BAND ~01)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Get Letter 'N' Now!">
+    <script state="on">
+      <action>maincpu.pb@1015AA=02|(maincpu.pb@1015AA BAND ~02)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Get Letter 'O' Now!">
+    <script state="on">
+      <action>maincpu.pb@1015AA=04|(maincpu.pb@1015AA BAND ~04)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Get Letter 'W' Now!">
+    <script state="on">
+      <action>maincpu.pb@1015AA=08|(maincpu.pb@1015AA BAND ~08)</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@1015A7=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Invincibility"> <comment>Turn it OFF temporarily when you get the green potion. See the Dip Switch Menu to enable an alternate Invincibility cheat.</comment>
+    <script state="run">
+      <action condition="(maincpu.pb@10162B LT 00) OR (maincpu.pb@10162B GT 27)">maincpu.pb@10162B=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Get Invincibility Item Now!">
+    <script state="on">
+      <action>maincpu.pb@10162B=24</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Rapid Fire">
+    <script state="run">
+      <action>maincpu.pb@101617=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always have all powers">
+    <script state="run">
+      <action>maincpu.pb@1015A9=70</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always have pow-up shot">
+    <script state="run">
+      <action>maincpu.pb@1015A9=10|(maincpu.pb@1015A9 BAND ~10)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always have pow-up range">
+    <script state="run">
+      <action>maincpu.pb@1015A9=20|(maincpu.pb@1015A9 BAND ~20)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always have pow-up speed">
+    <script state="run">
+      <action>maincpu.pb@1015A9=40|(maincpu.pb@1015A9 BAND ~40)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Get all powers Now!">
+    <script state="on">
+      <action>maincpu.pb@1015A9=70</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Get pow-up shot Now!">
+    <script state="on">
+      <action>maincpu.pb@1015A9=10|(maincpu.pb@1015A9 BAND ~10)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Get pow-up range Now!">
+    <script state="on">
+      <action>maincpu.pb@1015A9=20|(maincpu.pb@1015A9 BAND ~20)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Get pow-up speed Now!">
+    <script state="on">
+      <action>maincpu.pb@1015A9=40|(maincpu.pb@1015A9 BAND ~40)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Get Letter 'S' Now!">
+    <script state="on">
+      <action>maincpu.pb@1015AB=01|(maincpu.pb@1015AB BAND ~01)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Get Letter 'N' Now!">
+    <script state="on">
+      <action>maincpu.pb@1015AB=02|(maincpu.pb@1015AB BAND ~02)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Get Letter 'O' Now!">
+    <script state="on">
+      <action>maincpu.pb@1015AB=04|(maincpu.pb@1015AB BAND ~04)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Get Letter 'W' Now!">
+    <script state="on">
+      <action>maincpu.pb@1015AB=08|(maincpu.pb@1015AB BAND ~08)</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

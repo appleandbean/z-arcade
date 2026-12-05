@@ -1,0 +1,298 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Credits">
+    <script state="run">
+      <action>maincpu.pd@A0055=99999999</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Time">
+    <script state="run">
+      <action>maincpu.pw@A0C19=0999</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Finish this Area Now!"> <comment>To be used in 'Normal Mode' only</comment>
+    <script state="on">
+      <action>maincpu.pb@A3902=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Starting Area"> <comment>To be used in 'Normal Mode' only</comment>
+    <parameter>
+      <item value="0x0000">1-1</item>
+      <item value="0x0100">1-2</item>
+      <item value="0x0200">1-3</item>
+      <item value="0x0300">1-4</item>
+      <item value="0x0400">1-5</item>
+      <item value="0x0500">1-6</item>
+      <item value="0x0001">2-1</item>
+      <item value="0x0101">2-2</item>
+      <item value="0x0201">2-3</item>
+      <item value="0x0301">2-4</item>
+      <item value="0x0401">2-5</item>
+      <item value="0x0501">2-6</item>
+      <item value="0x0002">3-1</item>
+      <item value="0x0102">3-2</item>
+      <item value="0x0202">3-3</item>
+      <item value="0x0302">3-4</item>
+      <item value="0x0402">3-5</item>
+      <item value="0x0502">3-6</item>
+      <item value="0x0003">4-1</item>
+      <item value="0x0103">4-2</item>
+      <item value="0x0203">4-3</item>
+      <item value="0x0303">4-4</item>
+      <item value="0x0403">4-5</item>
+      <item value="0x0503">4-6</item>
+      <item value="0x0004">5-1</item>
+      <item value="0x0104">5-2</item>
+      <item value="0x0204">5-3</item>
+      <item value="0x0304">5-4</item>
+      <item value="0x0404">5-5</item>
+      <item value="0x0504">5-6</item>
+      <item value="0x0005">6-1</item>
+      <item value="0x0105">6-2</item>
+      <item value="0x0205">6-3</item>
+      <item value="0x0305">6-4</item>
+      <item value="0x0405">6-5</item>
+      <item value="0x0505">6-6</item>
+    </parameter>
+    <script state="run">
+      <action condition="(maincpu.pw@A0B2A==0000)">maincpu.pw@A0B2A=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@A0BB3=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 No Speed Limit">
+    <script state="run">
+      <action>maincpu.pb@A0BB4=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Maximum Speed">
+    <script state="run">
+      <action>maincpu.pb@A111C=A0</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Maximum Flame Length">
+    <script state="run">
+      <action>maincpu.pb@A0BB6=07</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Maximum Bombs">
+    <script state="run">
+      <action>maincpu.pb@A0BB8=08</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Maximum Extra Bombs">
+    <script state="run">
+      <action>maincpu.pb@A0BBA=99</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Invincibility"> <comment>To be used 'Normal Mode' only</comment>
+    <script state="run">
+      <action>maincpu.pb@A1128=20|(maincpu.pb@A1128 BAND ~20)</action>
+    </script>
+    <script state="off">
+      <action>maincpu.pb@A1128=00|(maincpu.pb@A1128 BAND ~20)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Bombs">
+    <parameter>
+      <item value="0x00">Normal</item>
+      <item value="0x01">Manual</item>
+      <item value="0x02">Split</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@A0BB9=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@A0BC3=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 No Speed Limit">
+    <script state="run">
+      <action>maincpu.pb@A0BC4=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Maximum Speed">
+    <script state="run">
+      <action>maincpu.pb@A115C=A0</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Maximum Flame Length">
+    <script state="run">
+      <action>maincpu.pb@A0BC6=07</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Maximum Bombs">
+    <script state="run">
+      <action>maincpu.pb@A0BC8=08</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Maximum Extra Bombs">
+    <script state="run">
+      <action>maincpu.pb@A0BCA=99</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Invincibility"> <comment>To be used 'Normal Mode' only</comment>
+    <script state="run">
+      <action>maincpu.pb@A1168=20|(maincpu.pb@A1168 BAND ~20)</action>
+    </script>
+    <script state="off">
+      <action>maincpu.pb@A1168=00|(maincpu.pb@A1168 BAND ~20)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Bombs">
+    <parameter>
+      <item value="0x00">Normal</item>
+      <item value="0x01">Manual</item>
+      <item value="0x02">Split</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@A0BC9=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P3 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@A0BD3=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 No Speed Limit">
+    <script state="run">
+      <action>maincpu.pb@A0BD4=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Maximum Speed">
+    <script state="run">
+      <action>maincpu.pb@A119C=A0</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Maximum Flame Length">
+    <script state="run">
+      <action>maincpu.pb@A0BD6=07</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Maximum Bombs">
+    <script state="run">
+      <action>maincpu.pb@A0BD8=08</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Maximum Extra Bombs">
+    <script state="run">
+      <action>maincpu.pb@A0BDA=99</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Invincibility"> <comment>To be used 'Normal Mode' only</comment>
+    <script state="run">
+      <action>maincpu.pb@A11A8=20|(maincpu.pb@A11A8 BAND ~20)</action>
+    </script>
+    <script state="off">
+      <action>maincpu.pb@A11A8=00|(maincpu.pb@A11A8 BAND ~20)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Select Bombs">
+    <parameter>
+      <item value="0x00">Normal</item>
+      <item value="0x01">Manual</item>
+      <item value="0x02">Split</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@A0BD9=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P4 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@A0BE3=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 No Speed Limit">
+    <script state="run">
+      <action>maincpu.pb@A0BE4=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Maximum Speed">
+    <script state="run">
+      <action>maincpu.pb@A11DC=A0</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Maximum Flame Length">
+    <script state="run">
+      <action>maincpu.pb@A0BE6=07</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Maximum Bombs">
+    <script state="run">
+      <action>maincpu.pb@A0BE8=08</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Maximum Extra Bombs">
+    <script state="run">
+      <action>maincpu.pb@A0BEA=99</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Invincibility"> <comment>To be used 'Normal Mode' only</comment>
+    <script state="run">
+      <action>maincpu.pb@A11E8=20|(maincpu.pb@A11E8 BAND ~20)</action>
+    </script>
+    <script state="off">
+      <action>maincpu.pb@A11E8=00|(maincpu.pb@A11E8 BAND ~20)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Select Bombs">
+    <parameter>
+      <item value="0x00">Normal</item>
+      <item value="0x01">Manual</item>
+      <item value="0x02">Split</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@A0BE9=param</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

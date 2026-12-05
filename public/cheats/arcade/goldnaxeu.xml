@@ -1,0 +1,98 @@
+<mamecheat version="1">
+
+  <cheat desc="Invincibility"> <comment>You can still be hurt by other players or by falling down holes</comment>
+    <script state="on">
+      <action>temp0 =maincpu.rb@00AEFA</action>
+    </script>
+    <script state="run">
+      <action condition="(maincpu.rb@00AEFA==66)">maincpu.rb@00AEFA=60</action>
+    </script>
+    <script state="off">
+      <action>maincpu.rb@00AEFA=temp0 </action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Starting Stage">
+    <parameter>
+      <item value="0x00">Stage 1</item>
+      <item value="0x01">Stage 3</item>
+      <item value="0x02">Stage 5</item>
+      <item value="0x03">Stage 7</item>
+      <item value="0x04">Stage 9</item>
+    </parameter>
+    <script state="run">
+      <action condition="((maincpu.pb@FFC048 == FF) OR (maincpu.pb@FFC1C8 == FF)) AND (maincpu.pb@FFED4A == 00)">maincpu.pb@FFED4A=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Finish Current Stage Now!"> <comment>Proceeds to next main stage.</comment>
+    <script state="on">
+      <action>temp0=(maincpu.pb@FFEC26 == 00) AND (maincpu.pw@FFEC28 != 0000)</action>
+      <action condition="(temp0 == 01) AND (maincpu.pb@FFECC0 == 00)">maincpu.pb@FFECC0=01</action>
+      <action condition="(temp0 == 01) AND (maincpu.pb@FFED4A == 04)">maincpu.pb@FFECCA=00</action>
+      <action condition="(temp0 == 01)">maincpu.pb@FFEC26=20</action>
+    </script>
+  </cheat>
+
+  <cheat desc="See End Sequence Now!">
+    <script state="on">
+      <action>temp0=(maincpu.pb@FFEC26 == 00) AND (maincpu.pw@FFEC28 != 0000)</action>
+      <action condition="(temp0 == 01) AND (maincpu.pb@FFECC0 == 00)">maincpu.pb@FFECC0=01</action>
+      <action condition="(temp0 == 01)">maincpu.pb@FFECCA=00</action>
+      <action condition="(temp0 == 01)">maincpu.pb@FFED4A=04</action>
+      <action condition="(temp0 == 01)">maincpu.pb@FFEC26=20</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@FFE018=05</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@FFC070=30</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Infinite Magic"> <comment>Select the appropriate character you want Infinite Energy for</comment>
+    <parameter>
+      <item value="0x04">Gilius Thunderhead (Green)</item>
+      <item value="0x06">Axe Battler (Blue)</item>
+      <item value="0x09">Tyris Flare (Red)</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@FFE030=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@FFE098=05</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@FFC270=30</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Infinite Magic"> <comment>Select the appropriate character you want Infinite Energy for</comment>
+    <parameter>
+      <item value="0x04">Gilius Thunderhead (Green)</item>
+      <item value="0x06">Axe Battler (Blue)</item>
+      <item value="0x09">Tyris Flare (Red)</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@FFE0B0=param</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

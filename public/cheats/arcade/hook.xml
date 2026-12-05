@@ -1,0 +1,139 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Time">
+    <script state="run">
+      <action>maincpu.pb@E92F0=3C</action>
+      <action>maincpu.pb@E92F4=FE</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@E831E=64</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@E8339=32</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@E856D=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 All Hits Combo">
+    <script state="run">
+      <action>maincpu.pb@E8559=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Easy Special Attack">
+    <script state="run">
+      <action>maincpu.pb@E8559=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@E839E=64</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@E83B9=32</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@E866D=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 All Hits Combo">
+    <script state="run">
+      <action>maincpu.pb@E8659=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Easy Special Attack">
+    <script state="run">
+      <action>maincpu.pb@E8659=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P3 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@E841E=64</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@E8439=32</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@E876D=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 All Hits Combo">
+    <script state="run">
+      <action>maincpu.pb@E8759=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Easy Special Attack">
+    <script state="run">
+      <action>maincpu.pb@E8759=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P4 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@E849E=64</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@E84B9=32</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@E886D=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 All Hits Combo">
+    <script state="run">
+      <action>maincpu.pb@E8859=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Easy Special Attack">
+    <script state="run">
+      <action>maincpu.pb@E8859=01</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

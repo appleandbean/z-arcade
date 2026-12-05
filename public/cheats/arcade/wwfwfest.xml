@@ -1,0 +1,191 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@1C004F=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Time">
+    <script state="run">
+      <action>maincpu.pb@1C16A3=59</action>
+      <action>maincpu.pb@1C16A1=99</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Drain All Energy Now! 1st CPU Character">
+    <script state="on">
+      <action>maincpu.pb@1C0A47=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Drain All Energy Now! 2nd CPU Character">
+    <script state="on">
+      <action>maincpu.pb@1C0B53=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Drain All Energy Now! 3rd CPU Character">
+    <script state="on">
+      <action>maincpu.pb@1C0C5F=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Drain All Energy Now! 4th CPU Character">
+    <script state="on">
+      <action>maincpu.pb@1C0D6B=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Drain All Energy Now! 5th CPU Character">
+    <script state="on">
+      <action>maincpu.pb@1C0E77=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Infinite Energy 1st Character">
+    <script state="run">
+      <action>maincpu.pb@1C0617=6E</action>
+      <action>maincpu.pb@1C061F=6E</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Drain All Energy Now! 1st Character">
+    <script state="on">
+      <action>maincpu.pb@1C0617=00</action>
+      <action>maincpu.pb@1C061F=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select 1st Character"> <comment>Enable this selection cheat as your chosen characters are walking into the ring. If necessary pause the game and select the character you want.</comment>
+    <parameter>
+      <item value="0x00">Hulk Hogan</item>
+      <item value="0x01">Ultimate Warrior</item>
+      <item value="0x02">Jake Roberts</item>
+      <item value="0x03">Big Boss Man</item>
+      <item value="0x04">Hawk</item>
+      <item value="0x05">Animal</item>
+      <item value="0x06">Sgt Slaughter</item>
+      <item value="0x07">Mr. Perfect</item>
+      <item value="0x08">Earthquake</item>
+      <item value="0x09">Ted DiBiase</item>
+      <item value="0x0A">Smash</item>
+      <item value="0x0B">Crush</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@1C0607=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Infinite Energy 2nd Character">
+    <script state="run">
+      <action>maincpu.pb@1C0723=6E</action>
+      <action>maincpu.pb@1C072B=6E</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Drain All Energy Now! 2nd Character">
+    <script state="on">
+      <action>maincpu.pb@1C0723=00</action>
+      <action>maincpu.pb@1C072B=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select 2nd Character"> <comment>Enable this selection cheat as your chosen characters are walking into the ring. If necessary pause the game and select the character you want.</comment>
+    <parameter>
+      <item value="0x00">Hulk Hogan</item>
+      <item value="0x01">Ultimate Warrior</item>
+      <item value="0x02">Jake Roberts</item>
+      <item value="0x03">Big Boss Man</item>
+      <item value="0x04">Hawk</item>
+      <item value="0x05">Animal</item>
+      <item value="0x06">Sgt Slaughter</item>
+      <item value="0x07">Mr. Perfect</item>
+      <item value="0x08">Earthquake</item>
+      <item value="0x09">Ted DiBiase</item>
+      <item value="0x0A">Smash</item>
+      <item value="0x0B">Crush</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@1C0713=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Infinite Energy 3rd Character">
+    <script state="run">
+      <action>maincpu.pb@1C082F=6E</action>
+      <action>maincpu.pb@1C0837=6E</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Drain All Energy Now! 3rd Character">
+    <script state="on">
+      <action>maincpu.pb@1C082F=00</action>
+      <action>maincpu.pb@1C0837=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select 3rd Character"> <comment>Enable this selection cheat as your chosen characters are walking into the ring. If necessary pause the game and select the character you want.</comment>
+    <parameter>
+      <item value="0x00">Hulk Hogan</item>
+      <item value="0x01">Ultimate Warrior</item>
+      <item value="0x02">Jake Roberts</item>
+      <item value="0x03">Big Boss Man</item>
+      <item value="0x04">Hawk</item>
+      <item value="0x05">Animal</item>
+      <item value="0x06">Sgt Slaughter</item>
+      <item value="0x07">Mr. Perfect</item>
+      <item value="0x08">Earthquake</item>
+      <item value="0x09">Ted DiBiase</item>
+      <item value="0x0A">Smash</item>
+      <item value="0x0B">Crush</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@1C081F=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Infinite Energy 4th Character">
+    <script state="run">
+      <action>maincpu.pb@1C093B=6E</action>
+      <action>maincpu.pb@1C0942=6E</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Drain All Energy Now! 4th Character">
+    <script state="on">
+      <action>maincpu.pb@1C093B=00</action>
+      <action>maincpu.pb@1C0942=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select 4th Character"> <comment>Enable this selection cheat as your chosen characters are walking into the ring. If necessary pause the game and select the character you want.</comment>
+    <parameter>
+      <item value="0x00">Hulk Hogan</item>
+      <item value="0x01">Ultimate Warrior</item>
+      <item value="0x02">Jake Roberts</item>
+      <item value="0x03">Big Boss Man</item>
+      <item value="0x04">Hawk</item>
+      <item value="0x05">Animal</item>
+      <item value="0x06">Sgt Slaughter</item>
+      <item value="0x07">Mr. Perfect</item>
+      <item value="0x08">Earthquake</item>
+      <item value="0x09">Ted DiBiase</item>
+      <item value="0x0A">Smash</item>
+      <item value="0x0B">Crush</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@1C092B=param</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

@@ -1,0 +1,225 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Time">
+    <script state="run">
+      <action>maincpu.pb@FF81B2=3B</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Boss Time">
+    <script state="run">
+      <action>maincpu.pb@FF81DE=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Hit Anywhere (Both Players)"> <comment>Excludes throws. Disables boss ability to block player attacks. Does not work on bonus levels.</comment>
+    <script state="run">
+      <action>maincpu.ow@007F72=605E, maincpu.ow@0086F8=600C, maincpu.ow@0088C2=4E71, maincpu.ow@0088C8=4E71</action> <!-- This ROM cheat was made by Abystus -->
+      <action>maincpu.ow@0088DC=4E71, maincpu.ow@0088FE=4E71, maincpu.ow@00891A=6002, maincpu.ow@008940=6002</action>
+      <action>maincpu.ow@008948=6002, maincpu.ow@008960=6002, maincpu.ow@009176=600C, maincpu.ow@0093D6=6002</action>
+      <action>maincpu.ow@0093E8=6002, maincpu.ow@00940C=6002, maincpu.ow@00942A=6002, maincpu.ow@0097C2=4E71</action>
+      <action>maincpu.ow@00981C=6002, maincpu.ow@009840=6002, maincpu.ow@009856=6002, maincpu.ow@00999A=6006</action>
+      <action>maincpu.ow@009AC0=6002, maincpu.ow@009AD2=6002, maincpu.ow@009AF6=6002, maincpu.ow@009B14=6002</action>
+    </script>
+    <script state="off">
+      <action>maincpu.ow@007F72=6B00, maincpu.ow@0086F8=6F18, maincpu.ow@0088C2=67D2, maincpu.ow@0088C8=6604</action>
+      <action>maincpu.ow@0088DC=62B8, maincpu.ow@0088FE=6296, maincpu.ow@00891A=6200, maincpu.ow@008940=6700</action>
+      <action>maincpu.ow@008948=6700, maincpu.ow@008960=6200, maincpu.ow@009176=6F18, maincpu.ow@0093D6=6700</action>
+      <action>maincpu.ow@0093E8=6200, maincpu.ow@00940C=6200, maincpu.ow@00942A=6200, maincpu.ow@0097C2=6F0C</action>
+      <action>maincpu.ow@00981C=6700, maincpu.ow@009840=6200, maincpu.ow@009856=6200, maincpu.ow@00999A=6F12</action>
+      <action>maincpu.ow@009AC0=6700, maincpu.ow@009AD2=6200, maincpu.ow@009AF6=6200, maincpu.ow@009B14=6200</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Kill all Enemies on this Level Now!">
+    <script state="on">
+      <action>maincpu.pb@FF8199=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Kill all On-Screen Enemies Now!">
+    <script state="on">
+      <action>maincpu.pb@FFD1DE=FF</action>
+      <action>maincpu.pb@FFD0FE=FF</action>
+      <action>maincpu.pb@FFD01E=FF</action>
+      <action>maincpu.pb@FFCF3E=FF</action>
+      <action>maincpu.pb@FFCE5E=FF</action>
+      <action>maincpu.pb@FFCD7E=FF</action>
+      <action>maincpu.pb@FFCC9E=FF</action>
+      <action>maincpu.pb@FFCBBE=FF</action>
+      <action>maincpu.pb@FFCADE=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Enemy Count">
+    <script state="run">
+      <action>maincpu.pb@FF81AD=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@FF62F7=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@FF7F9B=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@FFBE9F=68</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@FFBED5=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always have Horse"> <comment>DO NOT have these cheats active before the player has been chosen (ie, don't set the cheats for P3 before P3 is playing, or the game will crash</comment>
+    <script state="run">
+      <action>maincpu.pb@FFBE7F=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always have Horse with Invincibility">
+    <script state="run">
+      <action>maincpu.pb@FFBE45=00</action>
+      <action>maincpu.pb@FFBE7E=00</action>
+      <action>maincpu.pb@FFBE7F=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always Have Kusanagi Sword">
+    <script state="run">
+      <action>maincpu.pb@FFAF1C=81</action>
+      <action>maincpu.pb@FFAF1D=01</action>
+      <action>maincpu.pb@FFAF20=14</action>
+      <action>maincpu.pb@FFAF3D=00</action>
+      <action>maincpu.pb@FFAF3F=04</action>
+      <action>maincpu.pb@FFAF64=00</action>
+      <action>maincpu.pb@FFAF65=00</action>
+      <action>maincpu.pb@FFAF66=00</action>
+      <action>maincpu.pb@FFAF67=00</action>
+      <action>maincpu.pb@FFAF68=00</action>
+      <action>maincpu.pb@FFAFA8=BE</action>
+      <action>maincpu.pb@FFAFA9=1C</action>
+      <action>maincpu.pb@FFBEA8=AF</action>
+      <action>maincpu.pb@FFBEA9=1C</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Punch Only Combo">
+    <script state="run">
+      <action>maincpu.pb@FFBECA=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Finish Only">
+    <script state="run">
+      <action>maincpu.pb@FFBECA=01</action>
+      <action>maincpu.pb@FFBEC9=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always Command ON"> <comment>CHOU-HI Only</comment>
+    <script state="run">
+      <action>maincpu.pb@FFBEDD=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Quick Bow Motion"> <comment>KOU-CHUU Only</comment>
+    <script state="run">
+      <action>maincpu.pb@FFBECF=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@FF6307=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@FF7F9C=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@FFBF7F=68</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@FFBFB5=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always have Horse"> <comment>DO NOT have these cheats active before the player has been chosen (ie, don't set the cheats for P3 before P3 is playing, or the game will crash</comment>
+    <script state="run">
+      <action>maincpu.pb@FFBF5F=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always have Horse with Invincibility">
+    <script state="run">
+      <action>maincpu.pb@FFBF25=00</action>
+      <action>maincpu.pb@FFBF5E=00</action>
+      <action>maincpu.pb@FFBF5F=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P3 Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@FF6317=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@FF7F9D=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@FFC05F=68</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@FFC095=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Always have Horse"> <comment>DO NOT have these cheats active before the player has been chosen (ie, don't set the cheats for P3 before P3 is playing, or the game will crash</comment>
+    <script state="run">
+      <action>maincpu.pb@FFC03F=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Always have Horse with Invincibility">
+    <script state="run">
+      <action>maincpu.pb@FFC005=00</action>
+      <action>maincpu.pb@FFC03E=00</action>
+      <action>maincpu.pb@FFC03F=01</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

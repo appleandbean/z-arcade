@@ -1,0 +1,150 @@
+<mamecheat version="1">
+
+  <cheat desc="P1 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@107869=28</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@1078C5=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Ammo">
+    <script state="run">
+      <action>maincpu.pb@107845=06</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Weapon Now!"> <comment>Use with invincibility enabled and a weapon must be in use at the time.</comment>
+    <parameter>
+      <item value="0x00">No Weapon</item>
+      <item value="0x01">Knife</item>
+      <item value="0x02">Revolver</item>
+      <item value="0x03">Whip</item>
+      <item value="0x05">Assault Rifle</item>
+      <item value="0x06">Rocket Launcher</item>
+      <item value="0x07">Grenade</item>
+      <item value="0x08">Crow Bar</item>
+      <item value="0x09">Sword</item>
+    </parameter>
+    <script state="change">
+      <action>maincpu.pb@1078BB=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@107969=28</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@1079C5=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Ammo">
+    <script state="run">
+      <action>maincpu.pb@107945=06</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Weapon Now!"> <comment>Use with invincibility enabled and a weapon must be in use at the time.</comment>
+    <parameter>
+      <item value="0x00">No Weapon</item>
+      <item value="0x01">Knife</item>
+      <item value="0x02">Revolver</item>
+      <item value="0x03">Whip</item>
+      <item value="0x05">Assault Rifle</item>
+      <item value="0x06">Rocket Launcher</item>
+      <item value="0x07">Grenade</item>
+      <item value="0x08">Crow Bar</item>
+      <item value="0x09">Sword</item>
+    </parameter>
+    <script state="change">
+      <action>maincpu.pb@1079BB=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P3 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@107A69=28</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@107AC5=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Ammo">
+    <script state="run">
+      <action>maincpu.pb@107A45=06</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Select Weapon Now!"> <comment>Use with invincibility enabled and a weapon must be in use at the time.</comment>
+    <parameter>
+      <item value="0x00">No Weapon</item>
+      <item value="0x01">Knife</item>
+      <item value="0x02">Revolver</item>
+      <item value="0x03">Whip</item>
+      <item value="0x05">Assault Rifle</item>
+      <item value="0x06">Rocket Launcher</item>
+      <item value="0x07">Grenade</item>
+      <item value="0x08">Crow Bar</item>
+      <item value="0x09">Sword</item>
+    </parameter>
+    <script state="change">
+      <action>maincpu.pb@107ABB=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P4 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@107B69=28</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@107BC5=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Ammo">
+    <script state="run">
+      <action>maincpu.pb@107B45=06</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Select Weapon Now!"> <comment>Use with invincibility enabled and a weapon must be in use at the time.</comment>
+    <parameter>
+      <item value="0x00">No Weapon</item>
+      <item value="0x01">Knife</item>
+      <item value="0x02">Revolver</item>
+      <item value="0x03">Whip</item>
+      <item value="0x05">Assault Rifle</item>
+      <item value="0x06">Rocket Launcher</item>
+      <item value="0x07">Grenade</item>
+      <item value="0x08">Crow Bar</item>
+      <item value="0x09">Sword</item>
+    </parameter>
+    <script state="change">
+      <action>maincpu.pb@107BBB=param</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

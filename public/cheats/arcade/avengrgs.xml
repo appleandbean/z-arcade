@@ -1,0 +1,156 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@1088A1=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Time">
+    <script state="run">
+      <action>maincpu.pb@1084C9=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Finish this Round Now!"> <comment>Disable Infinite Time before activating this cheat</comment>
+    <script state="on">
+      <action>maincpu.pb@1084C9=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Hit Anywhere"> <comment>Enable before match or it will not work.</comment>
+    <script state="run">
+      <action>maincpu.ow@0001A734=0009</action><!-- This ROM cheat was made by Abystus -->
+      <action>maincpu.ow@0001A744=0009</action>
+      <action>maincpu.ow@0001B27C=0009</action>
+    </script>
+    <script state="off">
+      <action>maincpu.ow@0001A734=8910</action>
+      <action>maincpu.ow@0001A744=8908</action>
+      <action>maincpu.ow@0001B27C=8D03</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@108DCC=01</action>
+      <action>maincpu.pb@108DCD=4E</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Drain All Energy Now!">
+    <script state="on">
+      <action>maincpu.pb@108DCC=00</action>
+      <action>maincpu.pb@108DCD=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@108F7C=01</action>
+      <action>maincpu.pb@108F7D=4E</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Drain All Energy Now!">
+    <script state="on">
+      <action>maincpu.pb@108F7C=00</action>
+      <action>maincpu.pb@108F7D=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+  <cheat desc="VS MODE CHEATS"/>
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Always have Wins = 0 [VS MODE]">
+    <script state="run">
+      <action>maincpu.pb@108DD7=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always have Wins = 2 [VS MODE]"> <comment>As long as P2 wins LT 2 then P1 wins the the battle automatically at the end of round</comment>
+    <script state="run">
+      <action>maincpu.pb@108DD7=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Set Wins = 0 Now! [VS MODE]">
+    <script state="on">
+      <action>maincpu.pb@108DD7=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Set Wins = 1 Now! [VS MODE]">
+    <script state="on">
+      <action>maincpu.pb@108DD7=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Set Wins = 2 Now! [VS MODE]"> <comment>As long as P2 wins LT 2 then P1 wins the battle automatically at the end of round</comment>
+    <script state="on">
+      <action>maincpu.pb@108DD7=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Always have Wins = 0 [VS MODE]">
+    <script state="run">
+      <action>maincpu.pb@108F87=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always have Wins = 2 [VS MODE]"> <comment>As long as P1 wins LT 2 then P2 wins the the battle automatically at the end of round</comment>
+    <script state="run">
+      <action>maincpu.pb@108F87=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Set Wins = 0 Now! [VS MODE]">
+    <script state="on">
+      <action>maincpu.pb@108F87=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Set Wins = 1 Now! [VS MODE]">
+    <script state="on">
+      <action>maincpu.pb@108F87=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Set Wins = 2 Now! [VS MODE]"> <comment>As long as P1 wins LT 2 then P2 wins the battle automatically at the end of round</comment>
+    <script state="on">
+      <action>maincpu.pb@108F87=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+  <cheat desc="STORY MODE CHEATS"/>
+  <cheat desc=" "/>
+
+  <cheat desc="Drain All Enemy Energy Now! [STORY MODE]">
+    <script state="on">
+      <action>maincpu.pb@10912C=00</action>
+      <action>maincpu.pb@10912D=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Lives [STORY MODE]">
+    <script state="run">
+      <action>maincpu.pb@108DD8=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Lives [STORY MODE]">
+    <script state="run">
+      <action>maincpu.pb@108F88=09</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

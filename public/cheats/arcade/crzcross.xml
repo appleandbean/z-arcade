@@ -1,0 +1,28 @@
+<mamecheat version="1">
+
+  <cheat desc="P1 Never Get Attacked">
+    <script state="run">
+      <action>maincpu.pb@C05EFC=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Attack Opponent With 24 Now!">
+    <script state="on">
+      <action>maincpu.pb@C05EFE=18</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Never Get Attacked">
+    <script state="run">
+      <action>maincpu.pb@C05EFE=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Attack Opponent With 24 Now!">
+    <script state="on">
+      <action>maincpu.pb@C05EFC=18</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

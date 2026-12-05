@@ -1,0 +1,442 @@
+<mamecheat version="1">
+
+  <cheat desc="Hit Anywhere">
+    <script state="on">
+      <action>temp0 =maincpu.ow@042750</action>
+      <action>temp1 =maincpu.ow@042788</action>
+      <action>temp2 =maincpu.ow@0427AC</action>
+    </script>
+    <script state="run">
+      <action>maincpu.ow@042750=6002</action> <!-- This ROM cheat was made by nolberto82 -->
+      <action>maincpu.ow@042788=6002</action>
+      <action>maincpu.ow@0427AC=6002</action>
+    </script>
+    <script state="off">
+      <action>maincpu.ow@042750=temp0 </action>
+      <action>maincpu.ow@042788=temp1 </action>
+      <action>maincpu.ow@0427AC=temp2 </action>
+    </script>
+  </cheat>
+
+  <cheat desc="One Hit Kills">
+    <script state="on">
+      <action>temp0 =maincpu.ow@04282C</action>
+    </script>
+    <script state="run">
+      <action>maincpu.ow@04282C=4268</action> <!-- This ROM cheat was made by pasky13 -->
+    </script>
+    <script state="off">
+      <action>maincpu.ow@04282C=temp0 </action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+  <cheat desc="Note there are different cheats for different characters."/>
+  <cheat desc="Cheats with 'ALL' work for ALL characters for that Player"/>
+  <cheat desc="You MUST pick up the weapon before you can use it!!"/>
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Energy 'ALL'">
+    <script state="run">
+      <action>maincpu.pb@FF8719=A0</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Gold 'ALL'">
+    <script state="run">
+      <action>maincpu.pb@FF874E=09</action>
+      <action>maincpu.pb@FF874F=99</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Dagger 'ALL'">
+    <script state="run">
+      <action>maincpu.pb@FF84A8=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Hammer 'ALL'">
+    <script state="run">
+      <action>maincpu.pb@FF84A9=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Arrows 'ALL'">
+    <script state="run">
+      <action>maincpu.pb@FF84AA=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Oil 'ALL'">
+    <script state="run">
+      <action>maincpu.pb@FF84AB=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Ring MM 'ALL'">
+    <script state="run">
+      <action>maincpu.pb@FF84AC=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Ring FB 'ALL'">
+    <script state="run">
+      <action>maincpu.pb@FF84AE=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Ring LB 'ALL'">
+    <script state="run">
+      <action>maincpu.pb@FF84AF=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Ring CL 'ALL'">
+    <script state="run">
+      <action>maincpu.pb@FF84B1=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Magic Missile 'ELF'">
+    <script state="run">
+      <action>maincpu.pb@FF84B8=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Invisibility 'ELF'">
+    <script state="run">
+      <action>maincpu.pb@FF84B9=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Fireball 'ELF'">
+    <script state="run">
+      <action>maincpu.pb@FF84BA=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Hold Person 'CLERIC'">
+    <script state="run">
+      <action>maincpu.pb@FF84B4=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Cont. Light 'CLERIC'">
+    <script state="run">
+      <action>maincpu.pb@FF84B5=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Striking 'CLERIC'">
+    <script state="run">
+      <action>maincpu.pb@FF84BF=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@FF8819=A0</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Gold">
+    <script state="run">
+      <action>maincpu.pb@FF884E=09</action>
+      <action>maincpu.pb@FF884F=99</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Dagger">
+    <script state="run">
+      <action>maincpu.pb@FF84E8=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Hammer">
+    <script state="run">
+      <action>maincpu.pb@FF84E9=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Arrows">
+    <script state="run">
+      <action>maincpu.pb@FF84EA=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Oil">
+    <script state="run">
+      <action>maincpu.pb@FF84EB=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Ring MM 'ALL'">
+    <script state="run">
+      <action>maincpu.pb@FF84EC=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Ring FB 'ALL'">
+    <script state="run">
+      <action>maincpu.pb@FF84EE=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Ring LB 'ALL'">
+    <script state="run">
+      <action>maincpu.pb@FF84EF=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Ring CL 'ALL'">
+    <script state="run">
+      <action>maincpu.pb@FF84F1=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Magic Missile 'ELF'">
+    <script state="run">
+      <action>maincpu.pb@FF84F8=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Invisibility 'ELF'">
+    <script state="run">
+      <action>maincpu.pb@FF84F9=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Fireball 'ELF'">
+    <script state="run">
+      <action>maincpu.pb@FF84FA=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Hold Person 'CLERIC'">
+    <script state="run">
+      <action>maincpu.pb@FF84F4=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Cont. Light 'CLERIC'">
+    <script state="run">
+      <action>maincpu.pb@FF84F5=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Striking 'CLERIC'">
+    <script state="run">
+      <action>maincpu.pb@FF84FF=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P3 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@FF8919=A0</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Gold">
+    <script state="run">
+      <action>maincpu.pb@FF894E=09</action>
+      <action>maincpu.pb@FF894F=99</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Dagger">
+    <script state="run">
+      <action>maincpu.pb@FF8528=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Hammer">
+    <script state="run">
+      <action>maincpu.pb@FF8529=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Arrows">
+    <script state="run">
+      <action>maincpu.pb@FF852A=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Oil">
+    <script state="run">
+      <action>maincpu.pb@FF852B=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Ring MM 'ALL'">
+    <script state="run">
+      <action>maincpu.pb@FF852C=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Ring FB 'ALL'">
+    <script state="run">
+      <action>maincpu.pb@FF852E=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Ring LB 'ALL'">
+    <script state="run">
+      <action>maincpu.pb@FF852F=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Ring CL 'ALL'">
+    <script state="run">
+      <action>maincpu.pb@FF8531=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Magic Missile 'ELF'">
+    <script state="run">
+      <action>maincpu.pb@FF8538=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Invisibility 'ELF'">
+    <script state="run">
+      <action>maincpu.pb@FF8539=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Fireball 'ELF'">
+    <script state="run">
+      <action>maincpu.pb@FF853A=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Hold Person 'CLERIC'">
+    <script state="run">
+      <action>maincpu.pb@FF8534=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Cont. Light 'CLERIC'">
+    <script state="run">
+      <action>maincpu.pb@FF8535=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Striking 'CLERIC'">
+    <script state="run">
+      <action>maincpu.pb@FF853F=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P4 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@FF8A19=A0</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Gold">
+    <script state="run">
+      <action>maincpu.pb@FF8A4E=09</action>
+      <action>maincpu.pb@FF8A4F=99</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Dagger">
+    <script state="run">
+      <action>maincpu.pb@FF8568=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Hammer">
+    <script state="run">
+      <action>maincpu.pb@FF8569=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Arrows">
+    <script state="run">
+      <action>maincpu.pb@FF856A=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Oil">
+    <script state="run">
+      <action>maincpu.pb@FF856B=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Ring MM 'ALL'">
+    <script state="run">
+      <action>maincpu.pb@FF856C=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Ring FB 'ALL'">
+    <script state="run">
+      <action>maincpu.pb@FF856E=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Ring LB 'ALL'">
+    <script state="run">
+      <action>maincpu.pb@FF856F=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Ring CL 'ALL'">
+    <script state="run">
+      <action>maincpu.pb@FF8571=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Magic Missile 'ELF'">
+    <script state="run">
+      <action>maincpu.pb@FF8578=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Invisibility 'ELF'">
+    <script state="run">
+      <action>maincpu.pb@FF8579=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Fireball 'ELF'">
+    <script state="run">
+      <action>maincpu.pb@FF857A=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Hold Person 'CLERIC'">
+    <script state="run">
+      <action>maincpu.pb@FF8574=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Cont. Light 'CLERIC'">
+    <script state="run">
+      <action>maincpu.pb@FF8575=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Striking 'CLERIC'">
+    <script state="run">
+      <action>maincpu.pb@FF857F=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="No Background Music">
+    <script state="run">
+      <action>audiocpu.pw@F018=0000</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

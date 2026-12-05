@@ -1,0 +1,238 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@10FD=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Select Perm. Next Top Left Tile">
+    <parameter>
+      <item value="0x00">Empty</item>
+      <item value="0x02">Arrow</item>
+      <item value="0x04">Star</item>
+      <item value="0x06">Block</item>
+      <item value="0x08">P Cosmo</item>
+      <item value="0x0A">G Cosmo</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@4B92=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Perm. Next Bottom Left Tile">
+    <parameter>
+      <item value="0x00">Empty</item>
+      <item value="0x02">Arrow</item>
+      <item value="0x04">Star</item>
+      <item value="0x06">Block</item>
+      <item value="0x08">P Cosmo</item>
+      <item value="0x0A">G Cosmo</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@4B93=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Perm. Next Bottom Right Tile">
+    <parameter>
+      <item value="0x00">Empty</item>
+      <item value="0x02">Arrow</item>
+      <item value="0x04">Star</item>
+      <item value="0x06">Block</item>
+      <item value="0x08">P Cosmo</item>
+      <item value="0x0A">G Cosmo</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@4B94=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Perm. Next Top Right Tile">
+    <parameter>
+      <item value="0x00">Empty</item>
+      <item value="0x02">Arrow</item>
+      <item value="0x04">Star</item>
+      <item value="0x06">Block</item>
+      <item value="0x08">P Cosmo</item>
+      <item value="0x0A">G Cosmo</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@4B95=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Temp. Next Top Left Tile">
+    <parameter>
+      <item value="0x00">Empty</item>
+      <item value="0x02">Arrow</item>
+      <item value="0x04">Star</item>
+      <item value="0x06">Block</item>
+      <item value="0x08">P Cosmo</item>
+      <item value="0x0A">G Cosmo</item>
+    </parameter>
+    <script state="change">
+      <action>maincpu.pb@4B92=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Temp. Next Bottom Left Tile">
+    <parameter>
+      <item value="0x00">Empty</item>
+      <item value="0x02">Arrow</item>
+      <item value="0x04">Star</item>
+      <item value="0x06">Block</item>
+      <item value="0x08">P Cosmo</item>
+      <item value="0x0A">G Cosmo</item>
+    </parameter>
+    <script state="change">
+      <action>maincpu.pb@4B93=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Temp. Next Bottom Right Tile">
+    <parameter>
+      <item value="0x00">Empty</item>
+      <item value="0x02">Arrow</item>
+      <item value="0x04">Star</item>
+      <item value="0x06">Block</item>
+      <item value="0x08">P Cosmo</item>
+      <item value="0x0A">G Cosmo</item>
+    </parameter>
+    <script state="change">
+      <action>maincpu.pb@4B94=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Temp. Next Top Right Tile">
+    <parameter>
+      <item value="0x00">Empty</item>
+      <item value="0x02">Arrow</item>
+      <item value="0x04">Star</item>
+      <item value="0x06">Block</item>
+      <item value="0x08">P Cosmo</item>
+      <item value="0x0A">G Cosmo</item>
+    </parameter>
+    <script state="change">
+      <action>maincpu.pb@4B95=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Select Perm. Next Top Left Tile">
+    <parameter>
+      <item value="0x00">Empty</item>
+      <item value="0x02">Arrow</item>
+      <item value="0x04">Star</item>
+      <item value="0x06">Block</item>
+      <item value="0x08">P Cosmo</item>
+      <item value="0x0A">G Cosmo</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@5D9E=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Perm. Next Bottom Left Tile">
+    <parameter>
+      <item value="0x00">Empty</item>
+      <item value="0x02">Arrow</item>
+      <item value="0x04">Star</item>
+      <item value="0x06">Block</item>
+      <item value="0x08">P Cosmo</item>
+      <item value="0x0A">G Cosmo</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@5D9F=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Perm. Next Bottom Right Tile">
+    <parameter>
+      <item value="0x00">Empty</item>
+      <item value="0x02">Arrow</item>
+      <item value="0x04">Star</item>
+      <item value="0x06">Block</item>
+      <item value="0x08">P Cosmo</item>
+      <item value="0x0A">G Cosmo</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@5DA0=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Perm. Next Top Right Tile">
+    <parameter>
+      <item value="0x00">Empty</item>
+      <item value="0x02">Arrow</item>
+      <item value="0x04">Star</item>
+      <item value="0x06">Block</item>
+      <item value="0x08">P Cosmo</item>
+      <item value="0x0A">G Cosmo</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@5DA1=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Temp. Next Top Left Tile">
+    <parameter>
+      <item value="0x00">Empty</item>
+      <item value="0x02">Arrow</item>
+      <item value="0x04">Star</item>
+      <item value="0x06">Block</item>
+      <item value="0x08">P Cosmo</item>
+      <item value="0x0A">G Cosmo</item>
+    </parameter>
+    <script state="change">
+      <action>maincpu.pb@5D9E=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Temp. Next Bottom Left Tile">
+    <parameter>
+      <item value="0x00">Empty</item>
+      <item value="0x02">Arrow</item>
+      <item value="0x04">Star</item>
+      <item value="0x06">Block</item>
+      <item value="0x08">P Cosmo</item>
+      <item value="0x0A">G Cosmo</item>
+    </parameter>
+    <script state="change">
+      <action>maincpu.pb@5D9F=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Temp. Next Bottom Right Tile">
+    <parameter>
+      <item value="0x00">Empty</item>
+      <item value="0x02">Arrow</item>
+      <item value="0x04">Star</item>
+      <item value="0x06">Block</item>
+      <item value="0x08">P Cosmo</item>
+      <item value="0x0A">G Cosmo</item>
+    </parameter>
+    <script state="change">
+      <action>maincpu.pb@5DA0=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Temp. Next Top Right Tile">
+    <parameter>
+      <item value="0x00">Empty</item>
+      <item value="0x02">Arrow</item>
+      <item value="0x04">Star</item>
+      <item value="0x06">Block</item>
+      <item value="0x08">P Cosmo</item>
+      <item value="0x0A">G Cosmo</item>
+    </parameter>
+    <script state="change">
+      <action>maincpu.pb@5DA1=param</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

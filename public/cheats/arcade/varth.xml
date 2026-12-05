@@ -1,0 +1,172 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@FF82AB=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Starting Stage">
+    <parameter min="1" max="29" step="1"/>
+    <script state="run">
+      <action condition="(maincpu.pb@FF8501==00)">maincpu.pb@FF8501=(param-1)</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@FF83A4=99</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Bombs">
+    <script state="run">
+      <action>maincpu.pb@FF83B3=05</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@FF8323=F0</action>
+      <action>maincpu.pb@FF8300=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always Maximum Fire Power">
+    <script state="run">
+      <action>maincpu.pb@FF83B1=07</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Weapon">
+    <parameter>
+      <item value="0x00">Normal</item>
+      <item value="0x02">3-way</item>
+      <item value="0x04">Laser</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@FF83B2=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always have the H missiles"> <comment>Get the pods first</comment>
+    <script state="run">
+      <action>maincpu.pb@FF83B8=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always have the M missiles"> <comment>Get the pods first</comment>
+    <script state="run">
+      <action>maincpu.pb@FF83B8=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always have the N missiles"> <comment>Get the pods first</comment>
+    <script state="run">
+      <action>maincpu.pb@FF83B8=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Get the H missiles Now!"> <comment>Get the pods first</comment>
+    <script state="on">
+      <action>maincpu.pb@FF83B8=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Get the M missiles Now!"> <comment>Get the pods first</comment>
+    <script state="on">
+      <action>maincpu.pb@FF83B8=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Get the N missiles Now!"> <comment>Get the pods first</comment>
+    <script state="on">
+      <action>maincpu.pb@FF83B8=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@FF84A4=99</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Bombs">
+    <script state="run">
+      <action>maincpu.pb@FF84B3=05</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@FF8423=F0</action>
+      <action>maincpu.pb@FF8400=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always Maximum Fire Power">
+    <script state="run">
+      <action>maincpu.pb@FF84B1=07</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Weapon">
+    <parameter>
+      <item value="0x00">Normal</item>
+      <item value="0x02">3-way</item>
+      <item value="0x04">Laser</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@FF84B2=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always have the H missiles"> <comment>Get the pods first</comment>
+    <script state="run">
+      <action>maincpu.pb@FF84B8=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always have the M missiles"> <comment>Get the pods first</comment>
+    <script state="run">
+      <action>maincpu.pb@FF84B8=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always have the N missiles"> <comment>Get the pods first</comment>
+    <script state="run">
+      <action>maincpu.pb@FF84B8=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Get the H missiles Now!"> <comment>Get the pods first</comment>
+    <script state="on">
+      <action>maincpu.pb@FF84B8=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Get the M missiles Now!"> <comment>Get the pods first</comment>
+    <script state="on">
+      <action>maincpu.pb@FF84B8=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Get the N missiles Now!"> <comment>Get the pods first</comment>
+    <script state="on">
+      <action>maincpu.pb@FF84B8=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Sound Test">
+    <parameter min="1" max="255" step="1"/>
+    <script state="change">
+      <action>maincpu.pb@800181=param</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

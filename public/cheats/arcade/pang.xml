@@ -1,0 +1,113 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Time">
+    <script state="run">
+      <action condition="maincpu.pb@E01C!=00">maincpu.pw@E01A=0999</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Invincibility">
+    <script state="run">
+      <action condition="maincpu.ob@94E3==C2">maincpu.ob@94E3=C3</action>
+    </script>
+    <script state="off">
+      <action condition="maincpu.ob@94E3==C3">maincpu.ob@94E3=C2</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Stop the Bubbles Now!">
+    <script state="on">
+      <action>maincpu.pb@E027=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Restart the Bubbles Now!">
+    <script state="on">
+      <action>maincpu.pb@E027=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Finish this Level Now!">
+    <script state="on">
+      <action>maincpu.pb@E01C=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Goto Last level on completion">
+    <script state="on">
+      <action>maincpu.pb@E018=10</action>
+      <action>maincpu.pb@E019=30</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Goto Last level on death">
+    <script state="on">
+      <action>maincpu.pb@E018=10</action>
+      <action>maincpu.pb@E019=31</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@E230=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always Have Protection">
+    <script state="run">
+      <action>maincpu.pb@E228=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Weapon">
+    <parameter>
+      <item value="0x0000">Normal</item>
+      <item value="0xE229">Double</item>
+      <item value="0xE22C">Machine Gun</item>
+      <item value="0xE244">Blocker</item>
+      <item value="0x0001">Double Blocker</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@E229=00</action>
+      <action>maincpu.pb@E22C=00</action>
+      <action>maincpu.pb@E244=00</action>
+      <action condition="param GT 1">maincpu.pb@param=01</action>
+      <action condition="param==0001">maincpu.pb@E229=01, maincpu.pb@E244=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@E2B0=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always Have Protection">
+    <script state="run">
+      <action>maincpu.pb@E2A8=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Weapon">
+    <parameter>
+      <item value="0x0000">Normal</item>
+      <item value="0xE2A9">Double</item>
+      <item value="0xE2AC">Machine Gun</item>
+      <item value="0xE2C4">Blocker</item>
+      <item value="0x0001">Double Blocker</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@E2A9=00</action>
+      <action>maincpu.pb@E2AC=00</action>
+      <action>maincpu.pb@E2C4=00</action>
+      <action condition="param GT 1">maincpu.pb@param=01</action>
+      <action condition="param==0001">maincpu.pb@E2A9=01, maincpu.pb@E2C4=01</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

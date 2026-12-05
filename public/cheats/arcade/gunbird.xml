@@ -1,0 +1,54 @@
+<mamecheat version="1">
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@FE0329=05</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Bombs">
+    <script state="run">
+      <action>maincpu.pb@FE032D=06</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Maximum Power">
+    <script state="run">
+      <action>maincpu.pb@FE032F=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Invincibility"> <comment>Sprite Flickers</comment>
+    <script state="run">
+      <action>maincpu.pb@FE0347=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@FE03A9=05</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Bombs">
+    <script state="run">
+      <action>maincpu.pb@FE03AD=06</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Maximum Power">
+    <script state="run">
+      <action>maincpu.pb@FE03AF=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@FE03C7=02</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

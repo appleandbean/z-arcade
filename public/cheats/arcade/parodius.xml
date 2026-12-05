@@ -1,0 +1,117 @@
+<mamecheat version="1">
+
+  <cheat desc="Invincibility">
+    <script state="on">
+      <action>temp0 =maincpu.mb@40282</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mb@40282=8F</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mb@40282=temp0 </action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Current Cursor Position">
+    <parameter>
+      <item value="0x01">Speed</item>
+      <item value="0x02">Missile</item>
+      <item value="0x03">Double</item>
+      <item value="0x04">Laser</item>
+      <item value="0x05">Option</item>
+      <item value="0x06">'?'</item>
+      <item value="0x07">Shield</item>
+    </parameter>
+    <script state="change">
+      <action>maincpu.pb@01893=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Weapon">
+    <parameter>
+      <item value="0x01">Missile</item>
+      <item value="0x02">Laser</item>
+    </parameter>
+    <script state="run">
+      <action condition="(param==01)">maincpu.pb@01891=01|(maincpu.pb@01891 BAND ~01)</action>
+      <action condition="(param==01)">maincpu.pb@018A0=01|(maincpu.pb@018A0 BAND ~01)</action>
+      <action condition="(param==02)">maincpu.pb@01891=01|(maincpu.pb@01891 BAND ~09)</action>
+      <action condition="(param==02)">maincpu.pb@018A0=04|(maincpu.pb@018A0 BAND ~07)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Speed">
+    <parameter>
+      <item value="0x01">Speed 1</item>
+      <item value="0x02">Speed 2</item>
+      <item value="0x03">Speed 3</item>
+      <item value="0x04">Speed 4</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@01894=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Bellpower"> <comment>Use the Missile button to activate the Bell power as many times as you want. (The Red Bellpower in Sexy Parodius is called the KIKU Beam.)</comment>
+    <parameter>
+      <item value="0x8901">Blue</item>
+      <item value="0x0701">Red</item>
+      <item value="0x0B01">Green</item>
+      <item value="0x0501">White</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pw@018AC=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@01867=10</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@01868=10</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Can't shoot Now!"> <comment>As with Green Bell but small</comment>
+    <script state="on">
+      <action>maincpu.pb@018B0=C0</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Reset 'Can't shoot' Now!">
+    <script state="on">
+      <action>maincpu.pb@018B0=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Show 'Option' counter">
+    <script state="run">
+      <output format="%02X">
+        <argument>maincpu.pb@(0189F)</argument>
+      </output>
+    </script>
+  </cheat>
+
+  <cheat desc="Sound Test Timer Stop"> <comment>[P2 Start]Next Code</comment>
+    <script state="run">
+      <action>maincpu.pb@01BAE=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Always On Sound Select #"> <comment>Music Values=80-9C,B4</comment>
+    <parameter min="0" max="255" step="1"/>
+    <script state="run">
+      <action>maincpu.pb@01BAF=(param)</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

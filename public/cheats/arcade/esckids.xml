@@ -1,0 +1,168 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@005C=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Time">
+    <script state="run">
+      <action>maincpu.pw@0651=0000</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Cash">
+    <script state="run">
+      <action>maincpu.pw@0044=FFFF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Super Jumps">
+    <script state="run">
+      <action>maincpu.pb@0410=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always Have Maximum Skid">
+    <script state="run">
+      <action>maincpu.pb@0411=1C</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always Have Maximum Quick Get Up">
+    <script state="run">
+      <action>maincpu.pb@0412=1C</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always Have Maximum Strong Body">
+    <script state="run">
+      <action>maincpu.pb@0413=1C</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Rapid Fire"> <comment>Turn it OFF on the name entry screen</comment>
+    <script state="run">
+      <action>maincpu.pb@0033=00|(maincpu.pb@0033 BAND ~10)</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Cash">
+    <script state="run">
+      <action>maincpu.pw@0046=FFFF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Super Jumps">
+    <script state="run">
+      <action>maincpu.pb@0430=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always Have Maximum Skid">
+    <script state="run">
+      <action>maincpu.pb@0431=1C</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always Have Maximum Quick Get Up">
+    <script state="run">
+      <action>maincpu.pb@0432=1C</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always Have Maximum Strong Body">
+    <script state="run">
+      <action>maincpu.pb@0433=1C</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Rapid Fire"> <comment>Turn it OFF on the name entry screen</comment>
+    <script state="run">
+      <action>maincpu.pb@0035=00|(maincpu.pb@0035 BAND ~10)</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P3 Infinite Cash">
+    <script state="run">
+      <action>maincpu.pw@0048=FFFF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Super Jumps">
+    <script state="run">
+      <action>maincpu.pb@0450=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Always Have Maximum Skid">
+    <script state="run">
+      <action>maincpu.pb@0451=1C</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Always Have Maximum Quick Get Up">
+    <script state="run">
+      <action>maincpu.pb@0452=1C</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Always Have Maximum Strong Body">
+    <script state="run">
+      <action>maincpu.pb@0453=1C</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Rapid Fire"> <comment>Turn it OFF on the name entry screen</comment>
+    <script state="run">
+      <action>maincpu.pb@0037=00|(maincpu.pb@0037 BAND ~10)</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P4 Infinite Cash">
+    <script state="run">
+      <action>maincpu.pw@004A=FFFF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Super Jumps">
+    <script state="run">
+      <action>maincpu.pb@0470=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Always Have Maximum Skid">
+    <script state="run">
+      <action>maincpu.pb@0471=1C</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Always Have Maximum Quick Get Up">
+    <script state="run">
+      <action>maincpu.pb@0472=1C</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Always Have Maximum Strong Body">
+    <script state="run">
+      <action>maincpu.pb@0473=1C</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Rapid Fire"> <comment>Turn it OFF on the name entry screen</comment>
+    <script state="run">
+      <action>maincpu.pb@0039=00|(maincpu.pb@0039 BAND ~10)</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

@@ -1,0 +1,185 @@
+<mamecheat version="1">
+
+  <cheat desc="One Hit to kill Boss Now!">
+    <script state="on">
+      <action>maincpu.pb@3227=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="One Hit kill opponent"> <comment>Disable cheat in stage 3 before The Rude Brothers Boss.</comment>
+    <script state="run">
+      <action>maincpu.pb@2F87=FF</action>
+      <action>maincpu.pb@2FE7=FF</action>
+      <action>maincpu.pb@3047=FF</action>
+      <action>maincpu.pb@30A7=FF</action>
+      <action>maincpu.pb@3107=FF</action>
+      <action>maincpu.pb@3167=FF</action>
+      <action>maincpu.pb@31C7=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Change Current Weapon Now!"> <comment>First, pick up a weapon, and then use the cheat to change weapons.</comment>
+    <parameter>
+      <item value="0x00">No Weapon</item>
+      <item value="0x01">Knife</item>
+      <item value="0x02">Baseball Bat (Club)</item>
+      <item value="0x03">Whip</item>
+      <item value="0x04">Chain</item>
+      <item value="0x05">Shotgun</item>
+      <item value="0x06">Molotov cocktail</item>
+      <item value="0x07">Brick</item>
+      <item value="0x08">Bottle</item>
+      <item value="0x09">Dynamite</item>
+    </parameter>
+    <script state="change">
+      <action>maincpu.pb@2E30=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Weapon">
+    <script state="run">
+      <action>maincpu.pb@3287=06</action>
+      <action>maincpu.pb@32E7=06</action>
+      <action>maincpu.pb@3347=06</action>
+      <action>maincpu.pb@33A7=06</action>
+      <action>maincpu.pb@3407=06</action>
+      <action>maincpu.pb@3467=06</action>
+      <action>maincpu.pb@35E7=06</action>
+      <action>maincpu.pb@3887=06</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Weapons do not disappear"> <comment>Weapons on the floor never vanish.</comment>
+    <script state="on">
+      <action>temp0 =maincpu.mb@41112</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mb@41112=AE</action> <!-- This ROM cheat was made by syndromtr -->
+    </script>
+    <script state="off">
+      <action>maincpu.mb@41112=temp0 </action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Starting Stage"> <comment>This cheat must be turned on before main character select screen.</comment>
+    <parameter>
+      <item value="0x00">Stage 1</item>
+      <item value="0x03">Stage 2</item>
+      <item value="0x07">Stage 3</item>
+      <item value="0x0B">Stage 4</item>
+      <item value="0x0D">Stage 5</item>
+      <item value="0x10">Stage 6</item>
+    </parameter>
+    <script state="run">
+      <action condition="(maincpu.pb@4A50 == 25) AND (maincpu.pb@4A6A == E6)">maincpu.pb@2846=param</action>
+      <action condition="(maincpu.pb@4A50 == 25) AND (maincpu.pb@4A6A == E6) AND (param == 01)">maincpu.pb@2848=00</action>
+      <action condition="(maincpu.pb@4A50 == 25) AND (maincpu.pb@4A6A == E6) AND (param == 03)">maincpu.pb@2848=01</action>
+      <action condition="(maincpu.pb@4A50 == 25) AND (maincpu.pb@4A6A == E6) AND (param == 07)">maincpu.pb@2848=02</action>
+      <action condition="(maincpu.pb@4A50 == 25) AND (maincpu.pb@4A6A == E6) AND (param == 0B)">maincpu.pb@2848=03</action>
+      <action condition="(maincpu.pb@4A50 == 25) AND (maincpu.pb@4A6A == E6) AND (param == 0D)">maincpu.pb@2848=04</action>
+      <action condition="(maincpu.pb@4A50 == 25) AND (maincpu.pb@4A6A == E6) AND (param == 10)">maincpu.pb@2848=05</action>
+    </script>
+  </cheat>
+
+  <cheat desc="See End Sequence Now!"> <comment>Set this cheat ingame, during play.</comment>
+    <script state="on">
+      <action condition="(maincpu.pb@283C == 01) AND (maincpu.pb@2855 == 00) AND (maincpu.pb@2803 == 02)">temp0=01</action>
+      <action condition="(temp0 == 01)">maincpu.pb@2855=01</action>
+      <action condition="(temp0 == 01)">maincpu.pb@2846=10</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@3D00=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@3D01=10</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@2E00=00|(maincpu.pb@2E00 BAND ~40)</action>
+    </script>
+    <script state="off">
+      <action>maincpu.pb@2E00=40|(maincpu.pb@2E00 BAND ~40)</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@3D60=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@3D61=10</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@2E60=00|(maincpu.pb@2E60 BAND ~40)</action>
+    </script>
+    <script state="off">
+      <action>maincpu.pb@2E60=40|(maincpu.pb@2E60 BAND ~40)</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P3 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@3DC0=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@3DC1=10</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@2EC0=00|(maincpu.pb@2EC0 BAND ~40)</action>
+    </script>
+    <script state="off">
+      <action>maincpu.pb@2EC0=40|(maincpu.pb@2EC0 BAND ~40)</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P4 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@3E20=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@3E21=10</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@2F20=00|(maincpu.pb@2F20 BAND ~40)</action>
+    </script>
+    <script state="off">
+      <action>maincpu.pb@2F20=40|(maincpu.pb@2F20 BAND ~40)</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

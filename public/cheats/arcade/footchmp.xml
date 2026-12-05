@@ -1,0 +1,156 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Time">
+    <script state="run">
+      <action>maincpu.pb@102929=3C</action>
+      <action>maincpu.pb@10A335=3C</action>
+      <action>maincpu.pb@10A334=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Finish this Game Now!">
+    <script state="on">
+      <action>maincpu.pb@102929=00</action>
+      <action>maincpu.pb@10A335=00</action>
+      <action>maincpu.pb@10A334=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Starting Match"> <comment>1=First/7=Last/8=You are hero</comment>
+    <parameter min="1" max="6" step="1"/>
+    <script state="run">
+      <action condition="(maincpu.pb@102A5B==01)">maincpu.pb@102A5B=(param)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Super Shoots"> <comment>Each captain of any 4 players can perform Super Shoot without timer-score restrictions and infinitely in a game.</comment>
+    <script state="on">
+      <action>temp0 =maincpu.mb@1F157</action>
+      <action>temp1 =maincpu.mw@1F166</action>
+      <action>temp2 =maincpu.mb@1F173</action>
+      <action>temp3 =maincpu.mb@1F17B</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mb@1F157=79</action>
+      <action>maincpu.mw@1F166=6006</action>
+      <action>maincpu.mb@1F173=78</action>
+      <action>maincpu.mb@1F17B=05</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mb@1F157=temp0 </action>
+      <action>maincpu.mw@1F166=temp1 </action>
+      <action>maincpu.mb@1F173=temp2 </action>
+      <action>maincpu.mb@1F17B=temp3 </action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Score always 0 Team 1">
+    <script state="run">
+      <action>maincpu.pb@10A332=00</action>
+      <action>maincpu.pb@107AE0=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Score always 9 Team 1">
+    <script state="run">
+      <action>maincpu.pb@10A332=09</action>
+      <action>maincpu.pb@107AE0=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Set score = 0 Now! Team 1">
+    <script state="on">
+      <action>maincpu.pb@10A332=00</action>
+      <action>maincpu.pb@107AE0=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Set score = 9 Now! Team 1">
+    <script state="on">
+      <action>maincpu.pb@10A332=09</action>
+      <action>maincpu.pb@107AE0=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Score always 0 Team 2">
+    <script state="run">
+      <action>maincpu.pb@10A333=00</action>
+      <action>maincpu.pb@107AE9=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Score always 9 Team 2">
+    <script state="run">
+      <action>maincpu.pb@10A333=09</action>
+      <action>maincpu.pb@107AE9=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Set score = 0 Now! Team 2">
+    <script state="on">
+      <action>maincpu.pb@10A333=00</action>
+      <action>maincpu.pb@107AE9=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Set score = 9 Now! Team 2">
+    <script state="on">
+      <action>maincpu.pb@10A333=09</action>
+      <action>maincpu.pb@107AE9=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@102935=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Fouls Always = 0">
+    <script state="run">
+      <action>maincpu.pb@1033B7=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@102937=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Fouls Always = 0">
+    <script state="run">
+      <action>maincpu.pb@1033F7=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@102939=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Fouls Always = 0">
+    <script state="run">
+      <action>maincpu.pb@103437=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@10293B=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Fouls Always = 0">
+    <script state="run">
+      <action>maincpu.pb@103477=00</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

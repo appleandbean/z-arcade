@@ -1,0 +1,301 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@FFFCD9=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="One Player Game Cheats"/>
+  <cheat desc="------------------------"/>
+
+  <cheat desc="P1 Never get Attacked">
+    <script state="run">
+      <action>maincpu.pb@FFE015=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Attack opposite side with 10 Now!">
+    <script state="on">
+      <action>maincpu.pb@FFE055=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Attack opposite side with LOTS Now!"> <comment>This is effectively a Win this Game Now! cheat</comment>
+    <script state="on">
+      <action>maincpu.pb@FFE055=50</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Perm. Next Bottom Bubble">
+    <parameter>
+      <item value="0x00">Red</item>
+      <item value="0x01">Yellow</item>
+      <item value="0x03">Green</item>
+      <item value="0x04">Purple</item>
+      <item value="0x05">Blue</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@FFE166=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Perm. Next Top Bubble">
+    <parameter>
+      <item value="0x00">Red</item>
+      <item value="0x01">Yellow</item>
+      <item value="0x03">Green</item>
+      <item value="0x04">Purple</item>
+      <item value="0x05">Blue</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@FFE167=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Temp. Next Bottom Bubble">
+    <parameter>
+      <item value="0x00">Red</item>
+      <item value="0x01">Yellow</item>
+      <item value="0x03">Green</item>
+      <item value="0x04">Purple</item>
+      <item value="0x05">Blue</item>
+    </parameter>
+    <script state="change">
+      <action>maincpu.pb@FFE166=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Temp. Next Top Bubble">
+    <parameter>
+      <item value="0x00">Red</item>
+      <item value="0x01">Yellow</item>
+      <item value="0x03">Green</item>
+      <item value="0x04">Purple</item>
+      <item value="0x05">Blue</item>
+    </parameter>
+    <script state="change">
+      <action>maincpu.pb@FFE167=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Never get Attacked CPU">
+    <script state="run">
+      <action>maincpu.pb@FFE055=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Attack opposite side with 10 Now! CPU">
+    <script state="on">
+      <action>maincpu.pb@FFE015=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Attack opposite side with LOTS Now! CPU"> <comment>This is effectively a Win this Game Now! cheat</comment>
+    <script state="on">
+      <action>maincpu.pb@FFE015=50</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Perm. Next Bottom Bubble CPU">
+    <parameter>
+      <item value="0x00">Red</item>
+      <item value="0x01">Yellow</item>
+      <item value="0x03">Green</item>
+      <item value="0x04">Purple</item>
+      <item value="0x05">Blue</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@FFE226=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Perm. Next Top Bubble CPU">
+    <parameter>
+      <item value="0x00">Red</item>
+      <item value="0x01">Yellow</item>
+      <item value="0x03">Green</item>
+      <item value="0x04">Purple</item>
+      <item value="0x05">Blue</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@FFE227=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Temp. Next Bottom Bubble CPU">
+    <parameter>
+      <item value="0x00">Red</item>
+      <item value="0x01">Yellow</item>
+      <item value="0x03">Green</item>
+      <item value="0x04">Purple</item>
+      <item value="0x05">Blue</item>
+    </parameter>
+    <script state="change">
+      <action>maincpu.pb@FFE226=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Temp. Next Top Bubble CPU">
+    <parameter>
+      <item value="0x00">Red</item>
+      <item value="0x01">Yellow</item>
+      <item value="0x03">Green</item>
+      <item value="0x04">Purple</item>
+      <item value="0x05">Blue</item>
+    </parameter>
+    <script state="change">
+      <action>maincpu.pb@FFE227=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+  <cheat desc="Two Player Game Cheats"/>
+  <cheat desc="------------------------"/>
+
+  <cheat desc="P1 Never get Attacked">
+    <script state="run">
+      <action>maincpu.pb@FFE015=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Attack opposite side with 10 Now!">
+    <script state="on">
+      <action>maincpu.pb@FFE055=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Attack opposite side with LOTS Now!"> <comment>This is effectively a Win this Game Now! cheat</comment>
+    <script state="on">
+      <action>maincpu.pb@FFE055=50</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Perm. Next Bottom Bubble">
+    <parameter>
+      <item value="0x00">Red</item>
+      <item value="0x01">Yellow</item>
+      <item value="0x03">Green</item>
+      <item value="0x04">Purple</item>
+      <item value="0x05">Blue</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@FFE126=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Perm. Next Top Bubble">
+    <parameter>
+      <item value="0x00">Red</item>
+      <item value="0x01">Yellow</item>
+      <item value="0x03">Green</item>
+      <item value="0x04">Purple</item>
+      <item value="0x05">Blue</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@FFE127=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Temp. Next Bottom Bubble">
+    <parameter>
+      <item value="0x00">Red</item>
+      <item value="0x01">Yellow</item>
+      <item value="0x03">Green</item>
+      <item value="0x04">Purple</item>
+      <item value="0x05">Blue</item>
+    </parameter>
+    <script state="change">
+      <action>maincpu.pb@FFE126=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Temp. Next Top Bubble">
+    <parameter>
+      <item value="0x00">Red</item>
+      <item value="0x01">Yellow</item>
+      <item value="0x03">Green</item>
+      <item value="0x04">Purple</item>
+      <item value="0x05">Blue</item>
+    </parameter>
+    <script state="change">
+      <action>maincpu.pb@FFE127=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Never get Attacked">
+    <script state="run">
+      <action>maincpu.pb@FFE055=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Attack opposite side with 10 Now!">
+    <script state="on">
+      <action>maincpu.pb@FFE015=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Attack opposite side with LOTS Now!"> <comment>This is effectively a Win this Game Now! cheat</comment>
+    <script state="on">
+      <action>maincpu.pb@FFE015=50</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Perm. Next Bottom Bubble">
+    <parameter>
+      <item value="0x00">Red</item>
+      <item value="0x01">Yellow</item>
+      <item value="0x03">Green</item>
+      <item value="0x04">Purple</item>
+      <item value="0x05">Blue</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@FFE1E6=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Perm. Next Top Bubble">
+    <parameter>
+      <item value="0x00">Red</item>
+      <item value="0x01">Yellow</item>
+      <item value="0x03">Green</item>
+      <item value="0x04">Purple</item>
+      <item value="0x05">Blue</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@FFE1E7=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Temp. Next Bottom Bubble">
+    <parameter>
+      <item value="0x00">Red</item>
+      <item value="0x01">Yellow</item>
+      <item value="0x03">Green</item>
+      <item value="0x04">Purple</item>
+      <item value="0x05">Blue</item>
+    </parameter>
+    <script state="change">
+      <action>maincpu.pb@FFE1E6=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Temp. Next Top Bubble">
+    <parameter>
+      <item value="0x00">Red</item>
+      <item value="0x01">Yellow</item>
+      <item value="0x03">Green</item>
+      <item value="0x04">Purple</item>
+      <item value="0x05">Blue</item>
+    </parameter>
+    <script state="change">
+      <action>maincpu.pb@FFE1E7=param</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

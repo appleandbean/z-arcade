@@ -1,0 +1,228 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Time">
+    <script state="run">
+      <action>maincpu.pw@11390C=0000</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select the Starting Level">
+    <parameter min="1" max="8" step="1"/>
+    <script state="run">
+      <action condition="(maincpu.pb@113560==00)">maincpu.pb@113560=(param-1)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Hit Anywhere">
+    <script state="on">
+      <action>temp0 =maincpu.mw@013D3C</action>
+      <action>temp1 =maincpu.md@013D3E</action>
+      <action>temp2 =maincpu.md@000500</action>
+      <action>temp3 =maincpu.md@000504</action>
+      <action>temp4 =maincpu.md@000508</action>
+      <action>temp5 =maincpu.md@00050C</action>
+      <action>temp6 =maincpu.md@000510</action>
+      <action>temp7 =maincpu.md@000514</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mw@013D3C=4EB9</action> <!-- This ROM cheat was made by nolberto82 -->
+      <action>maincpu.md@013D3E=00000500</action>
+      <action>maincpu.md@000500=B5FC0011</action>
+      <action>maincpu.md@000504=10006708</action>
+      <action>maincpu.md@000508=DFFC0000</action>
+      <action>maincpu.md@00050C=00084E75</action>
+      <action>maincpu.md@000510=DC47E34F</action>
+      <action>maincpu.md@000514=BC474E75</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@013D3C=temp0 </action>
+      <action>maincpu.md@013D3E=temp1 </action>
+      <action>maincpu.md@000500=temp2 </action>
+      <action>maincpu.md@000504=temp3 </action>
+      <action>maincpu.md@000508=temp4 </action>
+      <action>maincpu.md@00050C=temp5 </action>
+      <action>maincpu.md@000510=temp6 </action>
+      <action>maincpu.md@000514=temp7 </action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pw@1102D0=0999</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@11102E=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@111005=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Mutant Power">
+    <script state="run">
+      <action>maincpu.pb@11103E=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Character"> <comment>Don't use until after you've inserted coins and pressed start.</comment>
+    <parameter>
+      <item value="0x00">Cyclops</item>
+      <item value="0x01">Collossus</item>
+      <item value="0x02">Wolverine</item>
+      <item value="0x03">Storm</item>
+      <item value="0x04">Nightcrawler</item>
+      <item value="0x05">Dazzler</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@111001=param</action> <!-- Actual Player Sprite -->
+      <action>maincpu.pb@111025=param</action> <!-- Colour -->
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pw@1102D2=0999</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@1110AE=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@111085=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Mutant Power">
+    <script state="run">
+      <action>maincpu.pb@1110BE=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Character"> <comment>Don't use until after you've inserted coins and pressed start.</comment>
+    <parameter>
+      <item value="0x00">Cyclops</item>
+      <item value="0x01">Collossus</item>
+      <item value="0x02">Wolverine</item>
+      <item value="0x03">Storm</item>
+      <item value="0x04">Nightcrawler</item>
+      <item value="0x05">Dazzler</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@111081=param</action> <!-- Actual Player Sprite -->
+      <action>maincpu.pb@1110A5=param</action> <!-- Colour -->
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P3 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pw@1102D4=0999</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@11112E=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@111105=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Mutant Power">
+    <script state="run">
+      <action>maincpu.pb@11113E=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Select Character"> <comment>Don't use until after you've inserted coins and pressed start.</comment>
+    <parameter>
+      <item value="0x00">Cyclops</item>
+      <item value="0x01">Collossus</item>
+      <item value="0x02">Wolverine</item>
+      <item value="0x03">Storm</item>
+      <item value="0x04">Nightcrawler</item>
+      <item value="0x05">Dazzler</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@111101=param</action> <!-- Actual Player Sprite -->
+      <action>maincpu.pb@111125=param</action> <!-- Colour -->
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P4 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pw@1102D6=0999</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@1111AE=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@111185=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Mutant Power">
+    <script state="run">
+      <action>maincpu.pb@1111BE=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Select Character"> <comment>Don't use until after you've inserted coins and pressed start.</comment>
+    <parameter>
+      <item value="0x00">Cyclops</item>
+      <item value="0x01">Collossus</item>
+      <item value="0x02">Wolverine</item>
+      <item value="0x03">Storm</item>
+      <item value="0x04">Nightcrawler</item>
+      <item value="0x05">Dazzler</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@111181=param</action> <!-- Actual Player Sprite -->
+      <action>maincpu.pb@1111A5=param</action> <!-- Colour -->
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Skip RAM/ROM Check">
+    <script state="on">
+      <action>temp0 =maincpu.mw@00095E</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mw@00095E=6004</action> <!-- This ROM cheat was made by nolberto82 -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@00095E=temp0 </action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

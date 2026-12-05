@@ -1,0 +1,150 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@200070=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Time">
+    <script state="run">
+      <action>maincpu.pb@200E10=09</action>
+      <action>maincpu.pb@200E11=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Finish this Game Now!">
+    <script state="on">
+      <action>maincpu.pb@200E10=01</action>
+      <action>maincpu.pb@200E11=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Score always = 9">
+    <script state="run">
+      <action>maincpu.pb@200E14=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Score always = 0">
+    <script state="run">
+      <action>maincpu.pb@200E14=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Score = 9 Now!">
+    <script state="on">
+      <action>maincpu.pb@200E14=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Score = 0 Now!">
+    <script state="on">
+      <action>maincpu.pb@200E14=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Score"> <comment>Score won't update to a goal is scored</comment>
+    <parameter min="0" max="9" step="1"/>
+    <script state="run">
+      <action>maincpu.pb@200E14=(param)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always No Outfield Player No 1"> <comment>Only enable this cheat after kick off and disable it before you start the next match or you might not be able to kick off in the next match</comment>
+    <script state="run">
+      <action>maincpu.pb@201605=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always No Outfield Player No 2"> <comment>Only enable this cheat after kick off and disable it before you start the next match or you might not be able to kick off in the next match</comment>
+    <script state="run">
+      <action>maincpu.pb@201785=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always No Outfield Player No 3"> <comment>Only enable this cheat after kick off and disable it before you start the next match or you might not be able to kick off in the next match</comment>
+    <script state="run">
+      <action>maincpu.pb@201905=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always No Outfield Player No 4"> <comment>Only enable this cheat after kick off and disable it before you start the next match or you might not be able to kick off in the next match</comment>
+    <script state="run">
+      <action>maincpu.pb@201A85=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always No Goal Keeper"> <comment>Only enable this cheat after kick off and disable it before you start the next match or you might not be able to kick off in the next match</comment>
+    <script state="run">
+      <action>maincpu.pb@201C05=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Score always = 9">
+    <script state="run">
+      <action>maincpu.pb@200E15=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Score always = 0">
+    <script state="run">
+      <action>maincpu.pb@200E15=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Score = 9 Now!">
+    <script state="on">
+      <action>maincpu.pb@200E15=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Score = 0 Now!">
+    <script state="on">
+      <action>maincpu.pb@200E15=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Score"> <comment>Score won't update to a goal is scored</comment>
+    <parameter min="0" max="9" step="1"/>
+    <script state="run">
+      <action>maincpu.pb@200E15=(param)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always No Outfield Player No 1"> <comment>Only enable this cheat after kick off and disable it before you start the next match or you might not be able to kick off in the next match</comment>
+    <script state="run">
+      <action>maincpu.pb@201D85=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always No Outfield Player No 2"> <comment>Only enable this cheat after kick off and disable it before you start the next match or you might not be able to kick off in the next match</comment>
+    <script state="run">
+      <action>maincpu.pb@201F05=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always No Outfield Player No 3"> <comment>Only enable this cheat after kick off and disable it before you start the next match or you might not be able to kick off in the next match</comment>
+    <script state="run">
+      <action>maincpu.pb@202085=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always No Outfield Player No 4"> <comment>Only enable this cheat after kick off and disable it before you start the next match or you might not be able to kick off in the next match</comment>
+    <script state="run">
+      <action>maincpu.pb@202205=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always No Goal Keeper"> <comment>Only enable this cheat after kick off and disable it before you start the next match or you might not be able to kick off in the next match</comment>
+    <script state="run">
+      <action>maincpu.pb@202385=00</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

@@ -1,0 +1,34 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Time">
+    <script state="run">
+      <action>maincpu.pw@11066A=31FE</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pw@110AF0=027F</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always have Maximum Power">
+    <script state="run">
+      <action>maincpu.pw@110AF4=027F</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pw@110C10=027F</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always have Maximum Power">
+    <script state="run">
+      <action>maincpu.pw@110C14=027F</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

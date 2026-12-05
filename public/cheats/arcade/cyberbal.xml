@@ -1,0 +1,58 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Time [LEFT SCREEN]">
+    <script state="run">
+      <action>maincpu.pb@FF91CE=3B</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Finish Period Now! [LEFT SCREEN]">
+    <script state="on">
+      <action>maincpu.pb@FF91CF=00</action>
+      <action>maincpu.pb@FF91CE=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Infinite Time [RIGHT SCREEN]">
+    <script state="run">
+      <action>maincpu.pb@FF9114=3B</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Finish Period Now! [RIGHT SCREEN]">
+    <script state="on">
+      <action>maincpu.pb@FF9115=00</action>
+      <action>maincpu.pb@FF9114=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@FFD0B5=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@FFD0B6=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@FFD0B3=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@FFD0B4=09</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

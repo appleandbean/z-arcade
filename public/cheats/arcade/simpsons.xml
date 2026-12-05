@@ -1,0 +1,195 @@
+<mamecheat version="1">
+
+  <cheat desc="Hit Anywhere"> <comment>Will only work with the weapon you start with</comment>
+    <script state="on">
+      <action>temp0 =maincpu.mb@8D87</action>
+      <action>temp1 =maincpu.mw@C059</action>
+      <action>temp2 =maincpu.md@FFB0</action>
+      <action>temp3 =maincpu.md@FFB4</action>
+      <action>temp4 =maincpu.mw@FFB8</action>
+      <action>temp5 =maincpu.mb@FFBA</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mb@8D87=00</action> <!-- This ROM cheat was made by nolberto82 -->
+      <action>maincpu.mw@C059=3F55</action>
+      <action>maincpu.md@FFB0=12240273</action>
+      <action>maincpu.md@FFB4=02838FAB</action>
+      <action>maincpu.mw@FFB8=C180</action>
+      <action>maincpu.mb@FFBA=8F</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mb@8D87=temp0 </action>
+      <action>maincpu.mw@C059=temp1 </action>
+      <action>maincpu.md@FFB0=temp2 </action>
+      <action>maincpu.md@FFB4=temp3 </action>
+      <action>maincpu.mw@FFB8=temp4 </action>
+      <action>maincpu.mb@FFBA=temp5 </action>
+    </script>
+  </cheat>
+
+  <cheat desc="One Hit Kills">
+    <script state="on">
+      <action>temp0 =maincpu.mb@C2B1</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mb@C2B1=00</action> <!-- This ROM cheat was made by nolberto82 -->
+    </script>
+    <script state="off">
+      <action>maincpu.mb@C2B1=temp0 </action>
+    </script>
+  </cheat>
+
+  <cheat desc="Kill Wrestler clown/bear Now!">
+    <script state="on">
+      <action>maincpu.pb@4F9B=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Kill Big MIB Now!">
+    <script state="on">
+      <action>maincpu.pb@50BB=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Kill Little MIB Now!">
+    <script state="on">
+      <action>maincpu.pb@505B=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Kill Drunken Punk Now!">
+    <script state="on">
+      <action>maincpu.pb@4F9B=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Lives for Marge">
+    <script state="run">
+      <action>maincpu.pb@49D1=64</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Energy for Marge">
+    <script state="run">
+      <action>maincpu.pb@4A5B=28</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Invincibility-Marge">
+    <script state="run">
+      <action>maincpu.pb@4A5B=28|(maincpu.pb@4A5B BAND ~28)</action>
+      <action>maincpu.pb@4A7E=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Weapon for Marge">
+    <parameter>
+      <item value="0x06">Broom</item>
+      <item value="0x07">Hammer</item>
+      <item value="0x08">Catapult</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@4A80=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Lives for Homer">
+    <script state="run">
+      <action>maincpu.pb@49D9=64</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Energy for Homer">
+    <script state="run">
+      <action>maincpu.pb@4B1B=28</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Invincibility-Homer">
+    <script state="run">
+      <action>maincpu.pb@4B1B=28|(maincpu.pb@4B1B BAND ~28)</action>
+      <action>maincpu.pb@4B3E=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Weapon for Homer">
+    <parameter>
+      <item value="0x06">Broom</item>
+      <item value="0x07">Hammer</item>
+      <item value="0x08">Catapult</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@4B40=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P3 Infinite Lives for Bart">
+    <script state="run">
+      <action>maincpu.pb@49E1=64</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Energy for Bart">
+    <script state="run">
+      <action>maincpu.pb@4BDB=28</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Invincibility-Bart">
+    <script state="run">
+      <action>maincpu.pb@4BDB=28|(maincpu.pb@4BDB BAND ~28)</action>
+      <action>maincpu.pb@4BFE=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Select Weapon for Bart">
+    <parameter>
+      <item value="0x06">Broom</item>
+      <item value="0x07">Hammer</item>
+      <item value="0x08">Catapult</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@4C00=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P4 Infinite Lives for Lisa">
+    <script state="run">
+      <action>maincpu.pb@49E9=64</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Energy for Lisa">
+    <script state="run">
+      <action>maincpu.pb@4C9B=28</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Invincibility-Lisa">
+    <script state="run">
+      <action>maincpu.pb@4C9B=28|(maincpu.pb@4C9B BAND ~28)</action>
+      <action>maincpu.pb@4CBE=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Select Weapon for Lisa">
+    <parameter>
+      <item value="0x06">Broom</item>
+      <item value="0x07">Hammer</item>
+      <item value="0x08">Catapult</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@4CC0=param</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

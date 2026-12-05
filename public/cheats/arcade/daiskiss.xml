@@ -1,0 +1,172 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Time (Question)">
+    <script state="run">
+      <action>maincpu.pb@C0136F=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Lives (Question)">
+    <script state="run">
+      <action>maincpu.pb@C01173=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Lives (Question)">
+    <script state="run">
+      <action>maincpu.pb@C01273=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Infinite Time (Geography)">
+    <script state="run">
+      <action>maincpu.pb@C0146F=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Lives (Geography)">
+    <script state="run">
+      <action>maincpu.pb@C0107F=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Lives (Geography)">
+    <script state="run">
+      <action>maincpu.pb@C0127F=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Infinite Time (Kiss)">
+    <script state="run">
+      <action>maincpu.pb@C0156F=1D</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 finish (Hit)">
+    <script state="run">
+      <action>maincpu.pb@C01483=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 finish (Hit)">
+    <script state="run">
+      <action>maincpu.pb@C01683=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Lives (Bake)">
+    <script state="run">
+      <action>maincpu.pb@C0118D=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Lives (Bake)">
+    <script state="run">
+      <action>maincpu.pb@C0128D=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Infinite Time (English,Arith)">
+    <script state="run">
+      <action>maincpu.pb@C02770=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Lives (English,Arith)">
+    <script state="run">
+      <action>maincpu.pb@C087F3=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Lives (English,Arith)">
+    <script state="run">
+      <action>maincpu.pb@C0892F=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Time (Ice Cream)">
+    <script state="run">
+      <action>maincpu.pb@C0306F=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Time (Ice Cream)">
+    <script state="run">
+      <action>maincpu.pb@C04A6F=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Lives (Dance)">
+    <script state="run">
+      <action>maincpu.pb@C0287F=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Lives (Dance)">
+    <script state="run">
+      <action>maincpu.pb@C0297F=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Lives (Block)">
+    <script state="run">
+      <action>maincpu.pb@C08C3D=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Lives (Block)">
+    <script state="run">
+      <action>maincpu.pb@C08C3F=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Time (Discern)">
+    <script state="run">
+      <action>maincpu.pb@C0586F=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Lives (Discern)">
+    <script state="run">
+      <action>maincpu.pb@C07D85=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Lives (Discern)">
+    <script state="run">
+      <action>maincpu.pb@C07E85=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Watch Me For Good Answer [Quiz]">
+    <script state="run">
+      <output format="%02X">
+        <argument>maincpu.pb@(C01073)</argument>
+      </output>
+    </script>
+  </cheat>
+
+  <!--  The above cheats still need verifying -->
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

@@ -1,0 +1,22 @@
+<mamecheat version="1">
+
+  <cheat desc="Invincibility"> <comment>You can't pass through the top or bottom walls though! Turn it OFF when you've had enough</comment>
+    <script state="on">
+      <action>temp0 =maincpu.mb@02E6</action>
+      <action>temp1 =maincpu.mb@02E7</action>
+      <action>temp2 =maincpu.mb@02E8</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mb@02E6=00</action>
+      <action>maincpu.mb@02E7=00</action>
+      <action>maincpu.mb@02E8=00</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mb@02E6=temp0 </action>
+      <action>maincpu.mb@02E7=temp1 </action>
+      <action>maincpu.mb@02E8=temp2 </action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

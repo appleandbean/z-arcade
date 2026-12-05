@@ -1,0 +1,42 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Time">
+    <script state="run">
+      <action>maincpu.pw@004A=0959</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Finish this Game Now!">
+    <script state="on">
+      <action>maincpu.pw@004A=0000</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Score">
+    <parameter min="0" max="6" step="1"/>
+    <script state="change">
+      <action>maincpu.pb@0057=(param)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Score always = 0">
+    <script state="run">
+      <action>maincpu.pb@0057=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Score">
+    <parameter min="0" max="6" step="1"/>
+    <script state="change">
+      <action>maincpu.pb@0058=(param)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Score always = 0">
+    <script state="run">
+      <action>maincpu.pb@0058=00</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

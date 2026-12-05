@@ -1,0 +1,133 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Time">
+    <script state="run">
+      <action>maincpu.pd@4000A0=09999999</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@401993=64</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Invincibility">
+    <parameter>
+      <item value="0x00">Enabled</item>
+      <item value="0x03">Disabled</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@401999=param|(maincpu.pb@401999 BAND ~03)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Attack">
+    <script state="run">
+      <action>maincpu.pb@4019C5=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Rapid Fire"> <comment>Turn it OFF on the name entry screen</comment>
+    <script state="run">
+      <action>maincpu.pb@400444=00|(maincpu.pb@400444 BAND ~01)</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@401A13=64</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Invincibility">
+    <parameter>
+      <item value="0x00">Enabled</item>
+      <item value="0x03">Disabled</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@401A19=param|(maincpu.pb@401A19 BAND ~03)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Attack">
+    <script state="run">
+      <action>maincpu.pb@401A45=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Rapid Fire"> <comment>Turn it OFF on the name entry screen</comment>
+    <script state="run">
+      <action>maincpu.pb@40044C=00|(maincpu.pb@40044C BAND ~01)</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+  <cheat desc="To play with P3 and P4 you need to change"/>
+  <cheat desc="the cabinet style in the DIP switch menu."/>
+  <cheat desc=" "/>
+
+  <cheat desc="P3 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@401A93=64</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Invincibility">
+    <parameter>
+      <item value="0x00">Enabled</item>
+      <item value="0x03">Disabled</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@401A99=param|(maincpu.pb@401A99 BAND ~03)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Attack">
+    <script state="run">
+      <action>maincpu.pb@401AC5=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Rapid Fire"> <comment>Turn it OFF on the name entry screen</comment>
+    <script state="run">
+      <action>maincpu.pb@400454=00|(maincpu.pb@400454 BAND ~01)</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P4 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@401B13=64</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Invincibility">
+    <parameter>
+      <item value="0x00">Enabled</item>
+      <item value="0x03">Disabled</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@401B19=param|(maincpu.pb@401B19 BAND ~03)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Attack">
+    <script state="run">
+      <action>maincpu.pb@401B45=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Rapid Fire"> <comment>Turn it OFF on the name entry screen</comment>
+    <script state="run">
+      <action>maincpu.pb@40045C=00|(maincpu.pb@40045C BAND ~01)</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

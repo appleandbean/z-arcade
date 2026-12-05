@@ -1,0 +1,70 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Time">
+    <script state="run">
+      <action>maincpu.pd@601318=00030509</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Finish this Quarter Now!">
+    <script state="on">
+      <action>maincpu.pd@601318=00000000</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+  <cheat desc="Team 1 is P1 and P2, Team 2 is P3 and P4 or the CPU"/>
+  <cheat desc=" "/>
+
+  <cheat desc="Points always = 0 Team 1">
+    <script state="run">
+      <action>maincpu.pw@601280=0000</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Points always = 100 Team 1">
+    <script state="run">
+      <action>maincpu.pw@601280=0100</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Points = 0 Now! Team 1">
+    <script state="on">
+      <action>maincpu.pw@601280=0000</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Points = 100 Now! Team 1">
+    <script state="on">
+      <action>maincpu.pw@601280=0100</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Points always = 0 Team 2">
+    <script state="run">
+      <action>maincpu.pw@601282=0000</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Points always = 100 Team 2">
+    <script state="run">
+      <action>maincpu.pw@601282=0100</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Points = 0 Now! Team 2">
+    <script state="on">
+      <action>maincpu.pw@601282=0000</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Points = 100 Now! Team 2">
+    <script state="on">
+      <action>maincpu.pw@601282=0100</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

@@ -1,0 +1,325 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Quarter Time">
+    <script state="run">
+      <action>maincpu.pb@10F0F58=09</action>
+      <action>maincpu.pb@10F0F50=05</action>
+      <action>maincpu.pb@10F0F48=09</action>
+    </script>
+  </cheat>
+
+  <!--  Note for all ROM cheats to fond the address in the debugger use: FF800000 + ( ROMcheataddress * 8 ) -->
+
+  <cheat desc="Finish this Quarter Now!">
+    <script state="on">
+      <action>maincpu.pb@10F0F58=00</action>
+      <action>maincpu.pb@10F0F50=00</action>
+      <action>maincpu.pb@10F0F48=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Shot Time">
+    <script state="run">
+      <action>maincpu.pb@10F0F10=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="NO Shot Time left Now!">
+    <script state="on">
+      <action>maincpu.pb@10F0F10=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Player To Be Always On Fire">
+    <parameter>
+      <item value="0x0000">P1/CPU1</item>
+      <item value="0x0001">P2/CPU2</item>
+      <item value="0x0002">P3/CPU3</item>
+      <item value="0x0003">P4/CPU4</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pw@10E9A30=param</action>
+      <action>maincpu.pw@10E9AA0=param</action>
+      <action>maincpu.pb@10E9AB0=04</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Disable In-Game Play Tip Popups">
+    <script state="run">
+      <action>maincpu.mw@00214F6=C008</action> <!-- This ROM cheat was made by Abystus -->
+      <action>maincpu.mw@0021D16=C01D</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@00214F6=CA08</action>
+      <action>maincpu.mw@0021D16=C41D</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Never Miss A Shot"> <comment>All players. Ball must hit the rim at some point during the shot.</comment>
+    <script state="run">
+      <action>maincpu.mw@000FE56=CB76</action> <!-- This ROM cheat was made by Abystus -->
+      <action>maincpu.mw@00102D6=C400</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@000FE56=C676</action>
+      <action>maincpu.mw@00102D6=C600</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Dunk/Glide Shot/Layup From Anywhere"> <comment>All players. Which one you get will be random. You will not be able to perform normal shots with this code active.</comment>
+    <script state="run">
+      <action>maincpu.mw@000C7DE=C001</action> <!-- This ROM cheat was made by Abystus -->
+      <action>maincpu.mw@000C7E6=C001</action>
+      <action>maincpu.mw@000C86C=C01C</action>
+      <action>maincpu.mw@000C8F6=C00F</action>
+      <action>maincpu.mw@000C966=C00F</action>
+      <action>maincpu.mw@000C9A0=C001</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@000C7DE=C500</action>
+      <action>maincpu.mw@000C7E6=C500</action>
+      <action>maincpu.mw@000C86C=C61C</action>
+      <action>maincpu.mw@000C8F6=C40F</action>
+      <action>maincpu.mw@000C966=C40F</action>
+      <action>maincpu.mw@000C9A0=CB00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Dunks Always Break Backboard"> <comment>Works on any quarter and for both teams.</comment>
+    <script state="run">
+      <action>maincpu.mw@00104B2=C022</action> <!-- This ROM cheat was made by Abystus -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@00104B2=C956</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Team Scores All Points">
+    <parameter>
+      <item value="0x0300">Team 1</item>
+      <item value="0xC002">Team 2</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.mw@0010306=param</action> <!-- This ROM cheat was made by Abystus -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0010306=C402</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Play Hidden 3D Tank Game"> <comment>Enable before match-up screen is shown.</comment>
+    <script state="run">
+      <action>maincpu.mw@0007A3E=0300</action> <!-- This ROM cheat was made by Abystus -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0007A3E=CB10</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Invincibility on 3D Tank Game"> <comment>Use in conjunction with the "Play Hidden 3D Tank Game" cheat</comment>
+    <script state="run">
+      <action>maincpu.mw@001D1B4=0300</action> <!-- This ROM cheat was made by Pugsy -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@001D1B4=CE11</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Turbo"> <comment>Turbo display not affected</comment>
+    <script state="run">
+      <action>maincpu.pb@10E53D0=2F</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Special Character"> <comment>You can get the same effect by entering the initials and date in the brackets shown for each character</comment>
+    <parameter>
+      <item value="0x0000">Goskie (TWG,12-7)</item>
+      <item value="0x0001">Jamie Rivet (RJR,1-17)</item>
+      <item value="0x0002">Carlton (JMC,8-5)</item>
+      <item value="0x0003">Sal Divita (SAL,2-1)</item>
+      <item value="0x0004">Liptak (SL ,6-24)</item>
+      <item value="0x0005">Mark J. Turmell (MJT,3-22)</item>
+      <item value="0x0006">Jon Hey (JWH,9-20)</item>
+      <item value="0x0007">George N. Petro (GNP,10-8)</item>
+      <item value="0x0008">Newcomer (JRN,6-18)</item>
+      <item value="0x0009">Oursler (SNO,1-3)</item>
+      <item value="0x000A">Howard (HOW,7-15)</item>
+      <item value="0x000B">Air Morris (WIL,1-1)</item>
+      <item value="0x000C">Tony Scott (TON,7-3)</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pw@10F8BA0=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Turbo"> <comment>Turbo display not affected</comment>
+    <script state="run">
+      <action>maincpu.pb@10E5500=2F</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Special Character"> <comment>You can get the same effect by entering the initials and date in the brackets shown for each character</comment>
+    <parameter>
+      <item value="0x0000">Goskie (TWG,12-7)</item>
+      <item value="0x0001">Jamie Rivet (RJR,1-17)</item>
+      <item value="0x0002">Carlton (JMC,8-5)</item>
+      <item value="0x0003">Sal Divita (SAL,2-1)</item>
+      <item value="0x0004">Liptak (SL ,6-24)</item>
+      <item value="0x0005">Mark J. Turmell (MJT,3-22)</item>
+      <item value="0x0006">Jon Hey (JWH,9-20)</item>
+      <item value="0x0007">George N. Petro (GNP,10-8)</item>
+      <item value="0x0008">Newcomer (JRN,6-18)</item>
+      <item value="0x0009">Oursler (SNO,1-3)</item>
+      <item value="0x000A">Howard (HOW,7-15)</item>
+      <item value="0x000B">Air Morris (WIL,1-1)</item>
+      <item value="0x000C">Tony Scott (TON,7-3)</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pw@10F8BB0=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Turbo"> <comment>Turbo display not affected</comment>
+    <script state="run">
+      <action>maincpu.pb@10E5630=2F</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Select Special Character"> <comment>You can get the same effect by entering the initials and date in the brackets shown for each character</comment>
+    <parameter>
+      <item value="0x0000">Goskie (TWG,12-7)</item>
+      <item value="0x0001">Jamie Rivet (RJR,1-17)</item>
+      <item value="0x0002">Carlton (JMC,8-5)</item>
+      <item value="0x0003">Sal Divita (SAL,2-1)</item>
+      <item value="0x0004">Liptak (SL ,6-24)</item>
+      <item value="0x0005">Mark J. Turmell (MJT,3-22)</item>
+      <item value="0x0006">Jon Hey (JWH,9-20)</item>
+      <item value="0x0007">George N. Petro (GNP,10-8)</item>
+      <item value="0x0008">Newcomer (JRN,6-18)</item>
+      <item value="0x0009">Oursler (SNO,1-3)</item>
+      <item value="0x000A">Howard (HOW,7-15)</item>
+      <item value="0x000B">Air Morris (WIL,1-1)</item>
+      <item value="0x000C">Tony Scott (TON,7-3)</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pw@10F8BC0=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Turbo"> <comment>Turbo display not affected</comment>
+    <script state="run">
+      <action>maincpu.pb@10E5760=2F</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Select Special Character"> <comment>You can get the same effect by entering the initials and date in the brackets shown for each character</comment>
+    <parameter>
+      <item value="0x0000">Goskie (TWG,12-7)</item>
+      <item value="0x0001">Jamie Rivet (RJR,1-17)</item>
+      <item value="0x0002">Carlton (JMC,8-5)</item>
+      <item value="0x0003">Sal Divita (SAL,2-1)</item>
+      <item value="0x0004">Liptak (SL ,6-24)</item>
+      <item value="0x0005">Mark J. Turmell (MJT,3-22)</item>
+      <item value="0x0006">Jon Hey (JWH,9-20)</item>
+      <item value="0x0007">George N. Petro (GNP,10-8)</item>
+      <item value="0x0008">Newcomer (JRN,6-18)</item>
+      <item value="0x0009">Oursler (SNO,1-3)</item>
+      <item value="0x000A">Howard (HOW,7-15)</item>
+      <item value="0x000B">Air Morris (WIL,1-1)</item>
+      <item value="0x000C">Tony Scott (TON,7-3)</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pw@10F8BD0=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1+P2 Select Score Team 1">
+    <parameter min="0" max="255" step="1"/>
+    <script state="change">
+      <action>maincpu.pb@10F10C0=(param)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1+P2 Select Team 1"> <comment>You can make your changes anytime, but note that if you change your team mid-game, your on-screen players will not change, and neither will your team colours.</comment>
+    <parameter>
+      <item value="0x00">Atlanta</item>
+      <item value="0x01">Boston</item>
+      <item value="0x02">Charlotte</item>
+      <item value="0x03">Chicago</item>
+      <item value="0x04">Cleveland</item>
+      <item value="0x05">Dallas</item>
+      <item value="0x06">Denver</item>
+      <item value="0x07">Detroit</item>
+      <item value="0x08">Golden State</item>
+      <item value="0x09">Houston</item>
+      <item value="0x0A">Indiana</item>
+      <item value="0x0B">LA Clippers</item>
+      <item value="0x0C">LA Lakers</item>
+      <item value="0x0D">Miami</item>
+      <item value="0x0E">Milwaukee</item>
+      <item value="0x0F">Minnesota</item>
+      <item value="0x10">New Jersey</item>
+      <item value="0x11">New York</item>
+      <item value="0x12">Orlando</item>
+      <item value="0x13">Philadelphia</item>
+      <item value="0x14">Phoenix</item>
+      <item value="0x15">Portland</item>
+      <item value="0x16">Sacramento</item>
+      <item value="0x17">San Antonio</item>
+      <item value="0x18">Seattle</item>
+      <item value="0x19">Utah</item>
+      <item value="0x1A">Washington</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@10F8A80=param|(maincpu.pb@10F8A80 BAND ~1F)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3+P4 Select Score Team 2">
+    <parameter min="0" max="255" step="1"/>
+    <script state="change">
+      <action>maincpu.pb@10F10D0=(param)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3+P4 Select Team 2"> <comment>You can make your changes anytime, but note that if you change your team mid-game, your on-screen players will not change, and neither will your team colours.</comment>
+    <parameter>
+      <item value="0x00">Atlanta</item>
+      <item value="0x01">Boston</item>
+      <item value="0x02">Charlotte</item>
+      <item value="0x03">Chicago</item>
+      <item value="0x04">Cleveland</item>
+      <item value="0x05">Dallas</item>
+      <item value="0x06">Denver</item>
+      <item value="0x07">Detroit</item>
+      <item value="0x08">Golden State</item>
+      <item value="0x09">Houston</item>
+      <item value="0x0A">Indiana</item>
+      <item value="0x0B">LA Clippers</item>
+      <item value="0x0C">LA Lakers</item>
+      <item value="0x0D">Miami</item>
+      <item value="0x0E">Milwaukee</item>
+      <item value="0x0F">Minnesota</item>
+      <item value="0x10">New Jersey</item>
+      <item value="0x11">New York</item>
+      <item value="0x12">Orlando</item>
+      <item value="0x13">Philadelphia</item>
+      <item value="0x14">Phoenix</item>
+      <item value="0x15">Portland</item>
+      <item value="0x16">Sacramento</item>
+      <item value="0x17">San Antonio</item>
+      <item value="0x18">Seattle</item>
+      <item value="0x19">Utah</item>
+      <item value="0x1A">Washington</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@10F8A90=param|(maincpu.pb@10F8A90 BAND ~1F)</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

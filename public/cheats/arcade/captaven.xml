@@ -1,0 +1,123 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@1278D8=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Hit Anywhere">
+    <script state="on">
+      <action>temp0 =maincpu.od@001B24</action>
+      <action>temp1 =maincpu.od@001B4C</action>
+      <action>temp2 =maincpu.od@001CAC</action>
+      <action>temp3 =maincpu.od@001CD4</action>
+      <action>temp4 =maincpu.od@0021B0</action>
+      <action>temp5 =maincpu.od@0231A0</action>
+    </script>
+    <script state="run">
+      <action>maincpu.od@001B24=E1A00000</action> <!-- This ROM cheat was made by nolberto82 -->
+      <action>maincpu.od@001B4C=E1A00000</action>
+      <action>maincpu.od@001CAC=E1A00000</action>
+      <action>maincpu.od@001CD4=E1A00000</action>
+      <action>maincpu.od@0021B0=E1A00000</action>
+      <action>maincpu.od@0231A0=E1A00000</action>
+    </script>
+    <script state="off">
+      <action>maincpu.od@001B24=temp0 </action>
+      <action>maincpu.od@001B4C=temp1 </action>
+      <action>maincpu.od@001CAC=temp2 </action>
+      <action>maincpu.od@001CD4=temp3 </action>
+      <action>maincpu.od@0021B0=temp4 </action>
+      <action>maincpu.od@0231A0=temp5 </action>
+    </script>
+  </cheat>
+
+  <cheat desc="One Hit Kills">
+    <script state="on">
+      <action>temp0 =maincpu.od@029BCC</action>
+      <action>temp1 =maincpu.od@04C2CC</action>
+      <action>temp2 =maincpu.od@04D4C0</action>
+      <action>temp3 =maincpu.od@0505EC</action>
+      <action>temp4 =maincpu.od@053C9C</action>
+      <action>temp5 =maincpu.od@0558B4</action>
+      <action>temp6 =maincpu.od@056D60</action>
+    </script>
+    <script state="run">
+      <action>maincpu.od@029BCC=E3A08000</action> <!-- This ROM cheat was made by nolberto82 -->
+      <action>maincpu.od@04C2CC=EA000007</action>
+      <action>maincpu.od@04D4C0=E1A00000</action>
+      <action>maincpu.od@0505EC=E1A00000</action>
+      <action>maincpu.od@053C9C=EA000007</action>
+      <action>maincpu.od@0558B4=EA000003</action>
+      <action>maincpu.od@056D60=EA000003</action>
+    </script>
+    <script state="off">
+      <action>maincpu.od@029BCC=temp0 </action>
+      <action>maincpu.od@04C2CC=temp1 </action>
+      <action>maincpu.od@04D4C0=temp2 </action>
+      <action>maincpu.od@0505EC=temp3 </action>
+      <action>maincpu.od@053C9C=temp4 </action>
+      <action>maincpu.od@0558B4=temp5 </action>
+      <action>maincpu.od@056D60=temp6 </action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pw@120008=03E8</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@120048=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pw@120088=03E8</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@1200C8=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P3 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pw@120108=03E8</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@120148=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P4 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pw@120188=03E8</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@1201C8=02</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

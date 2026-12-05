@@ -1,0 +1,143 @@
+<mamecheat version="1">
+
+  <cheat desc="Invincibility (Die to Activate)"> <comment>Makes you invincible forever when you die (or pickup the shields item). Turn it OFF right after beating Evil MC for the best chance of recovering from the last-minute graphics error.</comment>
+    <script state="on">
+      <action>temp0 =user1.mw@00C21F8</action>
+    </script>
+    <script state="run">
+      <action>user1.mw@00C21F8=09C0</action>
+    </script>
+    <script state="off">
+      <action>user1.mw@00C21F8=temp0 </action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Ammo">
+    <script state="on">
+      <action>temp0 =user1.mw@00C673C</action>
+      <action>temp1 =user1.mw@00C678C</action>
+      <action>temp2 =user1.mw@00C67EA</action>
+      <action>temp3 =user1.mw@00C6838</action>
+      <action>temp4 =user1.mw@00C686A</action>
+      <action>temp5 =user1.mw@00C6894</action>
+    </script>
+    <script state="run">
+      <action>user1.mw@00C673C=0300</action>
+      <action>user1.mw@00C678C=0300</action> <!-- No real comments....it's a doozy, it's probably splittable into P1 + P2 (I just can't be bothered as my head hurts because I've been soldering all day) -->
+      <action>user1.mw@00C67EA=0300</action>
+      <action>user1.mw@00C6838=0300</action>
+      <action>user1.mw@00C686A=0300</action>
+      <action>user1.mw@00C6894=0300</action>
+    </script>
+    <script state="off">
+      <action>user1.mw@00C673C=temp0 </action>
+      <action>user1.mw@00C678C=temp1 </action>
+      <action>user1.mw@00C67EA=temp2 </action>
+      <action>user1.mw@00C6838=temp3 </action>
+      <action>user1.mw@00C686A=temp4 </action>
+      <action>user1.mw@00C6894=temp5 </action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Permanent Weapon" tempvariables="10"> <comment>This overides any weapons you pick up during play for both players, Select the OFF option after beating Evil MC for the best chance of recovering from the last-minute graphics error</comment>
+    <parameter>
+      <item value="0x01">Normal</item>
+      <item value="0x02">3-Way Fire</item>
+      <item value="0x03">Grenades</item>
+      <item value="0x04">Balls</item>
+      <item value="0x05">Missiles</item>
+    </parameter>
+    <script state="on">
+      <action>temp0 =user1.mb@00BFF86</action>
+      <action>temp1 =user1.md@00C66F4</action>
+      <action>temp2 =user1.md@00C66F8</action>
+      <action>temp3 =user1.md@00BFF80</action>
+      <action>temp4 =user1.mw@00BFF84</action>
+      <action>temp5 =user1.mb@00BFF87</action>
+      <action>temp6 =user1.md@00BFF88</action>
+      <action>temp7 =user1.md@00BFF8C</action>
+      <action>temp8 =user1.md@00BFF90</action>
+      <action>temp9 =user1.md@00BFF94</action>
+    </script>
+    <script state="run">
+      <action condition="(param==01)">user1.mb@00BFF86=00</action>
+      <action condition="(param==01)">user1.md@00C66F4=FC00C080</action>
+      <action condition="(param==01)">user1.md@00C66F8=0300FFDF</action>
+      <action condition="(param==01)">user1.md@00BFF80=01D8AFAB</action>
+      <action condition="(param==01)">user1.mw@00BFF84=09C0</action>
+      <action condition="(param==01)">user1.mb@00BFF87=00</action>
+      <action condition="(param==01)">user1.md@00BFF88=0198B00D</action>
+      <action condition="(param==01)">user1.md@00BFF8C=0220B00D</action>
+      <action condition="(param==01)">user1.md@00BFF90=37E0C080</action>
+      <action condition="(param==01)">user1.md@00BFF94=0300FFE3</action>
+      <action condition="(param==02)">user1.mb@00BFF86=01</action>
+      <action condition="(param==02)">user1.md@00C66F4=FC00C080</action>
+      <action condition="(param==02)">user1.md@00C66F8=0300FFDF</action>
+      <action condition="(param==02)">user1.md@00BFF80=01D8AFAB</action>
+      <action condition="(param==02)">user1.mw@00BFF84=09C0</action>
+      <action condition="(param==02)">user1.mb@00BFF87=00</action>
+      <action condition="(param==02)">user1.md@00BFF88=0198B00D</action>
+      <action condition="(param==02)">user1.md@00BFF8C=0220B00D</action>
+      <action condition="(param==02)">user1.md@00BFF90=37E0C080</action>
+      <action condition="(param==02)">user1.md@00BFF94=0300FFE3</action>
+      <action condition="(param==03)">user1.mb@00BFF86=02</action>
+      <action condition="(param==03)">user1.md@00C66F4=FC00C080</action>
+      <action condition="(param==03)">user1.md@00C66F8=0300FFDF</action>
+      <action condition="(param==03)">user1.md@00BFF80=01D8AFAB</action>
+      <action condition="(param==03)">user1.mw@00BFF84=09C0</action>
+      <action condition="(param==03)">user1.mb@00BFF87=00</action>
+      <action condition="(param==03)">user1.md@00BFF88=0198B00D</action>
+      <action condition="(param==03)">user1.md@00BFF8C=0220B00D</action>
+      <action condition="(param==03)">user1.md@00BFF90=37E0C080</action>
+      <action condition="(param==03)">user1.md@00BFF94=0300FFE3</action>
+      <action condition="(param==04)">user1.mb@00BFF86=03</action>
+      <action condition="(param==04)">user1.md@00C66F4=FC00C080</action>
+      <action condition="(param==04)">user1.md@00C66F8=0300FFDF</action>
+      <action condition="(param==04)">user1.md@00BFF80=01D8AFAB</action>
+      <action condition="(param==04)">user1.mw@00BFF84=09C0</action>
+      <action condition="(param==04)">user1.mb@00BFF87=00</action>
+      <action condition="(param==04)">user1.md@00BFF88=0198B00D</action>
+      <action condition="(param==04)">user1.md@00BFF8C=0220B00D</action>
+      <action condition="(param==04)">user1.md@00BFF90=37E0C080</action>
+      <action condition="(param==04)">user1.md@00BFF94=0300FFE3</action>
+      <action condition="(param==05)">user1.mb@00BFF86=04</action>
+      <action condition="(param==05)">user1.md@00C66F4=FC00C080</action>
+      <action condition="(param==05)">user1.md@00C66F8=0300FFDF</action>
+      <action condition="(param==05)">user1.md@00BFF80=01D8AFAB</action>
+      <action condition="(param==05)">user1.mw@00BFF84=09C0</action>
+      <action condition="(param==05)">user1.mb@00BFF87=00</action>
+      <action condition="(param==05)">user1.md@00BFF88=0198B00D</action>
+      <action condition="(param==05)">user1.md@00BFF8C=0220B00D</action>
+      <action condition="(param==05)">user1.md@00BFF90=37E0C080</action>
+      <action condition="(param==05)">user1.md@00BFF94=0300FFE3</action>
+    </script>
+    <script state="off">
+      <action>user1.mb@00BFF86=temp0 </action>
+      <action>user1.md@00C66F4=temp1 </action>
+      <action>user1.md@00C66F8=temp2 </action>
+      <action>user1.md@00BFF80=temp3 </action>
+      <action>user1.mw@00BFF84=temp4 </action>
+      <action>user1.mb@00BFF87=temp5 </action>
+      <action>user1.md@00BFF88=temp6 </action>
+      <action>user1.md@00BFF8C=temp7 </action>
+      <action>user1.md@00BFF90=temp8 </action>
+      <action>user1.md@00BFF94=temp9 </action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@1086360=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@1086520=0A</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

@@ -1,0 +1,62 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@400261=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Finish this Round Now!">
+    <script state="on">
+      <action>maincpu.pb@40202F=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Starting Round">
+    <parameter min="1" max="49" step="1"/>
+    <script state="run">
+      <action condition="(maincpu.pb@40205B==01)">maincpu.pb@40205B=(param)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Always Keep One Ball in Play">
+    <script state="run">
+      <action condition="(maincpu.pb@401D43 LT 00) OR (maincpu.pb@401D43 GT C4)">maincpu.pb@401D43=B8</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@402079=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@40207B=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Select Region"> <comment>After you enable this cheat to see any effect you will have to reset the game (F3). Then you may have to turn the Test Mode ON (F2), wait for Test Mode to appear and reset again(F3).</comment>
+    <parameter>
+      <item value="0x01">Japan</item>
+      <item value="0x02">US</item>
+      <item value="0x03">World</item>
+    </parameter>
+    <script state="on">
+      <action>temp0 =maincpu.mb@0FFFFF</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mb@0FFFFF=param</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mb@0FFFFF=temp0 </action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

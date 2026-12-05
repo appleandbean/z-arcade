@@ -1,0 +1,406 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Bonus Time">
+    <script state="run">
+      <action>maincpu.pw@9049E8=04B0</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Freeze All Monsters">
+    <script state="run">
+      <action>maincpu.pb@904007=35</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Open all doors Now!"> <comment>Activate this cheat when you are not killing or about to be hit otherwise it may not work on the first activation</comment>
+    <script state="on">
+      <action>maincpu.pb@90490C=04</action>
+      <action>maincpu.pb@90490D=9F</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Turn walls to Exits Now!"> <comment>Activate this cheat when you are not killing or about to be hit otherwise it may not work on the first activation</comment>
+    <script state="on">
+      <action>maincpu.pb@9048C6=51</action>
+      <action>maincpu.pb@9048C7=F7</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Infinite Health (Red)">
+    <script state="run">
+      <action>maincpu.pb@904980=27</action>
+      <action>maincpu.pb@904983=10</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Keys (Red)">
+    <script state="run">
+      <action>maincpu.pb@90405A=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Potions (Red)">
+    <script state="run">
+      <action>maincpu.pb@904055=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Always Invisible (Red)">
+    <script state="run">
+      <action>maincpu.pb@9048E0=01|(maincpu.pb@9048E0 BAND ~01)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Always Repulsive (Red)">
+    <script state="run">
+      <action>maincpu.pb@9048E0=02|(maincpu.pb@9048E0 BAND ~02)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Reflective Shots (Red)">
+    <script state="run">
+      <action>maincpu.pb@9048E0=04|(maincpu.pb@9048E0 BAND ~04)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Transportability (Red)">
+    <script state="run">
+      <action>maincpu.pb@9048E0=08|(maincpu.pb@9048E0 BAND ~08)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Supershots (Red)">
+    <script state="run">
+      <action>maincpu.pb@9048E0=10|(maincpu.pb@9048E0 BAND ~10)</action>
+      <action>maincpu.pb@905F68=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Always Invulnerable (Red)">
+    <script state="run">
+      <action>maincpu.pb@9048E0=20|(maincpu.pb@9048E0 BAND ~20)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get Enhanced Speed (Red)">
+    <script state="on">
+      <action>maincpu.pb@9048E1=01|(maincpu.pb@9048E1 BAND ~01)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get Enhanced Armor (Red)">
+    <script state="on">
+      <action>maincpu.pb@9048E1=02|(maincpu.pb@9048E1 BAND ~02)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get More Fight Power (Red)">
+    <script state="on">
+      <action>maincpu.pb@9048E1=04|(maincpu.pb@9048E1 BAND ~04)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get Faster Shot (Red)">
+    <script state="on">
+      <action>maincpu.pb@9048E1=08|(maincpu.pb@9048E1 BAND ~08)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get More Shot Power (Red)">
+    <script state="on">
+      <action>maincpu.pb@9048E1=10|(maincpu.pb@9048E1 BAND ~10)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get Enhanced Magic (Red)">
+    <script state="on">
+      <action>maincpu.pb@9048E1=20|(maincpu.pb@9048E1 BAND ~20)</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Infinite Health (Blue)">
+    <script state="run">
+      <action>maincpu.pb@904984=27</action>
+      <action>maincpu.pb@904987=10</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Keys (Blue)">
+    <script state="run">
+      <action>maincpu.pb@90405B=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Potions (Blue)">
+    <script state="run">
+      <action>maincpu.pb@904056=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Always Invisible (Blue)">
+    <script state="run">
+      <action>maincpu.pb@9048E2=01|(maincpu.pb@9048E2 BAND ~01)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Always Repulsive (Blue)">
+    <script state="run">
+      <action>maincpu.pb@9048E2=02|(maincpu.pb@9048E2 BAND ~02)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Reflective Shots (Blue)">
+    <script state="run">
+      <action>maincpu.pb@9048E2=04|(maincpu.pb@9048E2 BAND ~04)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Transportability (Blue)">
+    <script state="run">
+      <action>maincpu.pb@9048E2=08|(maincpu.pb@9048E2 BAND ~08)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Supershots (Blue)">
+    <script state="run">
+      <action>maincpu.pb@9048E2=10|(maincpu.pb@9048E2 BAND ~10)</action>
+      <action>maincpu.pb@905F69=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Always Invulnerable (Blue)">
+    <script state="run">
+      <action>maincpu.pb@9048E2=20|(maincpu.pb@9048E2 BAND ~20)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get Enhanced Speed (Blue)">
+    <script state="on">
+      <action>maincpu.pb@9048E3=01|(maincpu.pb@9048E3 BAND ~01)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get Enhanced Armor (Blue)">
+    <script state="on">
+      <action>maincpu.pb@9048E3=02|(maincpu.pb@9048E3 BAND ~02)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get More Fight Power (Blue)">
+    <script state="on">
+      <action>maincpu.pb@9048E3=04|(maincpu.pb@9048E3 BAND ~04)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get Faster Shot (Blue)">
+    <script state="on">
+      <action>maincpu.pb@9048E3=08|(maincpu.pb@9048E3 BAND ~08)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get More Shot Power (Blue)">
+    <script state="on">
+      <action>maincpu.pb@9048E3=10|(maincpu.pb@9048E3 BAND ~10)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get Enhanced Magic (Blue)">
+    <script state="on">
+      <action>maincpu.pb@9048E3=20|(maincpu.pb@9048E3 BAND ~20)</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Infinite Health (Yellow)">
+    <script state="run">
+      <action>maincpu.pb@904988=27</action>
+      <action>maincpu.pb@90498B=10</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Keys (Yellow)">
+    <script state="run">
+      <action>maincpu.pb@90405C=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Potions (Yellow)">
+    <script state="run">
+      <action>maincpu.pb@904057=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Always Invisible (Yellow)">
+    <script state="run">
+      <action>maincpu.pb@9048E4=01|(maincpu.pb@9048E4 BAND ~01)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Always Repulsive (Yellow)">
+    <script state="run">
+      <action>maincpu.pb@9048E4=02|(maincpu.pb@9048E4 BAND ~02)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Reflective Shots (Yellow)">
+    <script state="run">
+      <action>maincpu.pb@9048E4=04|(maincpu.pb@9048E4 BAND ~04)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Transportability (Yellow)">
+    <script state="run">
+      <action>maincpu.pb@9048E4=08|(maincpu.pb@9048E4 BAND ~08)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Supershots (Yellow)">
+    <script state="run">
+      <action>maincpu.pb@9048E4=10|(maincpu.pb@9048E4 BAND ~10)</action>
+      <action>maincpu.pb@905F6A=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Always Invulnerable (Yellow)">
+    <script state="run">
+      <action>maincpu.pb@9048E4=20|(maincpu.pb@9048E4 BAND ~20)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get Enhanced Speed (Yellow)">
+    <script state="on">
+      <action>maincpu.pb@9048E5=01|(maincpu.pb@9048E5 BAND ~01)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get Enhanced Armor (Yellow)">
+    <script state="on">
+      <action>maincpu.pb@9048E5=02|(maincpu.pb@9048E5 BAND ~02)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get More Fight Power (Yellow)">
+    <script state="on">
+      <action>maincpu.pb@9048E5=04|(maincpu.pb@9048E5 BAND ~04)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get Faster Shot (Yellow)">
+    <script state="on">
+      <action>maincpu.pb@9048E5=08|(maincpu.pb@9048E5 BAND ~08)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get More Shot Power (Yellow)">
+    <script state="on">
+      <action>maincpu.pb@9048E5=10|(maincpu.pb@9048E5 BAND ~10)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get Enhanced Magic (Yellow)">
+    <script state="on">
+      <action>maincpu.pb@9048E5=20|(maincpu.pb@9048E5 BAND ~20)</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Infinite Health (Green)">
+    <script state="run">
+      <action>maincpu.pb@90498C=27</action>
+      <action>maincpu.pb@90498F=10</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Keys (Green)">
+    <script state="run">
+      <action>maincpu.pb@90405D=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Potions (Green)">
+    <script state="run">
+      <action>maincpu.pb@904058=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Always Invisible (Green)">
+    <script state="run">
+      <action>maincpu.pb@9048E6=01|(maincpu.pb@9048E6 BAND ~01)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Always Repulsive (Green)">
+    <script state="run">
+      <action>maincpu.pb@9048E6=02|(maincpu.pb@9048E6 BAND ~02)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Reflective Shots (Green)">
+    <script state="run">
+      <action>maincpu.pb@9048E6=04|(maincpu.pb@9048E6 BAND ~04)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Transportability (Green)">
+    <script state="run">
+      <action>maincpu.pb@9048E6=08|(maincpu.pb@9048E6 BAND ~08)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Supershots (Green)">
+    <script state="run">
+      <action>maincpu.pb@9048E6=10|(maincpu.pb@9048E6 BAND ~10)</action>
+      <action>maincpu.pb@905F6B=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Always Invulnerable (Green)">
+    <script state="run">
+      <action>maincpu.pb@9048E6=20|(maincpu.pb@9048E6 BAND ~20)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get Enhanced Speed (Green)">
+    <script state="on">
+      <action>maincpu.pb@9048E7=01|(maincpu.pb@9048E7 BAND ~01)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get Enhanced Armor (Green)">
+    <script state="on">
+      <action>maincpu.pb@9048E7=02|(maincpu.pb@9048E7 BAND ~02)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get More Fight Power (Green)">
+    <script state="on">
+      <action>maincpu.pb@9048E7=04|(maincpu.pb@9048E7 BAND ~04)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get Faster Shot (Green)">
+    <script state="on">
+      <action>maincpu.pb@9048E7=08|(maincpu.pb@9048E7 BAND ~08)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get More Shot Power (Green)">
+    <script state="on">
+      <action>maincpu.pb@9048E7=10|(maincpu.pb@9048E7 BAND ~10)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get Enhanced Magic (Green)">
+    <script state="on">
+      <action>maincpu.pb@9048E7=20|(maincpu.pb@9048E7 BAND ~20)</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

@@ -11,6 +11,13 @@
 //   패미컴: 게임지니 6·8글자(PATGZK, PAVGZGZE), 메모리 주소 코드(0032:09)
 //   슈퍼패미컴: 게임지니(C9EE-2A7E, 가운데 - 필수), 메모리 주소 코드(7E1234:05, 7E123405, 7E1234=05)
 // - 받는 것: RetroArch 치트 파일(.cht), 직접 입력한 코드, MAME 치트(.xml, 패미컴은 ROM 고치기를 게임지니로 바꿈)
+// [메가 드라이브 · genesis_plus_gx] 슈퍼패미컴과 같은 방식. MAME 치트는 받지 않는다.
+//   2026-12-05 시험(소닉 2): 게임지니(AY8A-AAD2 → 목숨 5), 액션 리플레이(FFFE20:00C8 → 링 200) 동작.
+//
+// [내장 치트(public/cheats/, tools/build-cheats.mjs 로 만듦)]
+// - 저장해 둔 치트가 없어도 게임을 열면 자동으로 나타난다. index.json 이 ROM 파일 이름 ↔ 치트 파일을 잇는다.
+//   오락실: MAME 치트(arcade/<롬>.xml)를 열 때 FBNeo 형식으로 바꾼다. 직접 넣은 .ini/.xml 이 있으면 그것을 쓴다.
+//   콘솔: libretro-database 의 .cht. 직접 넣은 코드와 합쳐 보여 주고, 저장소에는 직접 넣은 것만 저장한다.
 //
 // 지금은 방장 휴대폰에서만 게임이 돌고 친구는 영상을 받으므로 방장이 켠 치트가 모두에게 적용된다.
 // 나중에 기기마다 따로 실행하는 방식(넷플레이)을 쓰면 치트 켜기/끄기도 모든 기기에 같은 프레임에 맞춰 넣어야 한다.
@@ -19,7 +26,8 @@
 const Cheats = (() => {
   const DB = "zarcade-cheats", STORE = "cheats";
   const CHEAT_DIR = "/fbneo/cheats/";
-  const CODE_CORES = { snes9x: "snes", fceumm: "nes" }; // 코드 방식으로 넣는 코어 → MAME 변환 규칙
+  const CODE_CORES = { snes9x: "snes", fceumm: "nes", genesis_plus_gx: "md" }; // 코드 방식으로 넣는 코어 → 기종(MAME 변환 규칙·내장 치트 폴더)
+  const BUNDLE = "cheats/"; // 내장 치트(public/cheats/)
   // 저장 항목(키 = game)
   //  FBNeo: { game: "ffight", fileName, text(ini), count, addedAt }
   //  코드:  { game: "codes:contra (u) [!]", kind: "codes", name: "contra (u) [!]", cheats: [{ name, code }], count, addedAt }
@@ -27,7 +35,8 @@ const Cheats = (() => {
   let dbp = null;
   let gm = null, core = null, game = null;
   let items = [];     // FBNeo: { key, name, values: [], value }
-  let codeItems = []; // 콘솔: { name, code, on }
+  let codeItems = []; // 콘솔: { name, code, on, builtin }(builtin = 내장 치트. 지우기 없음, 저장하지 않음)
+  let bundledIni = null; // 오락실: 이번 게임에 넣은 내장 치트(.ini 글)
   // 게임 시작 처리(저장소 읽기 포함)가 끝났을 때 풀리는 약속. 그 전에 추가·삭제하면
   // 늦게 끝난 시작 처리가 목록을 덮어쓰거나, 덜 읽힌 목록으로 저장해 예전 치트를 지울 수 있으므로 기다린다.
   let startedP = Promise.resolve();
@@ -96,6 +105,49 @@ const Cheats = (() => {
     return String(code).toUpperCase().split(/[\s,;+]+/).filter(Boolean).join("+");
   }
   const validCode = code => /^[0-9A-Z:?=\-]+(\+[0-9A-Z:?=\-]+)*$/.test(code);
+  // 내장 치트에서 그대로 쓸 수 있는 코드인지(값을 직접 채우라는 ??·XX 자리표시나 깨진 코드는 뺀다)
+  const CODE_SHAPES = {
+    nes: [/^[0-9A-F]{4}:[0-9A-F]{2}$/, /^[APZLGITYEOXUKSVN]{6}([APZLGITYEOXUKSVN]{2})?$/],
+    snes: [/^[0-9A-F]{4}-[0-9A-F]{4}$/, /^[0-9A-F]{6}:?[0-9A-F]{2}$/],
+    md: [/^[0-9A-F]{6}:[0-9A-F]{2}([0-9A-F]{2})?$/, /^[A-HJ-NPR-TV-Z0-9]{4}-[A-HJ-NPR-TV-Z0-9]{4}$/],
+  };
+  const usableCode = (sys, code) => !!CODE_SHAPES[sys] && code.split("+").every(p => CODE_SHAPES[sys].some(re => re.test(p)));
+
+  // ── 내장 치트 읽기 ──
+  let indexP = null;
+  function bundleIndex() {
+    if (!indexP) indexP = fetch(BUNDLE + "index.json").then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+    return indexP;
+  }
+  const bundleUrl = (dir, file) => BUNDLE + dir + "/" + encodeURIComponent(file);
+  async function fetchText(url) {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(url + " " + r.status);
+    return r.text();
+  }
+  // 오락실: MAME 치트를 FBNeo 형식으로 바꾼 .ini 글(없으면 "")
+  async function bundledArcadeIni(gameName) {
+    const idx = await bundleIndex();
+    if (!(idx.arcade || []).includes(gameName)) return "";
+    const r = convertMameXml(await fetchText(bundleUrl("arcade", gameName + ".xml")));
+    return r.converted ? r.ini : "";
+  }
+  // 콘솔: [{ name, code }](같은 코드는 한 번만)
+  async function bundledCodes(sys, gameName) {
+    const idx = await bundleIndex();
+    const files = (idx[sys] || {})[gameName] || [];
+    const out = [], have = new Set();
+    for (const f of files) {
+      let text = "";
+      try { text = await fetchText(bundleUrl(sys, f)); } catch (e) { console.warn("내장 치트를 받지 못했습니다", e); continue; }
+      for (const c of parseCht(text)) {
+        if (have.has(c.code) || !usableCode(sys, c.code)) continue;
+        have.add(c.code);
+        out.push(c);
+      }
+    }
+    return out;
+  }
 
   // ── 게임지니 코드 만들기(MAME ROM 고치기 치트 변환용) ──
   // 패미컴: FCEU 의 해독식을 거꾸로 적용. cmp 를 주면 8글자(비교값 포함)
@@ -229,8 +281,9 @@ const Cheats = (() => {
         if (codeSys) {
           let list, skipped = 0;
           if (isCht) list = parseCht(text);
-          else if (isXml && codeSys !== "any") { const r = convertMameXmlCodes(text, codeSys); list = r.cheats; skipped = r.skipped; }
-          else throw new Error("이 게임에는 RetroArch 치트(.cht)나 MAME 치트(.xml) 파일을 넣을 수 있습니다");
+          else if (isXml && (codeSys === "nes" || codeSys === "snes")) { const r = convertMameXmlCodes(text, codeSys); list = r.cheats; skipped = r.skipped; }
+          else throw new Error(codeSys === "md" ? "메가 드라이브에는 RetroArch 치트(.cht) 파일을 넣을 수 있습니다"
+            : "이 게임에는 RetroArch 치트(.cht)나 MAME 치트(.xml) 파일을 넣을 수 있습니다");
           if (!list.length) throw new Error(skipped ? `바꿀 수 있는 치트가 없습니다(건너뜀 ${skipped}개)` : "치트 항목을 찾지 못했습니다");
           const n = await addCodes(gameName, list);
           results.push({ game: gameName, count: n, skipped });
@@ -279,15 +332,27 @@ const Cheats = (() => {
   // ── 게임 시작 전(FBNeo): EmulatorJS 에 넘길 외부 파일 목록 ──
   // EmulatorJS 는 게임 데이터를 내려받은 뒤에야 이 객체를 읽으므로, 저장소를 다 읽기 전이면 나중에 채워 넣는다.
   // Blob 으로 넘겨야 한다(blob: 주소는 ArrayBuffer 로 넘어가 0바이트 파일이 됨).
+  // 직접 넣은 치트가 없으면 내장 치트(MAME → FBNeo 변환)를 넣는다. 받아 오는 데 걸리는 시간은 코어 준비보다 훨씬 짧다.
   function filesFor(coreName, gameName) {
     const files = {};
+    bundledIni = null;
     if (coreName !== "fbneo") return files;
+    const path = CHEAT_DIR + gameName + ".ini";
     const fill = () => {
       const e = cache.get(gameName);
-      if (e && e.text) files[CHEAT_DIR + gameName + ".ini"] = new Blob([e.text], { type: "text/plain" });
+      if (e && e.text) files[path] = new Blob([e.text], { type: "text/plain" });
     };
     fill();
-    ready.then(fill);
+    ready.then(async () => {
+      fill();
+      if (files[path]) return;
+      try {
+        const ini = await bundledArcadeIni(gameName);
+        if (!ini || cache.has(gameName)) return;
+        bundledIni = ini;
+        files[path] = new Blob([ini], { type: "text/plain" });
+      } catch (e) { console.warn("내장 치트를 준비하지 못했습니다", e); }
+    });
     return files;
   }
 
@@ -305,14 +370,21 @@ const Cheats = (() => {
     if (CODE_CORES[coreName]) {
       await ready;
       const e = cache.get(codesKey(gameName));
-      codeItems = e ? e.cheats.map(c => ({ name: c.name, code: c.code, on: false })) : [];
+      // 직접 넣은 치트를 위에, 내장 치트를 아래에(같은 코드는 직접 넣은 쪽만)
+      const mine = e ? e.cheats.map(c => ({ name: c.name, code: c.code, on: false })) : [];
+      let builtin = [];
+      try { builtin = await bundledCodes(CODE_CORES[coreName], gameName); } catch (err) { console.warn("내장 치트를 읽지 못했습니다", err); }
+      if (game !== gameName) return; // 그 사이 다른 게임이 시작됨
+      const have = new Set(mine.map(c => c.code));
+      codeItems = mine.concat(builtin.filter(c => !have.has(c.code)).map(c => ({ name: c.name, code: c.code, on: false, builtin: true })));
       const g = gm;
       atFrame(() => { try { g.resetCheat(); } catch { /* 무시 */ } });
       return render();
     }
     let opts = "";
     try { opts = gm.functions.getCoreOptions() || ""; } catch (e) { console.warn("코어 옵션을 읽지 못했습니다", e); }
-    const names = cache.has(gameName) ? parseIni(cache.get(gameName).text) : [];
+    const iniText = cache.has(gameName) ? cache.get(gameName).text : bundledIni;
+    const names = iniText ? parseIni(iniText) : [];
     for (const line of opts.split("\n")) {
       if (!line.startsWith("fbneo-cheat-")) continue;
       const bar = line.indexOf("|");
@@ -380,15 +452,21 @@ const Cheats = (() => {
     if (!list) return;
     const isCode = !!CODE_CORES[core];
     if (codeRow) codeRow.classList.toggle("hidden", !isCode);
-    if (input) input.accept = isCode ? ".cht,.xml" : ".ini,.xml";
+    const sys = CODE_CORES[core];
+    const exts = sys === "md" ? ".cht" : isCode ? ".cht,.xml" : ".ini,.xml";
+    if (input) input.accept = exts;
     const fileLabel = document.getElementById("cheatFileLabel");
-    if (fileLabel) fileLabel.firstChild.textContent = isCode ? "＋ 치트 파일 추가 (.cht · .xml) " : "＋ 치트 파일 추가 (.ini · .xml) ";
+    if (fileLabel) fileLabel.firstChild.textContent = `＋ 치트 파일 추가 (${exts.replace(/,/g, " · ")}) `;
     if (fileHint) {
+      const codeHint = {
+        snes: "코드: 게임지니는 가운데 -를 넣어 주세요(예: C9EE-2A7E). 주소 코드는 7E1234:05.",
+        nes: "코드: 게임지니 6·8글자(예: SXIOPO) 또는 주소 코드(예: 0032:09).",
+        md: "코드: 게임지니(예: AY8A-AAD2) 또는 액션 리플레이(예: FFFE20:00C8).",
+      }[sys];
       fileHint.textContent = isCode
-        ? (CODE_CORES[core] === "snes"
-          ? "코드: 게임지니는 가운데 -를 넣어 주세요(예: C9EE-2A7E). 주소 코드는 7E1234:05. 여러 개는 + 로 잇습니다. 파일·코드는 지금 게임에 바로 붙습니다."
-          : "코드: 게임지니 6·8글자(예: SXIOPO) 또는 주소 코드(예: 0032:09). 여러 개는 + 로 잇습니다. 파일·코드는 지금 게임에 바로 붙습니다.")
-        : "파일은 지금 게임에 붙습니다. FBNeo는 게임을 불러올 때만 치트를 읽으므로, 새로 넣은 치트는 게임을 다시 열면 나타납니다.";
+        ? codeHint + " 여러 개는 + 로 잇습니다. 파일·코드는 지금 게임에 바로 붙습니다."
+        : "파일은 지금 게임에 붙습니다. FBNeo는 게임을 불러올 때만 치트를 읽으므로, 새로 넣은 치트는 게임을 다시 열면 나타납니다."
+          + (bundledIni ? " 파일을 넣으면 내장 치트 대신 그 파일을 씁니다." : "");
     }
     list.innerHTML = "";
     updateBadge();
@@ -399,7 +477,7 @@ const Cheats = (() => {
         : `이 게임(${game || "?"})의 치트 파일이 없어요. 아래에서 FBNeo 치트(.ini)나 MAME 치트(.xml) 파일을 추가하세요.`;
       return;
     }
-    hint.textContent = "켜면 바로 적용돼요. 게임을 바꾸면 모두 꺼집니다.";
+    hint.textContent = "켜면 바로 적용돼요. 게임을 바꾸면 모두 꺼집니다." + (bundledIni && !cache.has(game) ? " (내장 치트: MAME 치트 모음에서 변환)" : "");
     for (const it of items) {
       const row = document.createElement("div");
       row.className = "cheat-row";
@@ -422,21 +500,26 @@ const Cheats = (() => {
   }
 
   function renderCodes(list, hint) {
-    hint.textContent = codeItems.length
-      ? "켜면 바로 적용돼요. 게임을 바꾸면 모두 꺼집니다."
-      : "이 게임의 치트가 아직 없어요. 아래에 코드를 입력하거나 치트 파일을 추가하세요.";
-    codeItems.forEach((c, idx) => {
+    const nBuiltin = codeItems.filter(c => c.builtin).length;
+    hint.textContent = !codeItems.length
+      ? "이 게임의 치트가 아직 없어요. 아래에 코드를 입력하거나 치트 파일을 추가하세요."
+      : "켜면 바로 적용돼요. 게임을 바꾸면 모두 꺼집니다." + (nBuiltin
+        ? ` 내장 치트 ${nBuiltin}개 포함(ROM 판이 다르면 듣지 않을 수 있어요).` : "");
+    codeItems.forEach(c => {
       const row = document.createElement("div");
       row.className = "cheat-row code";
-      row.innerHTML = `<label class="toggle"><input type="checkbox"><span><b></b><small></small></span></label><button class="cheat-del" aria-label="치트 지우기">✕</button>`;
+      row.innerHTML = `<label class="toggle"><input type="checkbox"><span><b></b><small></small></span></label>`
+        + (c.builtin ? "" : `<button class="cheat-del" aria-label="치트 지우기">✕</button>`);
       row.querySelector("b").textContent = c.name;
       row.querySelector("small").textContent = c.code;
       const cb = row.querySelector("input");
       cb.checked = c.on;
       cb.onchange = () => { c.on = cb.checked; applyCodes(); toast(`${c.name}: ${c.on ? "켬" : "끔"}`); };
-      row.querySelector(".cheat-del").onclick = async () => {
+      const del = row.querySelector(".cheat-del");
+      if (del) del.onclick = async () => {
         if (!confirm(`'${c.name}' 치트를 지울까요?`)) return;
-        codeItems.splice(idx, 1);
+        const i = codeItems.indexOf(c);
+        if (i >= 0) codeItems.splice(i, 1);
         await saveCodes();
         applyCodes();
         render();
@@ -445,10 +528,16 @@ const Cheats = (() => {
     });
   }
 
+  // 직접 넣은 치트는 내장 치트보다 위(직접 넣은 것들의 맨 뒤)에 넣는다
+  function addMine(item) {
+    const i = codeItems.findIndex(c => c.builtin);
+    if (i < 0) codeItems.push(item); else codeItems.splice(i, 0, item);
+  }
   async function saveCodes() {
     const key = codesKey(game);
-    if (!codeItems.length) { await remove(key); return; }
-    await put({ game: key, kind: "codes", name: game, cheats: codeItems.map(c => ({ name: c.name, code: c.code })), count: codeItems.length, addedAt: Date.now() });
+    const mine = codeItems.filter(c => !c.builtin);
+    if (!mine.length) { if (cache.has(key)) await remove(key); return; }
+    await put({ game: key, kind: "codes", name: game, cheats: mine.map(c => ({ name: c.name, code: c.code })), count: mine.length, addedAt: Date.now() });
   }
 
   // 게임 중 코드 직접 입력
@@ -460,7 +549,7 @@ const Cheats = (() => {
     if (!validCode(code)) return toast("코드에는 영문·숫자와 : - = ? + 만 쓸 수 있어요");
     if (codeItems.some(c => c.code === code)) return toast("이미 있는 코드예요");
     const name = nameEl.value.trim().slice(0, 40) || code;
-    codeItems.push({ name, code, on: true });
+    addMine({ name, code, on: true });
     await saveCodes();
     applyCodes();
     nameEl.value = ""; codeEl.value = "";
@@ -513,7 +602,7 @@ const Cheats = (() => {
         // 콘솔: 새로 들어온 코드를 목록에 붙인다(꺼진 상태로)
         const e = cache.get(codesKey(game));
         const have = new Set(codeItems.map(c => c.code));
-        for (const c of e ? e.cheats : []) if (!have.has(c.code)) codeItems.push({ name: c.name, code: c.code, on: false });
+        for (const c of e ? e.cheats : []) if (!have.has(c.code)) addMine({ name: c.name, code: c.code, on: false });
         render();
       } else if (results.some(r => !r.error)) {
         toast("저장했어요. 게임을 다시 열면 치트 목록에 나타납니다", 4000);

@@ -1,0 +1,62 @@
+<mamecheat version="1">
+
+  <cheat desc="Select Starting Stage">
+    <parameter min="1" max="6"/>
+    <script state="run">
+      <action condition="(maincpu.pb@80044 == 00) AND (maincpu.pw@801CA != AA4E)">maincpu.pb@80044=(param-1)</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@80380=99</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@80500=00|(maincpu.pb@80500 BAND ~40)</action>
+    </script>
+    <script state="off">
+      <action>maincpu.pb@80500=40|(maincpu.pb@80500 BAND ~40)</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@803C0=99</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@80530=00|(maincpu.pb@80530 BAND ~40)</action>
+    </script>
+    <script state="off">
+      <action>maincpu.pb@80530=40|(maincpu.pb@80530 BAND ~40)</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Sound Test Timer Stop"> <comment>[P2 Start]Next Code</comment>
+    <script state="run">
+      <action>maincpu.pb@83006=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Sound Test">
+    <parameter min="1" max="112" step="1"/>
+    <script state="change">
+      <action>maincpu.pb@80340=param</action>
+      <action>maincpu.pw@80022=0341</action>
+      <action>maincpu.pw@80026=0340</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

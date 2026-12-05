@@ -1,0 +1,272 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Time">
+    <script state="run">
+      <action>maincpu.pb@FFFF4B=99</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Starting Floor (Choose Beginning Ingame)">
+    <parameter min="1" max="61" step="1"/>
+    <script state="run">
+      <action condition="(maincpu.pb@FFA8A6==00)">maincpu.pb@FFA8A6=(param-1)</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Magic">
+    <script state="run">
+      <action>maincpu.pb@FFA9BC=99</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Energy (Player)">
+    <script state="run">
+      <action>maincpu.pd@FFA98C=1F401F40</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Energy (Partner)">
+    <script state="run">
+      <action>maincpu.pb@FFB7BB=04</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Invincibility (Player)">
+    <script state="run">
+      <action>maincpu.pb@FFA9E0=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Invincibility (Partner)">
+    <script state="run">
+      <action>maincpu.pb@FFB7C5=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Keys">
+    <script state="run">
+      <action>maincpu.pd@FFA9E8=00090909|(maincpu.pd@FFA9E8 BAND ~00FFFFFF)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Partner">
+    <parameter>
+      <item value="0x00">Ninja</item>
+      <item value="0x02">Bigfoot</item>
+      <item value="0x04">Priest</item>
+      <item value="0x06">Magician</item>
+      <item value="0x08">Amazone</item>
+      <item value="0x0A">Knight</item>
+      <item value="0x0C">Thief</item>
+      <item value="0x0E">Lizardman</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@FFA9E7=01</action>
+      <action>maincpu.pb@FFB7A1=param</action>
+    </script>
+    <script state="off">
+      <action>maincpu.pb@FFA9E7=00</action>
+      <action>maincpu.pb@FFB7A1=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Magic Item">
+    <parameter>
+      <item value="0x00">None</item>
+      <item value="0x01">Pod</item>
+      <item value="0x02">Fairy Stone (No Effect)</item>
+      <item value="0x03">Extended Charge Label</item>
+      <item value="0x04">Magic Stick (No Effect)</item>
+      <item value="0x05">Pendant</item>
+      <item value="0x06">Gauntlet</item>
+      <item value="0x07">Scroll</item>
+      <item value="0x08">Gold Crown</item>
+      <item value="0x09">Ring</item>
+      <item value="0x0A">Blue Stone</item>
+      <item value="0x0B">Potion</item>
+      <item value="0x0C">10,000 Pts Stone (No Effect)</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@FFA9F6=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always have Max Power">
+    <script state="run">
+      <action>maincpu.pw@FFA9CA=6060</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 No Magic Item Floor Limit">
+    <script state="run">
+      <action>maincpu.pb@FFA9F8=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 No Magic Stick Power Limit">
+    <script state="run">
+      <action>maincpu.pb@FFAA15=FF</action>
+      <action>maincpu.pb@FFAA17=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always have Max Weapon">
+    <script state="run">
+      <action>maincpu.pw@FFB5A4=000C</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always have Max Shield">
+    <script state="run">
+      <action>maincpu.pw@FFB6A4=0008</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always have Max Partner">
+    <script state="run">
+      <action>maincpu.pw@FFB7A4=000E</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Poison No Effect">
+    <script state="run">
+      <action>maincpu.pb@FFA9E3=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Magic">
+    <script state="run">
+      <action>maincpu.pb@FFAA7C=99</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Energy (Player)">
+    <script state="run">
+      <action>maincpu.pd@FFAA4C=1F401F40</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Energy (Partner)">
+    <script state="run">
+      <action>maincpu.pb@FFB8BB=04</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Invincibility (Player)">
+    <script state="run">
+      <action>maincpu.pb@FFAAA0=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Invincibility (Partner)">
+    <script state="run">
+      <action>maincpu.pb@FFB8C5=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Keys">
+    <script state="run">
+      <action>maincpu.pd@FFAAA8=00090909|(maincpu.pd@FFAAA8 BAND ~00FFFFFF)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Partner">
+    <parameter>
+      <item value="0x00">Ninja</item>
+      <item value="0x02">Bigfoot</item>
+      <item value="0x04">Priest</item>
+      <item value="0x06">Magician</item>
+      <item value="0x08">Amazone</item>
+      <item value="0x0A">Knight</item>
+      <item value="0x0C">Thief</item>
+      <item value="0x0E">Lizardman</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@FFAAA7=01</action>
+      <action>maincpu.pb@FFB8A1=param</action>
+    </script>
+    <script state="off">
+      <action>maincpu.pb@FFAAA7=00</action>
+      <action>maincpu.pb@FFB8A1=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Magic Item">
+    <parameter>
+      <item value="0x00">None</item>
+      <item value="0x01">Pod</item>
+      <item value="0x02">Fairy Stone (No Effect)</item>
+      <item value="0x03">Extended Charge Label</item>
+      <item value="0x04">Magic Stick (No Effect)</item>
+      <item value="0x05">Pendant</item>
+      <item value="0x06">Gauntlet</item>
+      <item value="0x07">Scroll</item>
+      <item value="0x08">Gold Crown</item>
+      <item value="0x09">Ring</item>
+      <item value="0x0A">Blue Stone</item>
+      <item value="0x0B">Potion</item>
+      <item value="0x0C">10,000 Pts Stone (No Effect)</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@FFAAB6=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always have Max Power">
+    <script state="run">
+      <action>maincpu.pw@FFAA8A=6060</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 No Magic Item Floor Limit">
+    <script state="run">
+      <action>maincpu.pb@FFAAB8=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 No Magic Stick Power Limit">
+    <script state="run">
+      <action>maincpu.pb@FFAAD5=FF</action>
+      <action>maincpu.pb@FFAAD7=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always have Max Weapon">
+    <script state="run">
+      <action>maincpu.pw@FFB624=000C</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always have Max Shield">
+    <script state="run">
+      <action>maincpu.pw@FFB724=0008</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always have Max Partner">
+    <script state="run">
+      <action>maincpu.pw@FFB8A4=000E</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Poison No Effect">
+    <script state="run">
+      <action>maincpu.pb@FFAAA3=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Sound Test">
+    <parameter min="1" max="255" step="1"/>
+    <script state="change">
+      <action>maincpu.pb@800181=param</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

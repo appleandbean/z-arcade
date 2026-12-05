@@ -1,0 +1,82 @@
+<mamecheat version="1">
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@200200=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@200201=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Invincibility"> <comment>Use this when you are flickering</comment>
+    <script state="run">
+      <action>maincpu.pb@407046=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@200240=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@200241=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Invincibility"> <comment>Use this when you are flickering</comment>
+    <script state="run">
+      <action>maincpu.pb@407C46=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P3 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@200280=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@200281=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Invincibility"> <comment>Use this when you are flickering</comment>
+    <script state="run">
+      <action>maincpu.pb@408846=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P4 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@2002C0=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@2002C1=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Invincibility"> <comment>Use this when you are flickering</comment>
+    <script state="run">
+      <action>maincpu.pb@409446=02</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

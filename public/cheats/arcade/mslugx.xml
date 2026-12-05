@@ -1,0 +1,391 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Time">
+    <script state="run">
+      <action>maincpu.pb@1013DE=5A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Starting Mission">
+    <parameter>
+      <item value="0x00">Mission 1</item>
+      <item value="0x01">Mission 2</item>
+      <item value="0x02">Mission 3</item>
+      <item value="0x03">Mission 4</item>
+      <item value="0x04">Mission 5</item>
+      <item value="0x05">Final Mission</item>
+      <item value="0x06">End Sequence</item>
+    </parameter>
+    <script state="run">
+      <action condition="(maincpu.pb@10C2F5 == 00)">maincpu.pb@10C2F5=param</action>
+      <action condition="(maincpu.pb@10C2FD == 00) AND (param LT 06)">maincpu.pb@10C2FD=param</action>
+      <action condition="(maincpu.pb@10C2FD == 00) AND (param == 06)">maincpu.pb@10C2FD=0C</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Finish Current Section/Mission Now!"> <comment>Missions 1-3-4 do not have sub-sections.</comment>
+    <script state="on">
+      <action condition="(maincpu.pw@101366 == 86A0)">maincpu.pb@10C303=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@101288=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Invincibility"> <comment>Doesn't work when on vehicle!</comment>
+    <script state="run">
+      <action>maincpu.pb@101523=40</action>
+      <action>maincpu.pb@101549=99</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Get 50 Prisoners Now!">
+    <script state="on">
+      <action>maincpu.pb@10C5FD=32</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Ammo">
+    <script state="run">
+      <action>maincpu.pb@10C725=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Bombs">
+    <script state="run">
+      <action>maincpu.pb@10C720=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Vehicle Energy">
+    <script state="run">
+      <action>maincpu.pb@10C621=30</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Vehicle Cannon">
+    <script state="run">
+      <action>maincpu.pb@10C627=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Body Type">
+    <parameter>
+      <item value="0x01">Normal</item>
+      <item value="0x02">Fat</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@101557=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Shot Equipment">
+    <parameter>
+      <item value="0x00">Normal Gun</item>
+      <item value="0x01">MS Cannon</item>
+      <item value="0x05">Small Machine Gun</item>
+      <item value="0x0A">Big Machine Gun</item>
+      <item value="0x03">Fuzzy Enemy Chaser</item>
+      <item value="0x0C">Homing Enemy Chaser</item>
+      <item value="0x02">Shotgun</item>
+      <item value="0x07">Long Range ShotGun</item>
+      <item value="0x04">Small Flamethrower</item>
+      <item value="0x09">Big Flamethrower</item>
+      <item value="0x06">Small Laser Gun</item>
+      <item value="0x0B">Big Laser Gun</item>
+      <item value="0x08">Rocket Launcher</item>
+      <item value="0x0D">Iron Laser</item>
+      <item value="0x0E">Drop Shot</item>
+      <item value="0x0F">Super Grenade</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@10C71E=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Bomb Equipment">
+    <parameter>
+      <item value="0x01">Normal Bomb</item>
+      <item value="0x02">Fire Bomb</item>
+      <item value="0x03">Stone</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@10C722=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Rapid Fire">
+    <script state="run">
+      <action>maincpu.pb@10C35C=00|(maincpu.pb@10C35C BAND ~10)</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@101338=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Invincibility"> <comment>Doesn't work when on vehicle!</comment>
+    <script state="run">
+      <action>maincpu.pb@1015D3=40</action>
+      <action>maincpu.pb@1015F9=71</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Get 50 Prisoners Now!">
+    <script state="on">
+      <action>maincpu.pb@10C601=32</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Ammo">
+    <script state="run">
+      <action>maincpu.pb@10C727=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Bombs">
+    <script state="run">
+      <action>maincpu.pb@10C721=14</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Vehicle Energy">
+    <script state="run">
+      <action>maincpu.pb@10C645=30</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Vehicle Cannon">
+    <script state="run">
+      <action>maincpu.pb@10C64B=19</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Body Type">
+    <parameter>
+      <item value="0x01">Normal</item>
+      <item value="0x02">Fat</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@101558=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Shot Equipment">
+    <parameter>
+      <item value="0x00">Normal Gun</item>
+      <item value="0x01">MS Cannon</item>
+      <item value="0x05">Small Machine Gun</item>
+      <item value="0x0A">Big Machine Gun</item>
+      <item value="0x03">Fuzzy Enemy Chaser</item>
+      <item value="0x0C">Homing Enemy Chaser</item>
+      <item value="0x02">Shotgun</item>
+      <item value="0x07">Long Range ShotGun</item>
+      <item value="0x04">Small Flamethrower</item>
+      <item value="0x09">Big Flamethrower</item>
+      <item value="0x06">Small Laser Gun</item>
+      <item value="0x0B">Big Laser Gun</item>
+      <item value="0x08">Rocket Launcher</item>
+      <item value="0x0D">Iron Laser</item>
+      <item value="0x0E">Drop Shot</item>
+      <item value="0x0F">Super Grenade</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@10C71F=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Bomb Equipment">
+    <parameter>
+      <item value="0x01">Normal Bomb</item>
+      <item value="0x02">Fire Bomb</item>
+      <item value="0x03">Stone</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@10C723=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Rapid Fire">
+    <script state="run">
+      <action>maincpu.pb@10C362=00|(maincpu.pb@10C362 BAND ~10)</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Enable Pause Menu and Debug Menu"> <comment>Enable it on the soldier/character selection screen. Press '3' twice for Debug Menu. Note the DEBUG DIPS are included below as cheats if you just want to use them.</comment>
+    <script state="on">
+      <action>maincpu.pb@10FD82=00</action>
+      <action>maincpu.pb@10C58F=01</action>
+      <action>maincpu.pb@10C2BE=01</action>
+    </script>
+    <script state="off">
+      <action>maincpu.pb@10FD82=80</action>
+      <action>maincpu.pb@10C58F=00</action>
+      <action>maincpu.pb@10C2BE=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="DEBUG DIPS OPTIONS"/>
+
+  <cheat desc="DEBUG DIP - Invincibility">
+    <script state="run">
+      <action>maincpu.pw@10F000=8000|(maincpu.pw@10F000 BAND ~8000)</action>
+    </script>
+    <script state="off">
+      <action>maincpu.pw@10F000=0000|(maincpu.pw@10F000 BAND ~8000)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="DEBUG DIP - View debug information"> <comment>Once you have turned this on, the only immediate effect turning it off will be that the text won't update any more</comment>
+    <script state="run">
+      <action>maincpu.pw@10F000=0100|(maincpu.pw@10F000 BAND ~0100)</action>
+    </script>
+    <script state="off">
+      <action>maincpu.pw@10F000=0000|(maincpu.pw@10F000 BAND ~0100)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="DEBUG DIP - Unknown"> <comment>Answers on a postcard please....or better post it on the cheat forums</comment>
+    <script state="run">
+      <action>maincpu.pw@10F000=0200|(maincpu.pw@10F000 BAND ~0200)</action>
+    </script>
+    <script state="off">
+      <action>maincpu.pw@10F000=0000|(maincpu.pw@10F000 BAND ~0200)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="DEBUG DIP - 1st plane check"> <comment>Shows the walkable ground, makes the foreground choppy as it scrolls when activated. May linger around if not turned off proper.</comment>
+    <script state="run">
+      <action>maincpu.pw@10F000=0800|(maincpu.pw@10F000 BAND ~0800)</action>
+    </script>
+    <script state="off">
+      <action>maincpu.pw@10F000=0000|(maincpu.pw@10F000 BAND ~0800)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="DEBUG DIP - 2nd plane check"> <comment>makes the background choppy as it scrolls when activated.</comment>
+    <script state="run">
+      <action>maincpu.pw@10F000=1000|(maincpu.pw@10F000 BAND ~1000)</action>
+    </script>
+    <script state="off">
+      <action>maincpu.pw@10F000=0000|(maincpu.pw@10F000 BAND ~1000)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="DEBUG DIP - View attack hitbox">
+    <script state="run">
+      <action>maincpu.pw@10F000=2000|(maincpu.pw@10F000 BAND ~2000)</action>
+    </script>
+    <script state="off">
+      <action>maincpu.pw@10F000=0000|(maincpu.pw@10F000 BAND ~2000)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="DEBUG DIP - View body hitbox">
+    <script state="run">
+      <action>maincpu.pw@10F000=4000|(maincpu.pw@10F000 BAND ~4000)</action>
+    </script>
+    <script state="off">
+      <action>maincpu.pw@10F000=0000|(maincpu.pw@10F000 BAND ~4000)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="DEBUG DIP - Infinite Grenades">
+    <script state="run">
+      <action>maincpu.pw@10F000=0004|(maincpu.pw@10F000 BAND ~0004)</action>
+    </script>
+    <script state="off">
+      <action>maincpu.pw@10F000=0000|(maincpu.pw@10F000 BAND ~0004)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="DEBUG DIP - Infinite Ammo">
+    <script state="run">
+      <action>maincpu.pw@10F000=0008|(maincpu.pw@10F000 BAND ~0008)</action>
+    </script>
+    <script state="off">
+      <action>maincpu.pw@10F000=0000|(maincpu.pw@10F000 BAND ~0008)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="DEBUG DIP - Show Respawn Position"> <comment>A sprite appears, showing the player's respawn point.</comment>
+    <script state="run">
+      <action>maincpu.pw@10F000=0002|(maincpu.pw@10F000 BAND ~0002)</action>
+    </script>
+    <script state="off">
+      <action>maincpu.pw@10F000=0000|(maincpu.pw@10F000 BAND ~0002)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="DEBUG DIP - Press D to destroy all onscreen enemies"> <comment>no score bonuses</comment>
+    <script state="run">
+      <action>maincpu.pw@10F000=0001|(maincpu.pw@10F000 BAND ~0001)</action>
+    </script>
+    <script state="off">
+      <action>maincpu.pw@10F000=0000|(maincpu.pw@10F000 BAND ~0001)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Cartridge/NeoGeo Type"> <comment>Use in conjunction with the 'Skip RAM/ROM Checks' cheat for the best effect, then enable it and reset. The Home (NEOGEO) setting may open up other aspects of the game or it may even make the game unplayable.</comment>
+    <parameter>
+      <item value="0x80">Arcade (MVS)</item>
+      <item value="0x00">Home (NEOGEO)</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@10FD82=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Skip RAM/ROM Checks"> <comment>Also allows a quicker start-up without the green screens.</comment>
+    <script state="on">
+      <action>temp0 =maincpu.rd@C1315C</action>
+      <action>temp1 =maincpu.rd@C1314E</action>
+      <action>temp2 =maincpu.rd@C131E8</action>
+      <action>temp3 =maincpu.rd@C13184</action>
+      <action>temp4 =maincpu.rd@C1212E</action>
+      <action>temp5 =maincpu.rd@C134FA</action>
+    </script>
+    <script state="run">
+      <action condition="(maincpu.rd@C1315C==51CFFFF2)">maincpu.rd@C1315C=6000EB08</action> <!-- Euro + Japan-S2 BIOSs -->
+      <action condition="(maincpu.rd@C1314E==51CFFFF2)">maincpu.rd@C1314E=6000EB16</action> <!-- Euro-S1 + Japan-S1 BIOSs -->
+      <action condition="(maincpu.rd@C131E8==51CFFFF2)">maincpu.rd@C131E8=6000EA52</action> <!-- US BIOS -->
+      <action condition="(maincpu.rd@C13184==51CFFFF2)">maincpu.rd@C13184=6000EAB6</action> <!-- US-E BIOS -->
+      <action condition="(maincpu.rd@C1212E==51CFFFF2)">maincpu.rd@C1212E=6000EB36</action> <!-- Asia BIOS -->
+      <action condition="(maincpu.rd@C134FA==51CFFFF2)">maincpu.rd@C134FA=6000E892</action> <!-- Japan BIOS -->
+    </script>
+    <script state="off">
+      <action>maincpu.rd@C1315C=temp0 </action>
+      <action>maincpu.rd@C1314E=temp1 </action>
+      <action>maincpu.rd@C131E8=temp2 </action>
+      <action>maincpu.rd@C13184=temp3 </action>
+      <action>maincpu.rd@C1212E=temp4 </action>
+      <action>maincpu.rd@C134FA=temp5 </action>
+    </script>
+  </cheat>
+
+  <cheat desc="WIP CHEATS - Use with caution"/>
+
+  <cheat desc="Select Game Mode (WIP)"> <comment>Select it on the soldier/character selection screen.</comment>
+    <parameter>
+      <item value="0x00">Normal</item>
+      <item value="0x01">Pin Point Attack</item>
+      <item value="0x02">Survival Attack</item>
+    </parameter>
+    <script state="change">
+      <action>maincpu.pb@10C2E7=param</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

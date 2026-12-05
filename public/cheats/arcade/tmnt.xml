@@ -1,0 +1,320 @@
+<mamecheat version="1">
+
+  <cheat desc="Select Starting Scene">
+    <parameter min="1" max="10" step="1"/>
+    <script state="run">
+      <action condition="(maincpu.pb@60120==00)">maincpu.pb@60120=(param-1)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Finish this Scene Now!">
+    <script state="on">
+      <action>maincpu.pb@600BD=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Hit Anywhere">
+    <script state="on">
+      <action>temp0 =maincpu.mw@4725C</action>
+      <action>temp1 =maincpu.mw@47292</action>
+      <action>temp2 =maincpu.mw@472BC</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mw@4725C=6002</action> <!-- This ROM cheat was made by nolberto82 -->
+      <action>maincpu.mw@47292=6002</action>
+      <action>maincpu.mw@472BC=6002</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@4725C=temp0 </action>
+      <action>maincpu.mw@47292=temp1 </action>
+      <action>maincpu.mw@472BC=temp2 </action>
+    </script>
+  </cheat>
+
+  <cheat desc="One Hit Kills">
+    <script state="on">
+      <action>temp0 =maincpu.mw@472EE</action>
+      <action>temp1 =maincpu.mw@472FA</action>
+      <action>temp2 =maincpu.mw@11912</action>
+      <action>temp3 =maincpu.mw@0E230</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mw@472EE=6002</action> <!-- This ROM cheat was made by nolberto82 -->
+      <action>maincpu.mw@472FA=6002</action>
+      <action>maincpu.mw@11912=6000</action>
+      <action>maincpu.mw@0E230=6000</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@472EE=temp0 </action>
+      <action>maincpu.mw@472FA=temp1 </action>
+      <action>maincpu.mw@11912=temp2 </action>
+      <action>maincpu.mw@0E230=temp3 </action>
+    </script>
+  </cheat>
+
+  <cheat desc="1 Hit to Kill Level 1 Boss Now!">
+    <script state="on">
+      <action>maincpu.pb@623C8=00</action>
+      <action>maincpu.pb@623C9=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="1 Hit to Kill Level 2.1 Boss Now!">
+    <script state="on">
+      <action>maincpu.pb@62508=00</action>
+      <action>maincpu.pb@62509=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="1 Hit to Kill Level 2.2 Boss Now!">
+    <script state="on">
+      <action>maincpu.pb@62418=00</action>
+      <action>maincpu.pb@62419=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="1 Hit to Kill Level 2.3 Bebop Boss Now!">
+    <script state="on">
+      <action>maincpu.pb@62698=00</action>
+      <action>maincpu.pb@62699=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="1 Hit to Kill Level 2.3 RocksteadyBossNow!">
+    <script state="on">
+      <action>maincpu.pb@625F8=00</action>
+      <action>maincpu.pb@625F9=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="1 Hit to Kill Level 4 Boss Now!">
+    <script state="on">
+      <action>maincpu.pb@623E4=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="1 Hit to Kill Level 5 Robot Boss Now!">
+    <script state="on">
+      <action>maincpu.pb@624D4=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="1 Hit to Kill Level 5 Krang Boss Now!">
+    <script state="on">
+      <action>maincpu.pb@62434=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="1 Hit to Kill Level 5 Shredder 1 Boss Now!">
+    <script state="on">
+      <action>maincpu.pb@623C8=00</action>
+      <action>maincpu.pb@623C9=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="1 Hit to Kill Level 5 Shredder 2 Boss Now!">
+    <script state="on">
+      <action>maincpu.pb@62468=00</action>
+      <action>maincpu.pb@62469=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@60101=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@62008=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@6202D=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Durable"> <comment>Never get knocked away in a combo.</comment>
+    <script state="run">
+      <action>maincpu.pb@62009=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Character">
+    <parameter>
+      <item value="0x00">Leo</item>
+      <item value="0x01">Mike</item>
+      <item value="0x02">Don</item>
+      <item value="0x03">Raph</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@62002=param</action>
+      <action condition="(maincpu.pb@62038 GE 12) AND (maincpu.pb@62038 LE 14)">maincpu.pb@62002=00</action>
+      <action condition="(maincpu.pb@62038 GE 3B) AND (maincpu.pb@62038 LE 3D)">maincpu.pb@62002=00</action>
+      <action condition="(maincpu.pb@62038 GE 66) AND (maincpu.pb@62038 LE 68)">maincpu.pb@62002=00</action>
+      <action condition="(maincpu.pb@62038 GE 91) AND (maincpu.pb@62038 LE 93)">maincpu.pb@62002=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@60109=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@62058=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@6207D=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Durable"> <comment>Never get knocked away in a combo.</comment>
+    <script state="run">
+      <action>maincpu.pb@62059=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Character">
+    <parameter>
+      <item value="0x00">Leo</item>
+      <item value="0x01">Mike</item>
+      <item value="0x02">Don</item>
+      <item value="0x03">Raph</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@62052=param</action>
+      <action condition="(maincpu.pb@62088 GE 12) AND (maincpu.pb@62088 LE 14)">maincpu.pb@62052=01</action>
+      <action condition="(maincpu.pb@62088 GE 3B) AND (maincpu.pb@62088 LE 3D)">maincpu.pb@62052=01</action>
+      <action condition="(maincpu.pb@62088 GE 66) AND (maincpu.pb@62088 LE 68)">maincpu.pb@62052=01</action>
+      <action condition="(maincpu.pb@62088 GE 91) AND (maincpu.pb@62088 LE 93)">maincpu.pb@62052=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P3 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@60111=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@620A8=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@620CD=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Durable"> <comment>Never get knocked away in a combo.</comment>
+    <script state="run">
+      <action>maincpu.pb@620A9=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Select Character">
+    <parameter>
+      <item value="0x00">Leo</item>
+      <item value="0x01">Mike</item>
+      <item value="0x02">Don</item>
+      <item value="0x03">Raph</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@620A2=param</action>
+      <action condition="(maincpu.pb@620D8 GE 12) AND (maincpu.pb@620D8 LE 14)">maincpu.pb@620A2=02</action>
+      <action condition="(maincpu.pb@620D8 GE 3B) AND (maincpu.pb@620D8 LE 3D)">maincpu.pb@620A2=02</action>
+      <action condition="(maincpu.pb@620D8 GE 66) AND (maincpu.pb@620D8 LE 68)">maincpu.pb@620A2=02</action>
+      <action condition="(maincpu.pb@620D8 GE 91) AND (maincpu.pb@620D8 LE 93)">maincpu.pb@620A2=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P4 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@60119=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@620F8=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@6211D=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Durable"> <comment>Never get knocked away in a combo.</comment>
+    <script state="run">
+      <action>maincpu.pb@620F9=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Select Character">
+    <parameter>
+      <item value="0x00">Leo</item>
+      <item value="0x01">Mike</item>
+      <item value="0x02">Don</item>
+      <item value="0x03">Raph</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@620F2=param</action>
+      <action condition="(maincpu.pb@62128 GE 12) AND (maincpu.pb@62128 LE 14)">maincpu.pb@620F2=03</action>
+      <action condition="(maincpu.pb@62128 GE 3B) AND (maincpu.pb@62128 LE 3D)">maincpu.pb@620F2=03</action>
+      <action condition="(maincpu.pb@62128 GE 66) AND (maincpu.pb@62128 LE 68)">maincpu.pb@620F2=03</action>
+      <action condition="(maincpu.pb@62128 GE 91) AND (maincpu.pb@62128 LE 93)">maincpu.pb@620F2=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Skip RAM/ROM Check">
+    <script state="on">
+      <action>temp0 =maincpu.mw@0106E</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mw@0106E=6004</action> <!-- This ROM cheat was made by nolberto82 -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0106E=temp0 </action>
+    </script>
+  </cheat>
+
+  <cheat desc="Sound Test Timer Stop"> <comment>[P1 Shot1]Next Code</comment>
+    <script state="run">
+      <action>maincpu.pb@635F9=2C</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Sound Test">
+    <parameter min="1" max="195" step="1"/>
+    <script state="change">
+      <action>maincpu.pb@60400=param</action>
+      <action>maincpu.pw@6001F=0000</action>
+      <action>maincpu.pw@6001B=0100</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

@@ -1,0 +1,108 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@FF0F3E=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Time">
+    <script state="run">
+      <action>maincpu.pb@FF0F69=59</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Starting Round"> <comment>Maybe slightly buggy</comment>
+    <parameter min="1" max="8" step="1"/>
+    <script state="run">
+      <action condition="(maincpu.pb@FF0F64==01)">maincpu.pb@FF0F64=(param)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Hit Anywhere (Both Players)">
+    <script state="on">
+      <action>temp0 =maincpu.ow@0024F8</action>
+      <action>temp1 =maincpu.ow@00251C</action>
+    </script>
+    <script state="run">
+      <action>maincpu.ow@0024F8=6002</action> <!-- This ROM cheat was made by Abystus -->
+      <action>maincpu.ow@00251C=6002</action>
+    </script>
+    <script state="off">
+      <action>maincpu.ow@0024F8=temp0 </action>
+      <action>maincpu.ow@00251C=temp1 </action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@FF147B=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@FF14AB=40</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@FF149B=B4</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Magic">
+    <script state="run">
+      <action>maincpu.pb@FF14D3=06</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@FF153B=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@FF156B=40</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@FF155B=B4</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Magic">
+    <script state="run">
+      <action>maincpu.pb@FF1593=06</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Sound Test">
+    <parameter min="1" max="255" step="1"/>
+    <script state="change">
+      <action>maincpu.pb@800181=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Enable Hidden Developer Test Options"> <comment>Enable before entering Diagnostics screen (F2), but after the Capcom legal warnings.</comment>
+    <script state="run">
+      <action>maincpu.ow@001CAC=0000</action> <!-- This ROM cheat was made by Abystus -->
+    </script>
+    <script state="off">
+      <action>maincpu.ow@001CAC=0001</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

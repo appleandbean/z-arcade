@@ -1,0 +1,28 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Lives Bottom Player">
+    <script state="run">
+      <action>maincpu.pb@E36E=08</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Lives Top Player">
+    <script state="run">
+      <action>maincpu.pb@E00D=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Lives Left Player">
+    <script state="run">
+      <action>maincpu.pb@E180=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Lives Right Player">
+    <script state="run">
+      <action>maincpu.pb@E17F=0B</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

@@ -1,0 +1,82 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@003A2DE0=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Always have Max Medal Rank">
+    <script state="run">
+      <action>maincpu.pb@1F800112=17</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@1F800189=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@1F80018B=C8</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@003A33AE=0F</action>
+      <action>maincpu.pb@1F80018C=80|(maincpu.pb@1F80018C BAND ~80)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Maximum Fire Power">
+    <script state="run">
+      <action>maincpu.pb@1F80018A=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Easy Shot Item Appearance"> <comment>Every Killed 1 Enemy</comment>
+    <script state="run">
+      <action>maincpu.pb@1F800196=7F</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@1F80019D=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@1F80019F=C8</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@003A33EA=0F</action>
+      <action>maincpu.pb@1F8001A0=80|(maincpu.pb@1F8001A0 BAND ~80)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Maximum Fire Power">
+    <script state="run">
+      <action>maincpu.pb@1F80019E=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Easy Shot Item Appearance"> <comment>Every Killed 1 Enemy</comment>
+    <script state="run">
+      <action>maincpu.pb@1F8001AA=7F</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

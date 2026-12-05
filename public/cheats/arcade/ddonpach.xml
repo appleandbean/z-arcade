@@ -1,0 +1,173 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Selection Time">
+    <script state="run">
+      <action>maincpu.pb@10BE68=11</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Kill Boss with 1 hit Now!">
+    <script state="on">
+      <action>maincpu.pb@10019A=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Enemy never fires at you!">
+    <script state="run">
+      <action>maincpu.pb@1017BF=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Fire Bomb Shot Time"> <comment>This cheat only works for one player at a time, it can be either P1 or P2. You either have to end the level or turn it OFF before the other player can have a go at it!</comment>
+    <script state="run">
+      <action>maincpu.pb@100E41=26</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Always have 1000000 bonus">
+    <script state="run">
+      <action>maincpu.pb@103F8F=1E</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Level to follow Level 1"> <comment>Second Loop is new harder game starting from Level 1, Level 7 is final stage with two bosses after Second Loop.</comment>
+    <parameter>
+      <item value="0x01">Level 2</item>
+      <item value="0x02">Level 3</item>
+      <item value="0x03">Level 4</item>
+      <item value="0x04">Level 5</item>
+      <item value="0x05">Level 6</item>
+      <item value="0x07">Second Loop</item>
+      <item value="0x06">Level 7 (Special)</item>
+      <item value="0x08">End Sequence</item>
+    </parameter>
+    <script state="on">
+      <action>temp0 =maincpu.md@13FC</action>
+      <action>temp1 =maincpu.mw@1400</action>
+    </script>
+    <script state="run">
+      <action>maincpu.md@13FC=4EB90009</action> <!-- This ROM cheat was made by syndromtr -->
+      <action>maincpu.mw@1400=8000</action>
+      <action>maincpu.mq@98000=4A790010197A6644</action>
+      <action>maincpu.mq@98008=4A7900101978663C</action>
+      <action>maincpu.mw@98010=103C</action>
+      <action>maincpu.mb@98012=00</action>
+      <action>maincpu.mb@98013=param</action>
+      <action>maincpu.mq@98014=B03C00016732B03C</action>
+      <action>maincpu.mq@9801C=00066D24B03C0006</action>
+      <action>maincpu.mq@98024=6718B03C00086606</action>
+      <action>maincpu.mq@9802C=903C0001600C4279</action>
+      <action>maincpu.mq@98034=0010197A903C0001</action>
+      <action>maincpu.mq@9803C=600652790010197A</action>
+      <action>maincpu.mq@98044=13C0001019794E75</action>
+      <action>maincpu.mq@9804C=5279001019784E75</action>
+    </script>
+    <script state="off">
+      <action>maincpu.md@13FC=temp0 </action>
+      <action>maincpu.mw@1400=temp1 </action>
+      <action>maincpu.mq@98000=FFFFFFFFFFFFFFFF</action>
+      <action>maincpu.mq@98008=FFFFFFFFFFFFFFFF</action>
+      <action>maincpu.mq@98010=FFFFFFFFFFFFFFFF</action>
+      <action>maincpu.mq@98018=FFFFFFFFFFFFFFFF</action>
+      <action>maincpu.mq@98020=FFFFFFFFFFFFFFFF</action>
+      <action>maincpu.mq@98028=FFFFFFFFFFFFFFFF</action>
+      <action>maincpu.mq@98030=FFFFFFFFFFFFFFFF</action>
+      <action>maincpu.mq@98038=FFFFFFFFFFFFFFFF</action>
+      <action>maincpu.mq@98040=FFFFFFFFFFFFFFFF</action>
+      <action>maincpu.mq@98048=FFFFFFFFFFFFFFFF</action>
+      <action>maincpu.mq@98050=FFFFFFFFFFFFFFFF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Kill Boss with 1 hit Now!"> <comment>Set this cheat after any boss completely appears on screen.</comment>
+    <script state="on">
+      <action>temp0 =maincpu.pb@101979</action>
+      <action condition="(temp0 LE 04) OR (temp0 == 06)">maincpu.pd@100198=00000000</action>
+      <action condition="(temp0 GE 05)">maincpu.pd@100158=00000000</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@101965=05</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Bombs">
+    <script state="run">
+      <action>maincpu.pb@102CB0=06</action>
+      <action>maincpu.pb@102CB1=06</action> <!-- 1/2 = actual 2/2 = capacity -->
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Maximum Shot">
+    <script state="run">
+      <action>maincpu.pb@102CAD=04</action>
+      <action>maincpu.pb@102CAF=04</action> <!-- 1/2=Flag 2/2=State -->
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Maximum Combo">
+    <script state="run">
+      <action>maincpu.pb@1017D1=37</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@102CCA=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always have x99 max">
+    <script state="run">
+      <action>maincpu.pb@10192B=99</action>
+      <action>maincpu.pb@10192D=99</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@101967=05</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Bombs">
+    <script state="run">
+      <action>maincpu.pb@102CF0=06</action>
+      <action>maincpu.pb@102CF1=06</action> <!-- 1/2 = actual 2/2 = capacity -->
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Maximum Shot">
+    <script state="run">
+      <action>maincpu.pb@102CED=04</action>
+      <action>maincpu.pb@102CEF=04</action> <!-- 1/2=Flag 2/2=State -->
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Maximum Combo">
+    <script state="run">
+      <action>maincpu.pb@1017FB=37</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@102D0A=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always have x99 max">
+    <script state="run">
+      <action>maincpu.pb@101935=99</action>
+      <action>maincpu.pb@101937=99</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

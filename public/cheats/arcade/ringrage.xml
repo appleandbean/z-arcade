@@ -1,0 +1,83 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@40AB8D=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Time">
+    <script state="run">
+      <action>maincpu.pb@40B3CB=3B</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@40C83C=47</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Drain All Energy Now!">
+    <script state="on">
+      <action>maincpu.pb@40C83C=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@40CA3C=47</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Drain All Energy Now!">
+    <script state="on">
+      <action>maincpu.pb@40CA3C=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@40CC3C=47</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Drain All Energy Now!">
+    <script state="on">
+      <action>maincpu.pb@40CC3C=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@40CE3C=47</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Drain All Energy Now!">
+    <script state="on">
+      <action>maincpu.pb@40CE3C=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Select Region"> <comment>After you enable this cheat to see any effect you will have to reset the game (F3). Then you may have to turn the Test Mode ON (F2).</comment>
+    <parameter>
+      <item value="0x01">Japan</item>
+      <item value="0x02">US</item>
+      <item value="0x03">World</item>
+    </parameter>
+    <script state="on">
+      <action>temp0 =maincpu.mb@07FFFF</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mb@07FFFF=param</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mb@07FFFF=temp0 </action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

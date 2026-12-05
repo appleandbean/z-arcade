@@ -1,0 +1,194 @@
+<mamecheat version="1">
+
+  <cheat desc="Select Starting Scene">
+    <parameter min="1" max="9" step="1"/>
+    <script state="run">
+      <action condition="(maincpu.pb@104120==00)">maincpu.pb@104120=(param-1)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Finish this Scene Now!">
+    <script state="on">
+      <action>maincpu.pb@1040BD=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Invincibility"> <comment>Not fully tested, seems to work fine any problems post about them on the cheat forums</comment>
+    <script state="on">
+      <action>temp0 =maincpu.md@031770</action>
+      <action>temp1 =maincpu.md@031774</action>
+      <action>temp2 =maincpu.mw@031778</action>
+      <action>temp3 =maincpu.md@03177A</action>
+      <action>temp4 =maincpu.mw@03177E</action>
+      <action>temp5 =maincpu.mw@031780</action>
+    </script>
+    <script state="run">
+      <action>maincpu.md@031770=14280006</action>
+      <action>maincpu.md@031774=0C020013</action> <!-- 1st = move.b ($06,A0), D2, 2nd = cmpi.b #$13, D2 (0x13 = Pizza Power) -->
+      <action>maincpu.mw@031778=671A</action> <!-- beq 31794 -->
+      <action>maincpu.md@03177A=0C020014</action> <!-- cmpi.b #$14, D2 (0x14 = Pizza) -->
+      <action>maincpu.mw@03177E=6714</action> <!-- beq 31794 -->
+      <action>maincpu.mw@031780=6054</action> <!-- bra 317D6 -->
+    </script>
+    <script state="off">
+      <action>maincpu.md@031770=temp0 </action>
+      <action>maincpu.md@031774=temp1 </action>
+      <action>maincpu.mw@031778=temp2 </action>
+      <action>maincpu.md@03177A=temp3 </action>
+      <action>maincpu.mw@03177E=temp4 </action>
+      <action>maincpu.mw@031780=temp5 </action>
+    </script>
+  </cheat>
+
+  <cheat desc="Hit Anywhere">
+    <script state="on">
+      <action>temp0 =maincpu.mw@03161E</action>
+      <action>temp1 =maincpu.mw@031644</action>
+      <action>temp2 =maincpu.mw@031672</action>
+      <action>temp3 =maincpu.mw@031688</action>
+      <action>temp4 =maincpu.mw@031696</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mw@03161E=6002</action> <!-- This ROM cheat was made by nolberto82 -->
+      <action>maincpu.mw@031644=6002</action>
+      <action>maincpu.mw@031672=6002</action>
+      <action>maincpu.mw@031688=4E71</action>
+      <action>maincpu.mw@031696=6002</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@03161E=temp0 </action>
+      <action>maincpu.mw@031644=temp1 </action>
+      <action>maincpu.mw@031672=temp2 </action>
+      <action>maincpu.mw@031688=temp3 </action>
+      <action>maincpu.mw@031696=temp4 </action>
+    </script>
+  </cheat>
+
+  <cheat desc="One Hit Kills">
+    <script state="on">
+      <action>temp0 =maincpu.mw@0316C2</action>
+      <action>temp1 =maincpu.mw@0316CE</action>
+      <action>temp2 =maincpu.mw@036B7A</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mw@0316C2=6002</action> <!-- This ROM cheat was made by nolberto82 -->
+      <action>maincpu.mw@0316CE=6002</action>
+      <action>maincpu.mw@036B7A=6000</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0316C2=temp0 </action>
+      <action>maincpu.mw@0316CE=temp1 </action>
+      <action>maincpu.mw@036B7A=temp2 </action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@104101=9A</action>
+      <action>maincpu.pb@104100=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@106008=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Rapid Fire">
+    <script state="run">
+      <action>maincpu.pb@104034=00|(maincpu.pb@104034 BAND ~10)</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@104109=9A</action>
+      <action>maincpu.pb@104108=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@106068=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Rapid Fire">
+    <script state="run">
+      <action>maincpu.pb@104035=00|(maincpu.pb@104035 BAND ~10)</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P3 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@104111=9A</action>
+      <action>maincpu.pb@104110=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@1060C8=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Rapid Fire">
+    <script state="run">
+      <action>maincpu.pb@104036=00|(maincpu.pb@104036 BAND ~10)</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P4 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@104119=9A</action>
+      <action>maincpu.pb@104118=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@106128=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Rapid Fire">
+    <script state="run">
+      <action>maincpu.pb@104037=00|(maincpu.pb@104037 BAND ~10)</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Skip RAM/ROM Check"> <comment>It's better to use together with Pre-Enable</comment>
+    <script state="on">
+      <action>temp0 =maincpu.mw@00114E</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mw@00114E=1150</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@00114E=temp0 </action>
+    </script>
+  </cheat>
+
+  <cheat desc="Sound Test">
+    <parameter min="1" max="255" step="1"/>
+    <script state="change">
+      <action>maincpu.pb@104400=00</action>
+      <action>maincpu.pb@104401=param</action>
+      <action>maincpu.pw@10401E=4401</action>
+      <action>maincpu.pw@10401A=4402</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

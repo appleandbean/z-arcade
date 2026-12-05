@@ -1,0 +1,149 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@0101A=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Time">
+    <script state="run">
+      <action>maincpu.pb@03B1C=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Hit Anywhere" tempvariables="17">
+    <script state="on">
+      <action>temp0 =maincpu.mb@08098</action>
+      <action>temp1 =maincpu.mb@0CED3</action>
+      <action>temp2 =maincpu.mb@0CECA</action>
+      <action>temp3 =maincpu.mb@0CEF2</action>
+      <action>temp4 =maincpu.mb@0CF24</action>
+      <action>temp5 =maincpu.mb@08ABD</action>
+      <action>temp6 =maincpu.mb@08AC5</action>
+      <action>temp7 =maincpu.mb@08AC7</action>
+      <action>temp8 =maincpu.mb@0AD43</action>
+      <action>temp9 =maincpu.mb@0AD4D</action>
+      <action>temp10=maincpu.mb@0AD5B</action>
+      <action>temp11=maincpu.mb@11796</action>
+      <action>temp12=maincpu.mb@11787</action>
+      <action>temp13=maincpu.mb@11791</action>
+      <action>temp14=maincpu.mb@1181A</action>
+      <action>temp15=maincpu.mb@11826</action>
+      <action>temp16=maincpu.mb@11829</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mb@08098=00</action> <!-- This ROM cheat was made by nolberto82 -->
+      <action>maincpu.mb@0CED3=00</action>
+      <action>maincpu.mb@0CECA=00</action>
+      <action>maincpu.mb@0CEF2=A6</action>
+      <action>maincpu.mb@0CF24=A6</action>
+      <action>maincpu.mb@08ABD=00</action>
+      <action>maincpu.mb@08AC5=00</action>
+      <action>maincpu.mb@08AC7=A6</action>
+      <action>maincpu.mb@0AD43=00</action>
+      <action>maincpu.mb@0AD4D=00</action>
+      <action>maincpu.mb@0AD5B=A6</action>
+      <action>maincpu.mb@11796=A6</action>
+      <action>maincpu.mb@11787=00</action>
+      <action>maincpu.mb@11791=00</action>
+      <action>maincpu.mb@1181A=00</action>
+      <action>maincpu.mb@11826=00</action>
+      <action>maincpu.mb@11829=A6</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mb@08098=temp0 </action>
+      <action>maincpu.mb@0CED3=temp1 </action>
+      <action>maincpu.mb@0CECA=temp2 </action>
+      <action>maincpu.mb@0CEF2=temp3 </action>
+      <action>maincpu.mb@0CF24=temp4 </action>
+      <action>maincpu.mb@08ABD=temp5 </action>
+      <action>maincpu.mb@08AC5=temp6 </action>
+      <action>maincpu.mb@08AC7=temp7 </action>
+      <action>maincpu.mb@0AD43=temp8 </action>
+      <action>maincpu.mb@0AD4D=temp9 </action>
+      <action>maincpu.mb@0AD5B=temp10</action>
+      <action>maincpu.mb@11796=temp11</action>
+      <action>maincpu.mb@11787=temp12</action>
+      <action>maincpu.mb@11791=temp13</action>
+      <action>maincpu.mb@1181A=temp14</action>
+      <action>maincpu.mb@11826=temp15</action>
+      <action>maincpu.mb@11829=temp16</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@01081=99</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Invincibility">
+    <script state="run">
+      <action>maincpu.pw@01245=0103</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Weapon">
+    <parameter>
+      <item value="0x01">Normal Weapon</item>
+      <item value="0x02">Long Laser</item>
+      <item value="0x03">Short Laser</item>
+      <item value="0x04">Rapid Cannon</item>
+      <item value="0x0A">Spread Cannon</item>
+      <item value="0x14">Fireball</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@01215=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@0108D=99</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Invincibility">
+    <script state="run">
+      <action>maincpu.pw@01305=0103</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Weapon">
+    <parameter>
+      <item value="0x01">Normal Weapon</item>
+      <item value="0x02">Long Laser</item>
+      <item value="0x03">Short Laser</item>
+      <item value="0x04">Rapid Cannon</item>
+      <item value="0x0A">Spread Cannon</item>
+      <item value="0x14">Fireball</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@012D5=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Sound Test Timer Stop"> <comment>[P1 Start]Next Code</comment>
+    <script state="run">
+      <action>maincpu.pb@01809=F0</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Sound Test">
+    <parameter min="1" max="77" step="1"/>
+    <script state="change">
+      <action>maincpu.pb@11B0=param</action>
+      <action>maincpu.pw@1010=11B1</action>
+      <action>maincpu.pw@1012=11B0</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

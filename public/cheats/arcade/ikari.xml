@@ -1,0 +1,134 @@
+<mamecheat version="1">
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@FDC6=08</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Ammo">
+    <script state="run">
+      <action>maincpu.pb@FDEB=99</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Grenades">
+    <script state="run">
+      <action>maincpu.pb@FDEC=99</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@FDB4=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Fire Speed">
+    <parameter>
+      <item value="0x00">Slow</item>
+      <item value="0x01">Fast</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@FDB7=param|(maincpu.pb@FDB7 BAND ~01)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Speed">
+    <parameter>
+      <item value="0x00">Slow</item>
+      <item value="0x02">Fast</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@FDB7=param|(maincpu.pb@FDB7 BAND ~02)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Grenades">
+    <parameter>
+      <item value="0x00">Black</item>
+      <item value="0x04">Red</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@FDB7=param|(maincpu.pb@FDB7 BAND ~04)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Bullets">
+    <parameter>
+      <item value="0x00">Black</item>
+      <item value="0x08">Red</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@FDB7=param|(maincpu.pb@FDB7 BAND ~08)</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@FE16=08</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Ammo">
+    <script state="run">
+      <action>maincpu.pb@FE3B=99</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Grenades">
+    <script state="run">
+      <action>maincpu.pb@FE3C=99</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@FE04=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Fire Speed">
+    <parameter>
+      <item value="0x00">Slow</item>
+      <item value="0x01">Fast</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@FE07=param|(maincpu.pb@FE07 BAND ~01)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Speed">
+    <parameter>
+      <item value="0x00">Slow</item>
+      <item value="0x02">Fast</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@FE07=param|(maincpu.pb@FE07 BAND ~02)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Grenades">
+    <parameter>
+      <item value="0x00">Black</item>
+      <item value="0x04">Red</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@FE07=param|(maincpu.pb@FE07 BAND ~04)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Bullets">
+    <parameter>
+      <item value="0x00">Black</item>
+      <item value="0x08">Red</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@FE07=param|(maincpu.pb@FE07 BAND ~08)</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

@@ -1,0 +1,544 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Quarter Time">
+    <script state="run">
+      <action>maincpu.pb@1137A18=03</action>
+      <action>maincpu.pb@1137A10=05</action>
+      <action>maincpu.pb@1137A08=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Finish this Quarter Now!">
+    <script state="on">
+      <action>maincpu.pb@1137A18=00</action>
+      <action>maincpu.pb@1137A10=00</action>
+      <action>maincpu.pb@1137A08=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Shot Time">
+    <script state="run">
+      <action>maincpu.pb@11379D0=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="No Shot Time Left Now!">
+    <script state="on">
+      <action>maincpu.pb@11379D0=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Always on Fire Players">
+    <parameter>
+      <item value="0x03">P1 Team - 2 players in team</item>
+      <item value="0x0C">P2 Team - 2 players in team</item>
+      <item value="0x0F">P1 + P2 Teams - 4 players in teams</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@1136D60=param</action>
+      <action>maincpu.pb@1136DF0=04</action>
+      <action condition="(param==03)">maincpu.pw@1136E00=0020</action>
+      <action condition="(param==0C)">maincpu.pw@1136E00=0000</action>
+      <action condition="(param==0F)">maincpu.pb@1136E30=FF</action>
+      <action condition="(param==0F)">maincpu.pb@1136E38=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Score always 0">
+    <script state="run">
+      <action>maincpu.pb@1137B40=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Score always 150">
+    <script state="run">
+      <action>maincpu.pb@1137B40=96</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Set score = 0 Now!">
+    <script state="on">
+      <action>maincpu.pb@1137B40=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Set score = 150 Now!">
+    <script state="on">
+      <action>maincpu.pb@1137B40=96</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Score Now!">
+    <parameter min="0" max="150" step="1"/>
+    <script state="change">
+      <action>maincpu.pb@1137B40=(param)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Special Character"> <comment>Names and PINs are in the brackets.</comment>
+    <parameter>
+      <item value="0x38">Sean Elliot (ELLIOT / 0000)</item>
+      <item value="0x31">Patrick Ewing (EWING / 0000)</item>
+      <item value="0x34">Horace Grant (HGRANT / 0000)</item>
+      <item value="0x33">Anfernee Hardaway (AHRDWY / 0000)</item>
+      <item value="0x2A">Grant Hill (GHILL / 0000)</item>
+      <item value="0x26">Larry Johnson (JOHNSN / 0000)</item>
+      <item value="0x39">Shawn Kemp (KEMP / 0000)</item>
+      <item value="0x28">Jason Kidd (KIDD / 0000)</item>
+      <item value="0x3A">Karl Malone (MALONE / 0000)</item>
+      <item value="0x2C">Reggie Miller (MILLER / 0000)</item>
+      <item value="0x29">Dikembe Motumbo (MOTUMB / 0000)</item>
+      <item value="0x2E">Alonzo Mourning (MOURNG / 0000)</item>
+      <item value="0x3C">Gheorghe Muresan (MURSAN / 0000)</item>
+      <item value="0x2B">Hakeem Olajuwon (DREAM / 0000)</item>
+      <item value="0x24">Scottie Pippen (PIPPEN / 0000)</item>
+      <item value="0x27">Glen Rice (RICE / 0000)</item>
+      <item value="0x36">Cliff Robinson (CLIFFR / 0000)</item>
+      <item value="0x37">David Robinson (DAVIDR / 0000)</item>
+      <item value="0x2F">Glenn Robinson (GLENNR / 0000)</item>
+      <item value="0x25">Dennis Rodman (RODMAN / 0000)</item>
+      <item value="0x2D">Rik Smits (SMITS / 0000)</item>
+      <item value="0x35">Jerry Stackhouse (STACKH / 0000)</item>
+      <item value="0x32">John Starks (STARKS / 0000)</item>
+      <item value="0x30">Spud Webb (WEBB / 0000)</item>
+      <item value="0x3B">Chris Webber (WEBBER / 0000)</item>
+      <item value="0x22">Dan Amrich (AMRICH / 2020)</item>
+      <item value="0x09">Steve Bardo (BARDO / 6000)</item>
+      <item value="0x16">Ed Boon (KOMBAT / 0004)</item>
+      <item value="0x05">John Carlton (JC / 0000)</item>
+      <item value="0x01">Sal Divita (DIVITA / 0201)</item>
+      <item value="0x11">Nick Ehrlich (NICK / 7000)</item>
+      <item value="0x1F">Marius Enge (MARIUS / 1005)</item>
+      <item value="0x0E">Eddie Ferrier (EDDIE / 6213)</item>
+      <item value="0x15">Pat Fitzgerald (PATF / 2000)</item>
+      <item value="0x1E">Bud Fletcher (NOBUD / 1010)</item>
+      <item value="0x1C">Neil Funk (NFUNK / 0101)</item>
+      <item value="0x04">Eugene Geer (EUGENE / 6767)</item>
+      <item value="0x06">Jennifer Hedrick (JFER / 0503)</item>
+      <item value="0x07">Jon Hey (JONHEY / 6000)</item>
+      <item value="0x23">Dan Jiggetts (JIGGET / 1010)</item>
+      <item value="0x00">Jeff Johnson (JAPPLE / 6660)</item>
+      <item value="0x0D">Shawn Liptak (SHAWN / 0123)</item>
+      <item value="0x0B">Marty Martinez (MARTY / 1010)</item>
+      <item value="0x13">Cary Mednick (MEDNIK / 6000)</item>
+      <item value="0x0A">Marcus Minifee (MINIFE / 6000)</item>
+      <item value="0x08">Air Morris (MORRIS / 6000)</item>
+      <item value="0x19">Willie Morris Jr. (JASON / 0729)</item>
+      <item value="0x20">Larry Munday (MUNDAY / 5432)</item>
+      <item value="0x21">Mike North (NORTH / 5050)</item>
+      <item value="0x18">Sheridan Oursler (SNO / 0103)</item>
+      <item value="0x1B">Matthew Perry (PERRY / 3500)</item>
+      <item value="0x0C">Carlos Pesina (CARLOS / 1010)</item>
+      <item value="0x1A">Kevin Quinn (QUIN / 0330)</item>
+      <item value="0x10">Jamie Rivett (JAMIE / 1000)</item>
+      <item value="0x14">Dan Roan (DANR / 0000)</item>
+      <item value="0x12">John Root (ROOT / 6000)</item>
+      <item value="0x03">Dan Thompson (DANIEL / 0604)</item>
+      <item value="0x17">John Tobias (MORTAL / 0004)</item>
+      <item value="0x02">Mark Turmell (TURMEL / 0322)</item>
+      <item value="0x0F">Mike Vinikour (MXV / 1014)</item>
+      <item value="0x1D">Marc Williams (MDOC / invalid code)</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pw@113EDA0=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Score always = 0">
+    <script state="run">
+      <action>maincpu.pb@1137B50=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Score always = 150">
+    <script state="run">
+      <action>maincpu.pb@1137B50=96</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Set score = 0 Now!">
+    <script state="on">
+      <action>maincpu.pb@1137B50=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Set score = 150 Now!">
+    <script state="on">
+      <action>maincpu.pb@1137B50=96</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Score Now!">
+    <parameter min="0" max="150" step="1"/>
+    <script state="change">
+      <action>maincpu.pb@1137B50=(param)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Special Character"> <comment>Names and PINs are in the brackets.</comment>
+    <parameter>
+      <item value="0x38">Sean Elliot (ELLIOT / 0000)</item>
+      <item value="0x31">Patrick Ewing (EWING / 0000)</item>
+      <item value="0x34">Horace Grant (HGRANT / 0000)</item>
+      <item value="0x33">Anfernee Hardaway (AHRDWY / 0000)</item>
+      <item value="0x2A">Grant Hill (GHILL / 0000)</item>
+      <item value="0x26">Larry Johnson (JOHNSN / 0000)</item>
+      <item value="0x39">Shawn Kemp (KEMP / 0000)</item>
+      <item value="0x28">Jason Kidd (KIDD / 0000)</item>
+      <item value="0x3A">Karl Malone (MALONE / 0000)</item>
+      <item value="0x2C">Reggie Miller (MILLER / 0000)</item>
+      <item value="0x29">Dikembe Motumbo (MOTUMB / 0000)</item>
+      <item value="0x2E">Alonzo Mourning (MOURNG / 0000)</item>
+      <item value="0x3C">Gheorghe Muresan (MURSAN / 0000)</item>
+      <item value="0x2B">Hakeem Olajuwon (DREAM / 0000)</item>
+      <item value="0x24">Scottie Pippen (PIPPEN / 0000)</item>
+      <item value="0x27">Glen Rice (RICE / 0000)</item>
+      <item value="0x36">Cliff Robinson (CLIFFR / 0000)</item>
+      <item value="0x37">David Robinson (DAVIDR / 0000)</item>
+      <item value="0x2F">Glenn Robinson (GLENNR / 0000)</item>
+      <item value="0x25">Dennis Rodman (RODMAN / 0000)</item>
+      <item value="0x2D">Rik Smits (SMITS / 0000)</item>
+      <item value="0x35">Jerry Stackhouse (STACKH / 0000)</item>
+      <item value="0x32">John Starks (STARKS / 0000)</item>
+      <item value="0x30">Spud Webb (WEBB / 0000)</item>
+      <item value="0x3B">Chris Webber (WEBBER / 0000)</item>
+      <item value="0x22">Dan Amrich (AMRICH / 2020)</item>
+      <item value="0x09">Steve Bardo (BARDO / 6000)</item>
+      <item value="0x16">Ed Boon (KOMBAT / 0004)</item>
+      <item value="0x05">John Carlton (JC / 0000)</item>
+      <item value="0x01">Sal Divita (DIVITA / 0201)</item>
+      <item value="0x11">Nick Ehrlich (NICK / 7000)</item>
+      <item value="0x1F">Marius Enge (MARIUS / 1005)</item>
+      <item value="0x0E">Eddie Ferrier (EDDIE / 6213)</item>
+      <item value="0x15">Pat Fitzgerald (PATF / 2000)</item>
+      <item value="0x1E">Bud Fletcher (NOBUD / 1010)</item>
+      <item value="0x1C">Neil Funk (NFUNK / 0101)</item>
+      <item value="0x04">Eugene Geer (EUGENE / 6767)</item>
+      <item value="0x06">Jennifer Hedrick (JFER / 0503)</item>
+      <item value="0x07">Jon Hey (JONHEY / 6000)</item>
+      <item value="0x23">Dan Jiggetts (JIGGET / 1010)</item>
+      <item value="0x00">Jeff Johnson (JAPPLE / 6660)</item>
+      <item value="0x0D">Shawn Liptak (SHAWN / 0123)</item>
+      <item value="0x0B">Marty Martinez (MARTY / 1010)</item>
+      <item value="0x13">Cary Mednick (MEDNIK / 6000)</item>
+      <item value="0x0A">Marcus Minifee (MINIFE / 6000)</item>
+      <item value="0x08">Air Morris (MORRIS / 6000)</item>
+      <item value="0x19">Willie Morris Jr. (JASON / 0729)</item>
+      <item value="0x20">Larry Munday (MUNDAY / 5432)</item>
+      <item value="0x21">Mike North (NORTH / 5050)</item>
+      <item value="0x18">Sheridan Oursler (SNO / 0103)</item>
+      <item value="0x1B">Matthew Perry (PERRY / 3500)</item>
+      <item value="0x0C">Carlos Pesina (CARLOS / 1010)</item>
+      <item value="0x1A">Kevin Quinn (QUIN / 0330)</item>
+      <item value="0x10">Jamie Rivett (JAMIE / 1000)</item>
+      <item value="0x14">Dan Roan (DANR / 0000)</item>
+      <item value="0x12">John Root (ROOT / 6000)</item>
+      <item value="0x03">Dan Thompson (DANIEL / 0604)</item>
+      <item value="0x17">John Tobias (MORTAL / 0004)</item>
+      <item value="0x02">Mark Turmell (TURMEL / 0322)</item>
+      <item value="0x0F">Mike Vinikour (MXV / 1014)</item>
+      <item value="0x1D">Marc Williams (MDOC / invalid code)</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pw@113EDB0=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P3 Select Special Character"> <comment>Names and PINs are in the brackets.</comment>
+    <parameter>
+      <item value="0x38">Sean Elliot (ELLIOT / 0000)</item>
+      <item value="0x31">Patrick Ewing (EWING / 0000)</item>
+      <item value="0x34">Horace Grant (HGRANT / 0000)</item>
+      <item value="0x33">Anfernee Hardaway (AHRDWY / 0000)</item>
+      <item value="0x2A">Grant Hill (GHILL / 0000)</item>
+      <item value="0x26">Larry Johnson (JOHNSN / 0000)</item>
+      <item value="0x39">Shawn Kemp (KEMP / 0000)</item>
+      <item value="0x28">Jason Kidd (KIDD / 0000)</item>
+      <item value="0x3A">Karl Malone (MALONE / 0000)</item>
+      <item value="0x2C">Reggie Miller (MILLER / 0000)</item>
+      <item value="0x29">Dikembe Motumbo (MOTUMB / 0000)</item>
+      <item value="0x2E">Alonzo Mourning (MOURNG / 0000)</item>
+      <item value="0x3C">Gheorghe Muresan (MURSAN / 0000)</item>
+      <item value="0x2B">Hakeem Olajuwon (DREAM / 0000)</item>
+      <item value="0x24">Scottie Pippen (PIPPEN / 0000)</item>
+      <item value="0x27">Glen Rice (RICE / 0000)</item>
+      <item value="0x36">Cliff Robinson (CLIFFR / 0000)</item>
+      <item value="0x37">David Robinson (DAVIDR / 0000)</item>
+      <item value="0x2F">Glenn Robinson (GLENNR / 0000)</item>
+      <item value="0x25">Dennis Rodman (RODMAN / 0000)</item>
+      <item value="0x2D">Rik Smits (SMITS / 0000)</item>
+      <item value="0x35">Jerry Stackhouse (STACKH / 0000)</item>
+      <item value="0x32">John Starks (STARKS / 0000)</item>
+      <item value="0x30">Spud Webb (WEBB / 0000)</item>
+      <item value="0x3B">Chris Webber (WEBBER / 0000)</item>
+      <item value="0x22">Dan Amrich (AMRICH / 2020)</item>
+      <item value="0x09">Steve Bardo (BARDO / 6000)</item>
+      <item value="0x16">Ed Boon (KOMBAT / 0004)</item>
+      <item value="0x05">John Carlton (JC / 0000)</item>
+      <item value="0x01">Sal Divita (DIVITA / 0201)</item>
+      <item value="0x11">Nick Ehrlich (NICK / 7000)</item>
+      <item value="0x1F">Marius Enge (MARIUS / 1005)</item>
+      <item value="0x0E">Eddie Ferrier (EDDIE / 6213)</item>
+      <item value="0x15">Pat Fitzgerald (PATF / 2000)</item>
+      <item value="0x1E">Bud Fletcher (NOBUD / 1010)</item>
+      <item value="0x1C">Neil Funk (NFUNK / 0101)</item>
+      <item value="0x04">Eugene Geer (EUGENE / 6767)</item>
+      <item value="0x06">Jennifer Hedrick (JFER / 0503)</item>
+      <item value="0x07">Jon Hey (JONHEY / 6000)</item>
+      <item value="0x23">Dan Jiggetts (JIGGET / 1010)</item>
+      <item value="0x00">Jeff Johnson (JAPPLE / 6660)</item>
+      <item value="0x0D">Shawn Liptak (SHAWN / 0123)</item>
+      <item value="0x0B">Marty Martinez (MARTY / 1010)</item>
+      <item value="0x13">Cary Mednick (MEDNIK / 6000)</item>
+      <item value="0x0A">Marcus Minifee (MINIFE / 6000)</item>
+      <item value="0x08">Air Morris (MORRIS / 6000)</item>
+      <item value="0x19">Willie Morris Jr. (JASON / 0729)</item>
+      <item value="0x20">Larry Munday (MUNDAY / 5432)</item>
+      <item value="0x21">Mike North (NORTH / 5050)</item>
+      <item value="0x18">Sheridan Oursler (SNO / 0103)</item>
+      <item value="0x1B">Matthew Perry (PERRY / 3500)</item>
+      <item value="0x0C">Carlos Pesina (CARLOS / 1010)</item>
+      <item value="0x1A">Kevin Quinn (QUIN / 0330)</item>
+      <item value="0x10">Jamie Rivett (JAMIE / 1000)</item>
+      <item value="0x14">Dan Roan (DANR / 0000)</item>
+      <item value="0x12">John Root (ROOT / 6000)</item>
+      <item value="0x03">Dan Thompson (DANIEL / 0604)</item>
+      <item value="0x17">John Tobias (MORTAL / 0004)</item>
+      <item value="0x02">Mark Turmell (TURMEL / 0322)</item>
+      <item value="0x0F">Mike Vinikour (MXV / 1014)</item>
+      <item value="0x1D">Marc Williams (MDOC / invalid code)</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pw@113EDB0=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P4 Select Special Character"> <comment>Names and PINs are in the brackets.</comment>
+    <parameter>
+      <item value="0x38">Sean Elliot (ELLIOT / 0000)</item>
+      <item value="0x31">Patrick Ewing (EWING / 0000)</item>
+      <item value="0x34">Horace Grant (HGRANT / 0000)</item>
+      <item value="0x33">Anfernee Hardaway (AHRDWY / 0000)</item>
+      <item value="0x2A">Grant Hill (GHILL / 0000)</item>
+      <item value="0x26">Larry Johnson (JOHNSN / 0000)</item>
+      <item value="0x39">Shawn Kemp (KEMP / 0000)</item>
+      <item value="0x28">Jason Kidd (KIDD / 0000)</item>
+      <item value="0x3A">Karl Malone (MALONE / 0000)</item>
+      <item value="0x2C">Reggie Miller (MILLER / 0000)</item>
+      <item value="0x29">Dikembe Motumbo (MOTUMB / 0000)</item>
+      <item value="0x2E">Alonzo Mourning (MOURNG / 0000)</item>
+      <item value="0x3C">Gheorghe Muresan (MURSAN / 0000)</item>
+      <item value="0x2B">Hakeem Olajuwon (DREAM / 0000)</item>
+      <item value="0x24">Scottie Pippen (PIPPEN / 0000)</item>
+      <item value="0x27">Glen Rice (RICE / 0000)</item>
+      <item value="0x36">Cliff Robinson (CLIFFR / 0000)</item>
+      <item value="0x37">David Robinson (DAVIDR / 0000)</item>
+      <item value="0x2F">Glenn Robinson (GLENNR / 0000)</item>
+      <item value="0x25">Dennis Rodman (RODMAN / 0000)</item>
+      <item value="0x2D">Rik Smits (SMITS / 0000)</item>
+      <item value="0x35">Jerry Stackhouse (STACKH / 0000)</item>
+      <item value="0x32">John Starks (STARKS / 0000)</item>
+      <item value="0x30">Spud Webb (WEBB / 0000)</item>
+      <item value="0x3B">Chris Webber (WEBBER / 0000)</item>
+      <item value="0x22">Dan Amrich (AMRICH / 2020)</item>
+      <item value="0x09">Steve Bardo (BARDO / 6000)</item>
+      <item value="0x16">Ed Boon (KOMBAT / 0004)</item>
+      <item value="0x05">John Carlton (JC / 0000)</item>
+      <item value="0x01">Sal Divita (DIVITA / 0201)</item>
+      <item value="0x11">Nick Ehrlich (NICK / 7000)</item>
+      <item value="0x1F">Marius Enge (MARIUS / 1005)</item>
+      <item value="0x0E">Eddie Ferrier (EDDIE / 6213)</item>
+      <item value="0x15">Pat Fitzgerald (PATF / 2000)</item>
+      <item value="0x1E">Bud Fletcher (NOBUD / 1010)</item>
+      <item value="0x1C">Neil Funk (NFUNK / 0101)</item>
+      <item value="0x04">Eugene Geer (EUGENE / 6767)</item>
+      <item value="0x06">Jennifer Hedrick (JFER / 0503)</item>
+      <item value="0x07">Jon Hey (JONHEY / 6000)</item>
+      <item value="0x23">Dan Jiggetts (JIGGET / 1010)</item>
+      <item value="0x00">Jeff Johnson (JAPPLE / 6660)</item>
+      <item value="0x0D">Shawn Liptak (SHAWN / 0123)</item>
+      <item value="0x0B">Marty Martinez (MARTY / 1010)</item>
+      <item value="0x13">Cary Mednick (MEDNIK / 6000)</item>
+      <item value="0x0A">Marcus Minifee (MINIFE / 6000)</item>
+      <item value="0x08">Air Morris (MORRIS / 6000)</item>
+      <item value="0x19">Willie Morris Jr. (JASON / 0729)</item>
+      <item value="0x20">Larry Munday (MUNDAY / 5432)</item>
+      <item value="0x21">Mike North (NORTH / 5050)</item>
+      <item value="0x18">Sheridan Oursler (SNO / 0103)</item>
+      <item value="0x1B">Matthew Perry (PERRY / 3500)</item>
+      <item value="0x0C">Carlos Pesina (CARLOS / 1010)</item>
+      <item value="0x1A">Kevin Quinn (QUIN / 0330)</item>
+      <item value="0x10">Jamie Rivett (JAMIE / 1000)</item>
+      <item value="0x14">Dan Roan (DANR / 0000)</item>
+      <item value="0x12">John Root (ROOT / 6000)</item>
+      <item value="0x03">Dan Thompson (DANIEL / 0604)</item>
+      <item value="0x17">John Tobias (MORTAL / 0004)</item>
+      <item value="0x02">Mark Turmell (TURMEL / 0322)</item>
+      <item value="0x0F">Mike Vinikour (MXV / 1014)</item>
+      <item value="0x1D">Marc Williams (MDOC / invalid code)</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pw@113EDC0=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+  <cheat desc="Use these Cheats on the Character Edit Screen"/>
+  <cheat desc="-----------------------------------------------"/>
+
+  <cheat desc="Get Maximum Speed Now!">
+    <script state="on">
+      <action>maincpu.pb@11409E0=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get Maximum Power Now!">
+    <script state="on">
+      <action>maincpu.pb@11409F0=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get Maximum Shoot Now!">
+    <script state="on">
+      <action>maincpu.pb@1140A00=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get Maximum Dunks Now!">
+    <script state="on">
+      <action>maincpu.pb@1140A10=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get Maximum Steal Now!">
+    <script state="on">
+      <action>maincpu.pb@1140A20=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get Maximum Block Now!">
+    <script state="on">
+      <action>maincpu.pb@1140A30=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get Maximum Height Now!">
+    <script state="on">
+      <action>maincpu.pb@1140A40=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get Maximum Weight Now!">
+    <script state="on">
+      <action>maincpu.pb@1140A50=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Number of Attribute Points">
+    <parameter min="0" max="80" step="1"/>
+    <script state="change">
+      <action>maincpu.pb@1140A60=(param)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get 'No Tag Arrow' Now!">
+    <script state="on">
+      <action>maincpu.pb@11411E0=01|(maincpu.pb@11411E0 BAND ~01)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get 'Stealth Turbo' Now!">
+    <script state="on">
+      <action>maincpu.pb@11411E0=02|(maincpu.pb@11411E0 BAND ~02)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get 'Big Head' Now!">
+    <script state="on">
+      <action>maincpu.pb@11411E0=04|(maincpu.pb@11411E0 BAND ~04)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get 'Hide Attributes' Now!">
+    <script state="on">
+      <action>maincpu.pb@11411E0=08|(maincpu.pb@11411E0 BAND ~08)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get 'Drone Big Head' Now!">
+    <script state="on">
+      <action>maincpu.pb@11411E0=10|(maincpu.pb@11411E0 BAND ~10)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get 'Super Rebound' Now!">
+    <script state="on">
+      <action>maincpu.pb@11411E0=20|(maincpu.pb@11411E0 BAND ~20)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get 'Smarter Drone' Now!">
+    <script state="on">
+      <action>maincpu.pb@11411E0=40|(maincpu.pb@11411E0 BAND ~40)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Lose 'No Tag Arrow' Now!">
+    <script state="on">
+      <action>maincpu.pb@11411E0=00|(maincpu.pb@11411E0 BAND ~01)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Lose 'Stealth Turbo' Now!">
+    <script state="on">
+      <action>maincpu.pb@11411E0=00|(maincpu.pb@11411E0 BAND ~02)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Lose 'Big Head' Now!">
+    <script state="on">
+      <action>maincpu.pb@11411E0=00|(maincpu.pb@11411E0 BAND ~04)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Lose 'Hide Attributes' Now!">
+    <script state="on">
+      <action>maincpu.pb@11411E0=00|(maincpu.pb@11411E0 BAND ~08)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Lose 'Drone Big Head' Now!">
+    <script state="on">
+      <action>maincpu.pb@11411E0=00|(maincpu.pb@11411E0 BAND ~10)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Lose 'Super Rebound' Now!">
+    <script state="on">
+      <action>maincpu.pb@11411E0=00|(maincpu.pb@11411E0 BAND ~20)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Lose 'Smarter Drone' Now!">
+    <script state="on">
+      <action>maincpu.pb@11411E0=00|(maincpu.pb@11411E0 BAND ~40)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Time To Edit Character">
+    <script state="run">
+      <action>maincpu.pb@1140180=01</action>
+      <action>maincpu.pb@1140190=3C</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

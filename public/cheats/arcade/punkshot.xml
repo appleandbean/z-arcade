@@ -1,0 +1,90 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Time">
+    <script state="run">
+      <action>maincpu.pb@802B3=3B</action>
+      <action>maincpu.pb@802B2=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Finish this Game Now!">
+    <script state="on">
+      <action>maincpu.pb@802B3=00</action>
+      <action>maincpu.pb@802B2=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1+P3 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@80005=8E</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1+P3 Score always = 10">
+    <script state="run">
+      <action>maincpu.pb@80485=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1+P3 Score always = 0">
+    <script state="run">
+      <action>maincpu.pb@80485=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1+P3 Set score = 10 Now!">
+    <script state="on">
+      <action>maincpu.pb@80485=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1+P3 Set score = 0 Now!">
+    <script state="on">
+      <action>maincpu.pb@80485=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2+P4 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@80085=8E</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2+P4 Score always = 10">
+    <script state="run">
+      <action>maincpu.pb@80487=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2+P4 Score always = 0">
+    <script state="run">
+      <action>maincpu.pb@80487=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2+P4 Set score = 10 Now!">
+    <script state="on">
+      <action>maincpu.pb@80487=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2+P4 Set score = 0 Now!">
+    <script state="on">
+      <action>maincpu.pb@80487=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Sound Test Timer Stop"> <comment>[P2 Shot1]Next Code</comment>
+    <script state="run">
+      <action condition="(frame % 60 == 0)">maincpu.pb@80282=FF</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

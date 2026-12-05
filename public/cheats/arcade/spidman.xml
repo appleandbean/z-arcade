@@ -1,0 +1,90 @@
+<mamecheat version="1">
+
+  <cheat desc="P1 Infinite Energy">
+    <script state="run">
+      <action>mainpcb:maincpu.pb@20A040=30</action>
+      <action>mainpcb:maincpu.pb@20A041=75</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Invincibility"> <comment>Only turn ON this cheat after starting a game. You must NOT turn Invincibility ON, on the title screen or on the character select screen or the game will crash. You need to temporarily turn cheats OFF (normally F6) to get energy recovery items.</comment>
+    <script state="run">
+      <action>mainpcb:maincpu.pw@20A004=39CB</action>
+      <action>mainpcb:maincpu.pb@20A036=70</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Rapid Fire"> <comment>Turn it OFF on the name entry screen</comment>
+    <script state="run">
+      <action>mainpcb:maincpu.pb@208120=00|(mainpcb:maincpu.pb@208120 BAND ~10)</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Energy">
+    <script state="run">
+      <action>mainpcb:maincpu.pb@20A140=30</action>
+      <action>mainpcb:maincpu.pb@20A141=75</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Invincibility"> <comment>Only turn ON this cheat after starting a game. You must NOT turn Invincibility ON, on the title screen or on the character select screen or the game will crash. You need to temporarily turn cheats OFF (normally F6) to get energy recovery items.</comment>
+    <script state="run">
+      <action>mainpcb:maincpu.pw@20A104=39CB</action>
+      <action>mainpcb:maincpu.pb@20A136=70</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Rapid Fire"> <comment>Turn it OFF on the name entry screen</comment>
+    <script state="run">
+      <action>mainpcb:maincpu.pb@208121=00|(mainpcb:maincpu.pb@208121 BAND ~10)</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P3 Infinite Energy">
+    <script state="run">
+      <action>mainpcb:maincpu.pb@20A240=30</action>
+      <action>mainpcb:maincpu.pb@20A241=75</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Invincibility"> <comment>Only turn ON this cheat after starting a game. You must NOT turn Invincibility ON, on the title screen or on the character select screen or the game will crash. You need to temporarily turn cheats OFF (normally F6) to get energy recovery items.</comment>
+    <script state="run">
+      <action>mainpcb:maincpu.pw@20A204=39CB</action>
+      <action>mainpcb:maincpu.pb@20A236=70</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Rapid Fire"> <comment>Turn it OFF on the name entry screen</comment>
+    <script state="run">
+      <action>mainpcb:maincpu.pb@208122=00|(mainpcb:maincpu.pb@208122 BAND ~10)</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P4 Infinite Energy">
+    <script state="run">
+      <action>mainpcb:maincpu.pb@20A340=30</action>
+      <action>mainpcb:maincpu.pb@20A341=75</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Invincibility"> <comment>Only turn ON this cheat after starting a game. You must NOT turn Invincibility ON, on the title screen or on the character select screen or the game will crash. You need to temporarily turn cheats OFF (normally F6) to get energy recovery items.</comment>
+    <script state="run">
+      <action>mainpcb:maincpu.pw@20A304=39CB</action>
+      <action>mainpcb:maincpu.pb@20A336=70</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Rapid Fire"> <comment>Turn it OFF on the name entry screen</comment>
+    <script state="run">
+      <action>mainpcb:maincpu.pb@208123=00|(mainpcb:maincpu.pb@208123 BAND ~10)</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

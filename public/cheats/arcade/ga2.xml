@@ -1,0 +1,96 @@
+<mamecheat version="1">
+
+  <cheat desc="Hit Anywhere"> <comment>Jumping attacks might slow down the player for a few seconds</comment>
+    <script state="on">
+      <action>temp0 =mainpcb:maincpu.mw@066006</action>
+    </script>
+    <script state="run">
+      <action>mainpcb:maincpu.mw@066006=0153</action> <!-- This ROM cheat was made by nolberto82 -->
+    </script>
+    <script state="off">
+      <action>mainpcb:maincpu.mw@066006=temp0 </action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>mainpcb:maincpu.pb@20B430=04</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Energy">
+    <script state="run">
+      <action>mainpcb:maincpu.pb@20010C=30</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Magic">
+    <script state="run">
+      <action>mainpcb:maincpu.pb@20B43C=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>mainpcb:maincpu.pb@20B530=04</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Energy">
+    <script state="run">
+      <action>mainpcb:maincpu.pb@20024C=30</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Magic">
+    <script state="run">
+      <action>mainpcb:maincpu.pb@20B53C=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P3 Infinite Lives">
+    <script state="run">
+      <action>mainpcb:maincpu.pb@20B630=04</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Energy">
+    <script state="run">
+      <action>mainpcb:maincpu.pb@20038C=30</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Magic">
+    <script state="run">
+      <action>mainpcb:maincpu.pb@20B63C=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P4 Infinite Lives">
+    <script state="run">
+      <action>mainpcb:maincpu.pb@20B730=04</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Energy">
+    <script state="run">
+      <action>mainpcb:maincpu.pb@2004CC=30</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Magic">
+    <script state="run">
+      <action>mainpcb:maincpu.pb@20B73C=63</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

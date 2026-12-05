@@ -1,0 +1,77 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Time">
+    <script state="run">
+      <action>maincpu.pb@12A3D10=0A</action>
+      <action>maincpu.pb@12A3DA0=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Score always 0">
+    <script state="run">
+      <action>maincpu.pb@1282FB0=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Score always 99">
+    <script state="run">
+      <action>maincpu.pb@1282FB0=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Set score = 0 Now!">
+    <script state="on">
+      <action>maincpu.pb@1282FB0=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Set score = 99 Now!">
+    <script state="on">
+      <action>maincpu.pb@1282FB0=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Score Now!">
+    <parameter min="0" max="99" step="1"/>
+    <script state="change">
+      <action>maincpu.pb@1282FB0=(param)</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Score always = 0">
+    <script state="run">
+      <action>maincpu.pb@1282FF0=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Score always = 99">
+    <script state="run">
+      <action>maincpu.pb@1282FF0=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Set score = 0 Now!">
+    <script state="on">
+      <action>maincpu.pb@1282FF0=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Set score = 99 Now!">
+    <script state="on">
+      <action>maincpu.pb@1282FF0=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Score Now!">
+    <parameter min="0" max="99" step="1"/>
+    <script state="change">
+      <action>maincpu.pb@1282FF0=(param)</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

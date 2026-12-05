@@ -1,0 +1,90 @@
+<mamecheat version="1">
+
+  <cheat desc="Free Play">
+    <script state="run">
+      <action>maincpu.pb@6BF0=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Bonus Time">
+    <script state="run">
+      <action>maincpu.pb@66D4=99</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite POW">
+    <script state="run">
+      <action>maincpu.pb@6860=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Invincibility">
+    <script state="on">
+      <action>temp0 =maincpu.mw@5455</action>
+      <action>temp1 =maincpu.mb@11F3</action>
+      <action>temp2 =maincpu.mb@248A</action>
+      <action>temp3 =maincpu.mb@2499</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mw@5455=4318</action>
+      <action>maincpu.mb@11F3=18</action> <!-- Pt 1 takes care of most collisions, Pt 2 Fireball 1/3 -->
+      <action>maincpu.mb@248A=00</action> <!-- Fireball 2/3 -->
+      <action>maincpu.mb@2499=C9</action> <!-- Fireball 3/3 -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@5455=temp0 </action>
+      <action>maincpu.mb@11F3=temp1 </action>
+      <action>maincpu.mb@248A=temp2 </action>
+      <action>maincpu.mb@2499=temp3 </action>
+    </script>
+  </cheat>
+
+  <cheat desc="Stop Red Fireball Appearing">
+    <script state="on">
+      <action>temp0 =maincpu.mb@0FC2</action>
+      <action>temp1 =maincpu.mb@1256</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mb@0FC2=00</action> <!-- This ROM cheat was made by nolberto82 -->
+      <action>maincpu.mb@1256=00</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mb@0FC2=temp0 </action>
+      <action>maincpu.mb@1256=temp1 </action>
+    </script>
+  </cheat>
+
+  <cheat desc="Stop Green Fireball Appearing">
+    <script state="on">
+      <action>temp0 =maincpu.mb@2791</action>
+      <action>temp1 =maincpu.mb@27C9</action>
+      <action>temp2 =maincpu.mb@27A2</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mb@2791=00</action> <!-- This ROM cheat was made by nolberto82 -->
+      <action>maincpu.mb@27C9=00</action>
+      <action>maincpu.mb@27A2=00</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mb@2791=temp0 </action>
+      <action>maincpu.mb@27C9=temp1 </action>
+      <action>maincpu.mb@27A2=temp2 </action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@6116=07</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@6156=07</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

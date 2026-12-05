@@ -1,0 +1,239 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Time">
+    <script state="run">
+      <action>maincpu.pb@FFE084=64</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Kill Stage Guardian with 1 hit Now!">
+    <script state="on">
+      <action>maincpu.pb@FF431B=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Kill Last Guardian Now!">
+    <script state="on">
+      <action>maincpu.pw@FF6C1A=0000</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Starting Stage">
+    <parameter min="1" max="16" step="1"/>
+    <script state="run">
+      <action condition="(maincpu.pb@FF0E49==00)">maincpu.pb@FF0E49=(param-1)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Hit Anywhere">
+    <script state="on">
+      <action>temp0 =maincpu.mw@006A4A</action>
+      <action>temp1 =maincpu.mw@006A82</action>
+      <action>temp2 =maincpu.mw@006AA6</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mw@006A4A=6002</action> <!-- This ROM cheat was made by nolberto82 -->
+      <action>maincpu.mw@006A82=6002</action>
+      <action>maincpu.mw@006AA6=6002</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@006A4A=temp0 </action>
+      <action>maincpu.mw@006A82=temp1 </action>
+      <action>maincpu.mw@006AA6=temp2 </action>
+    </script>
+  </cheat>
+
+  <cheat desc="One Hit Kills">
+    <script state="on">
+      <action>temp0 =maincpu.mw@006B68</action>
+      <action>temp1 =maincpu.mw@05E152</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mw@006B68=6002</action> <!-- This ROM cheat was made by nolberto82 -->
+      <action>maincpu.mw@05E152=4E71</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@006B68=temp0 </action>
+      <action>maincpu.mw@05E152=temp1 </action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@FF125D=07</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@FF129B=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Invincibility"> <comment>Doesn't protect you against the Last Guardian's Claw</comment>
+    <script state="run">
+      <action>maincpu.pb@FF128E=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always Maximum Attack Power">
+    <script state="run">
+      <action>maincpu.pb@FF129D=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always Maximum Defence Power">
+    <script state="run">
+      <action>maincpu.pb@FF129F=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always Maximum Character">
+    <script state="run">
+      <action>maincpu.pb@FF12A2=17</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always Maximum Weapon">
+    <script state="run">
+      <action>maincpu.pb@FF12A3=07</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always Maximum Protection">
+    <script state="run">
+      <action>maincpu.pb@FF12A4=07</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always Maximum Experience Points">
+    <script state="run">
+      <action>maincpu.pd@FF12C2=99999999</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@FF135D=07</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@FF139B=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Invincibility"> <comment>Doesn't protect you against the Last Guardian's Claw</comment>
+    <script state="run">
+      <action>maincpu.pb@FF138E=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always Maximum Attack Power">
+    <script state="run">
+      <action>maincpu.pb@FF139D=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always Maximum Defence Power">
+    <script state="run">
+      <action>maincpu.pb@FF139F=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always Maximum Character">
+    <script state="run">
+      <action>maincpu.pb@FF13A2=17</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always Maximum Weapon">
+    <script state="run">
+      <action>maincpu.pb@FF13A3=07</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always Maximum Protection">
+    <script state="run">
+      <action>maincpu.pb@FF13A4=07</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always Maximum Experience Points">
+    <script state="run">
+      <action>maincpu.pd@FF13C2=99999999</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P3 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@FF145D=07</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@FF149B=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Invincibility"> <comment>Doesn't protect you against the Last Guardian's Claw</comment>
+    <script state="run">
+      <action>maincpu.pb@FF148E=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always Maximum Attack Power">
+    <script state="run">
+      <action>maincpu.pb@FF149D=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Always Maximum Defence Power">
+    <script state="run">
+      <action>maincpu.pb@FF149F=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Always Maximum Character">
+    <script state="run">
+      <action>maincpu.pb@FF14A2=17</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Always Maximum Weapon">
+    <script state="run">
+      <action>maincpu.pb@FF14A3=07</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Always Maximum Protection">
+    <script state="run">
+      <action>maincpu.pb@FF14A4=07</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Always Maximum Experience Points">
+    <script state="run">
+      <action>maincpu.pd@FF14C2=99999999</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Sound Test">
+    <parameter min="1" max="255" step="1"/>
+    <script state="change">
+      <action>maincpu.pb@800181=param</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

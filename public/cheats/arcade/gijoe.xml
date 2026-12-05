@@ -1,0 +1,108 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@180063=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Invincibility">
+    <script state="on">
+      <action>temp0 =maincpu.mq@024E80</action>
+      <action>temp1 =maincpu.mb@025B40</action>
+      <action>temp2 =maincpu.mb@025B9C</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mq@024E80=117C000200F34E71</action> <!-- Flicker Invincibility -->
+      <action>maincpu.mb@025B40=60</action> <!-- Kill Top Half of Sprite Flicker -->
+      <action>maincpu.mb@025B9C=60</action> <!-- Kill Bottom Half of Sprite Flicker -->
+    </script>
+    <script state="off">
+      <action>maincpu.mq@024E80=temp0 </action>
+      <action>maincpu.mb@025B40=temp1 </action>
+      <action>maincpu.mb@025B9C=temp2 </action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@180CFD=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@180C2F=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Rockets">
+    <script state="run">
+      <action>maincpu.pb@180CF7=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@180DFD=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@180D2F=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Rockets">
+    <script state="run">
+      <action>maincpu.pb@180DF7=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P3 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@180EFD=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@180E2F=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Rockets">
+    <script state="run">
+      <action>maincpu.pb@180EF7=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P4 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@180FFD=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@180F2F=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Rockets">
+    <script state="run">
+      <action>maincpu.pb@180FF7=09</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

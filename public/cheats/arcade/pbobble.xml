@@ -1,0 +1,187 @@
+<mamecheat version="1">
+
+  <cheat desc="Select Next Round Now!">
+    <parameter>
+      <item value="0x01">Round 4</item>
+      <item value="0x02">Round 8</item>
+      <item value="0x03">Round 12</item>
+      <item value="0x04">Round 16</item>
+      <item value="0x05">Round 20</item>
+      <item value="0x06">Round 24</item>
+      <item value="0x07">Round 28</item>
+      <item value="0x08">Round 30</item>
+      <item value="0x09">End Sequence</item>
+    </parameter>
+    <script state="change">
+      <action condition="(param==01)">maincpu.pb@9026EB=02</action>
+      <action condition="(param==01)">maincpu.pb@9026ED=02</action>
+      <action condition="(param==02)">maincpu.pb@9026EB=06</action>
+      <action condition="(param==02)">maincpu.pb@9026ED=06</action>
+      <action condition="(param==03)">maincpu.pb@9026EB=0A</action>
+      <action condition="(param==03)">maincpu.pb@9026ED=0A</action>
+      <action condition="(param==04)">maincpu.pb@9026EB=0E</action>
+      <action condition="(param==04)">maincpu.pb@9026ED=0E</action>
+      <action condition="(param==05)">maincpu.pb@9026EB=12</action>
+      <action condition="(param==05)">maincpu.pb@9026ED=12</action>
+      <action condition="(param==06)">maincpu.pb@9026EB=16</action>
+      <action condition="(param==06)">maincpu.pb@9026ED=16</action>
+      <action condition="(param==07)">maincpu.pb@9026EB=1A</action>
+      <action condition="(param==07)">maincpu.pb@9026ED=1A</action>
+      <action condition="(param==08)">maincpu.pb@9026EB=1C</action>
+      <action condition="(param==08)">maincpu.pb@9026ED=1C</action>
+      <action condition="(param==09)">maincpu.pb@9026EB=20</action>
+      <action condition="(param==09)">maincpu.pb@9026ED=20</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Quick Finish Cheat"> <comment>It's best to activate the Quick Finish cheat when at least one wall has decended, just complete 3 matching colours to drop the whole screen!</comment>
+    <script state="on">
+      <action>maincpu.pb@904913=00</action>
+      <action>maincpu.pb@904927=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Select Help Line">
+    <parameter>
+      <item value="0x01">Enabled</item>
+      <item value="0x00">Disabled</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@9070D5=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Perm. Current Bubble">
+    <parameter>
+      <item value="0x00">Blue</item>
+      <item value="0x01">Red</item>
+      <item value="0x02">Yellow</item>
+      <item value="0x03">Green</item>
+      <item value="0x04">Purple</item>
+      <item value="0x05">Orange</item>
+      <item value="0x06">Black</item>
+      <item value="0x07">Grey</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@90706D=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Perm. Next Bubble">
+    <parameter>
+      <item value="0x00">Blue</item>
+      <item value="0x01">Red</item>
+      <item value="0x02">Yellow</item>
+      <item value="0x03">Green</item>
+      <item value="0x04">Purple</item>
+      <item value="0x05">Orange</item>
+      <item value="0x06">Black</item>
+      <item value="0x07">Grey</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@90708B=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Temp. Current Bubble">
+    <parameter>
+      <item value="0x00">Blue</item>
+      <item value="0x01">Red</item>
+      <item value="0x02">Yellow</item>
+      <item value="0x03">Green</item>
+      <item value="0x04">Purple</item>
+      <item value="0x05">Orange</item>
+      <item value="0x06">Black</item>
+      <item value="0x07">Grey</item>
+    </parameter>
+    <script state="change">
+      <action>maincpu.pb@90706D=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Temp. Next Bubble">
+    <parameter>
+      <item value="0x00">Blue</item>
+      <item value="0x01">Red</item>
+      <item value="0x02">Yellow</item>
+      <item value="0x03">Green</item>
+      <item value="0x04">Purple</item>
+      <item value="0x05">Orange</item>
+      <item value="0x06">Black</item>
+      <item value="0x07">Grey</item>
+    </parameter>
+    <script state="change">
+      <action>maincpu.pb@90708B=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Select Perm. Current Bubble">
+    <parameter>
+      <item value="0x00">Blue</item>
+      <item value="0x01">Red</item>
+      <item value="0x02">Yellow</item>
+      <item value="0x03">Green</item>
+      <item value="0x04">Purple</item>
+      <item value="0x05">Orange</item>
+      <item value="0x06">Black</item>
+      <item value="0x07">Grey</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@9070F3=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Perm. Next Bubble">
+    <parameter>
+      <item value="0x00">Blue</item>
+      <item value="0x01">Red</item>
+      <item value="0x02">Yellow</item>
+      <item value="0x03">Green</item>
+      <item value="0x04">Purple</item>
+      <item value="0x05">Orange</item>
+      <item value="0x06">Black</item>
+      <item value="0x07">Grey</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@907111=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Temp. Current Bubble">
+    <parameter>
+      <item value="0x00">Blue</item>
+      <item value="0x01">Red</item>
+      <item value="0x02">Yellow</item>
+      <item value="0x03">Green</item>
+      <item value="0x04">Purple</item>
+      <item value="0x05">Orange</item>
+      <item value="0x06">Black</item>
+      <item value="0x07">Grey</item>
+    </parameter>
+    <script state="change">
+      <action>maincpu.pb@9070F3=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Temp. Next Bubble">
+    <parameter>
+      <item value="0x00">Blue</item>
+      <item value="0x01">Red</item>
+      <item value="0x02">Yellow</item>
+      <item value="0x03">Green</item>
+      <item value="0x04">Purple</item>
+      <item value="0x05">Orange</item>
+      <item value="0x06">Black</item>
+      <item value="0x07">Grey</item>
+    </parameter>
+    <script state="change">
+      <action>maincpu.pb@907111=param</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

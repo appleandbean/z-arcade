@@ -1,0 +1,137 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Time"> <comment>You must disable it at the start of each stage for a second or 2 or you'll wait for ever for another player</comment>
+    <script state="run">
+      <action>maincpu.pb@F8025=28</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Starting Stage">
+    <parameter>
+      <item value="0x00">1-1</item>
+      <item value="0x01">1-2</item>
+      <item value="0x02">1-3</item>
+      <item value="0x03">2-1</item>
+      <item value="0x04">2-2</item>
+      <item value="0x05">2-3</item>
+      <item value="0x06">3-1</item>
+      <item value="0x07">3-2</item>
+      <item value="0x08">3-3</item>
+      <item value="0x09">4-1</item>
+      <item value="0x0A">4-2</item>
+      <item value="0x0B">FINAL1</item>
+      <item value="0x0C">FINAL2</item>
+      <item value="0x0D">FINAL3</item>
+      <item value="0x0E">The Ending Sequence</item>
+    </parameter>
+    <script state="run">
+      <action condition="(maincpu.pb@C5BA5==00)">maincpu.pb@C5BA5=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@F80E1=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@F80B1=32</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@F80E7=B3</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Scrolls">
+    <script state="run">
+      <action>maincpu.pb@F80F9=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@F8161=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@F8131=32</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@F8167=B3</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Scrolls">
+    <script state="run">
+      <action>maincpu.pb@F8179=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P3 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@F81E1=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@F81B1=32</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@F81E7=B3</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Scrolls">
+    <script state="run">
+      <action>maincpu.pb@F81F9=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P4 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@F8261=03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@F8231=32</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@F8267=B3</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Scrolls">
+    <script state="run">
+      <action>maincpu.pb@F8279=03</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

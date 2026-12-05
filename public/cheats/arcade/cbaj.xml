@@ -1,0 +1,25 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@004AC8AC=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Time">
+    <script state="on">
+      <action>temp0 =maincpu.pd@8002F578</action>
+      <action>temp1 =maincpu.pd@800AC31C</action>
+    </script>
+    <script state="run">
+      <action>maincpu.pd@8002F578=00421023</action>
+      <action>maincpu.pd@800AC31C=0001869F</action> <!-- Pt 1 (ROM) changes the program code to ensure v0=0, Pt 2 (RAM) sets the Round start Time = 99 -->
+    </script>
+    <script state="off">
+      <action>maincpu.pd@8002F578=temp0 </action>
+      <action>maincpu.pd@800AC31C=temp1 </action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

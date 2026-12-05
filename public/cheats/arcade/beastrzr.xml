@@ -1,0 +1,96 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@003B8648=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Time">
+    <script state="run">
+      <action>maincpu.pw@1F800090=1770</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Finish this Round Now!"> <comment>Disable Infinite Time before activating this cheat</comment>
+    <script state="on">
+      <action>maincpu.pw@1F800090=0001</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@1F800196=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Drain All Energy Now!">
+    <script state="on">
+      <action>maincpu.pb@1F800196=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Character">
+    <parameter>
+      <item value="0x00">Yugo</item>
+      <item value="0x01">Greg</item>
+      <item value="0x02">Alice</item>
+      <item value="0x03">Bakuryu</item>
+      <item value="0x04">Mitsuko</item>
+      <item value="0x05">Gado</item>
+      <item value="0x06">Fox</item>
+      <item value="0x07">Long</item>
+      <item value="0x08">#Uriko</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@1F8000F7=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Beast Gauge always full">
+    <script state="run">
+      <action>maincpu.pw@1F8001BC=3BFF</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@1F80027E=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Drain All Energy Now!">
+    <script state="on">
+      <action>maincpu.pb@1F80027E=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Character">
+    <parameter>
+      <item value="0x00">Yugo</item>
+      <item value="0x01">Greg</item>
+      <item value="0x02">Alice</item>
+      <item value="0x03">Bakuryu</item>
+      <item value="0x04">Mitsuko</item>
+      <item value="0x05">Gado</item>
+      <item value="0x06">Fox</item>
+      <item value="0x07">Long</item>
+      <item value="0x08">#Uriko</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@1F8001DF=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Beast Gauge always full">
+    <script state="run">
+      <action>maincpu.pw@1F8002A4=3BFF</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

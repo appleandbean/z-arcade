@@ -1,0 +1,167 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@202631=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Starting Stage">
+    <parameter>
+      <item value="0x00">Stage 1</item>
+      <item value="0x01">Stage 2</item>
+      <item value="0x02">Bonus Stage 1</item>
+      <item value="0x03">Stage 3</item>
+      <item value="0x04">Stage 4</item>
+      <item value="0x05">Bonus Stage 2</item>
+      <item value="0x06">Stage 5</item>
+      <item value="0x07">Stage 6</item>
+    </parameter>
+    <script state="run">
+      <action condition="(maincpu.pb@202A2C==00)">maincpu.pb@202A2C=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Invincibility">
+    <script state="on">
+      <action>temp0 =maincpu.mb@007CE1</action>
+      <action>temp1 =maincpu.mb@009DAB</action>
+      <action>temp2 =maincpu.mb@009E46</action>
+      <action>temp3 =maincpu.mb@009F4A</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mb@007CE1=01</action>
+      <action>maincpu.mb@009DAB=F6</action> <!-- 1st = Disabled Enemy's Catch -->
+      <action>maincpu.mb@009E46=60</action> <!-- 2nd = Punch, Hand Weapon (Sword, Axe) etc -->
+      <action>maincpu.mb@009F4A=60</action> <!-- 3rd + 4th = Thrown Weapon, Iron Ball, Magic etc -->
+    </script>
+    <script state="off">
+      <action>maincpu.mb@007CE1=temp0 </action>
+      <action>maincpu.mb@009DAB=temp1 </action>
+      <action>maincpu.mb@009E46=temp2 </action>
+      <action>maincpu.mb@009F4A=temp3 </action>
+    </script>
+  </cheat>
+
+  <cheat desc="1 Hit to Kill Enemy">
+    <script state="run">
+      <action>maincpu.pb@204039=00</action>
+      <action>maincpu.pb@2040B9=00</action> <!-- 1st - 5th = Normal Enemy -->
+      <action>maincpu.pb@204139=00</action>
+      <action>maincpu.pb@2041B9=00</action>
+      <action>maincpu.pb@204239=00</action>
+      <action>maincpu.pw@20463A=0000</action> <!-- Boss -->
+    </script>
+  </cheat>
+
+  <cheat desc="Hit Anywhere"> <comment>Player throws are disabled</comment>
+    <script state="on">
+      <action>temp0 =maincpu.mw@009854</action>
+      <action>temp1 =maincpu.mw@00987C</action>
+      <action>temp2 =maincpu.mw@0098A8</action>
+      <action>temp3 =maincpu.mw@009B38</action>
+      <action>temp4 =maincpu.mw@009B60</action>
+      <action>temp5 =maincpu.mw@009B70</action>
+      <action>temp6 =maincpu.mw@05C9DA</action>
+      <action>temp7 =maincpu.mw@05CABA</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mw@009854=4E71</action> <!-- This ROM cheat was made by nolberto82 -->
+      <action>maincpu.mw@00987C=4E71</action>
+      <action>maincpu.mw@0098A8=600C</action>
+      <action>maincpu.mw@009B38=4E71</action>
+      <action>maincpu.mw@009B60=4E71</action>
+      <action>maincpu.mw@009B70=600C</action>
+      <action>maincpu.mw@05C9DA=6004</action>
+      <action>maincpu.mw@05CABA=6004</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@009854=temp0 </action>
+      <action>maincpu.mw@00987C=temp1 </action>
+      <action>maincpu.mw@0098A8=temp2 </action>
+      <action>maincpu.mw@009B38=temp3 </action>
+      <action>maincpu.mw@009B60=temp4 </action>
+      <action>maincpu.mw@009B70=temp5 </action>
+      <action>maincpu.mw@05C9DA=temp6 </action>
+      <action>maincpu.mw@05CABA=temp7 </action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get Items From Anywhere">
+    <script state="on">
+      <action>temp0 =maincpu.mw@00A16E</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mw@00A16E=603A</action> <!-- This ROM cheat was made by nolberto82 -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@00A16E=temp0 </action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pw@203204=271A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Rapid Fire"> <comment>Turn it OFF on the name entry screen</comment>
+    <script state="run">
+      <action>maincpu.pb@202600=00|(maincpu.pb@202600 BAND ~10)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pw@203214=271A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Rapid Fire"> <comment>Turn it OFF on the name entry screen</comment>
+    <script state="run">
+      <action>maincpu.pb@202601=00|(maincpu.pb@202601 BAND ~10)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pw@203224=271A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Rapid Fire"> <comment>Turn it OFF on the name entry screen</comment>
+    <script state="run">
+      <action>maincpu.pb@202602=00|(maincpu.pb@202602 BAND ~10)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pw@203234=271A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Rapid Fire"> <comment>Turn it OFF on the name entry screen</comment>
+    <script state="run">
+      <action>maincpu.pb@202603=00|(maincpu.pb@202603 BAND ~10)</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Skip RAM/ROM Check"> <comment>It's better to use together with Pre-Enable</comment>
+    <script state="on">
+      <action>temp0 =maincpu.mw@0010D6</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mw@0010D6=10D8</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0010D6=temp0 </action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

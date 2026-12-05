@@ -1,0 +1,808 @@
+{
+ "arcade": [
+  "1941",
+  "1943",
+  "1on1gov",
+  "3on3dunk",
+  "88games",
+  "aafb",
+  "aerofgts",
+  "aliens",
+  "altbeast5",
+  "arabfgt",
+  "arabianm",
+  "arkretrn",
+  "avengrgs",
+  "bakubaku",
+  "barricad",
+  "batcir",
+  "bbmanw",
+  "beastrzr",
+  "bigfight",
+  "blzntrnd",
+  "brvblade",
+  "bssoccer",
+  "bubblem",
+  "bublbob2",
+  "bublbobl",
+  "bucky",
+  "captaven",
+  "captcomm",
+  "cbaj",
+  "cgangpzl",
+  "checkmat",
+  "cleopatr",
+  "colmns97",
+  "commandw",
+  "comotion",
+  "contra",
+  "cotton2",
+  "cottonbm",
+  "crimfght",
+  "crzcross",
+  "cupfinal",
+  "cyberbal",
+  "cyclwarr",
+  "daiskiss",
+  "dariusg",
+  "ddcrew1",
+  "ddonpach",
+  "ddragonu",
+  "ddsom",
+  "ddtod",
+  "denjinmk",
+  "dino",
+  "doapp",
+  "dw2001",
+  "esckids",
+  "ffight",
+  "footchmp",
+  "forgottn",
+  "ga2",
+  "garou",
+  "gaunt2",
+  "gauntlet",
+  "gijoe",
+  "goldnaxeu",
+  "growl",
+  "gunbird",
+  "hook",
+  "hyperspt",
+  "ikari",
+  "joust",
+  "karatblz",
+  "knights",
+  "kod",
+  "kof97",
+  "kof98",
+  "kov",
+  "kovsh",
+  "lastbld2",
+  "mainevt",
+  "marioe",
+  "mbombrd",
+  "mercs",
+  "metamrph",
+  "mk2",
+  "moomesa",
+  "mslug",
+  "mslug2",
+  "mslug3",
+  "mslugx",
+  "msword",
+  "mtwins",
+  "mystwarr",
+  "nbahangt",
+  "nbajam",
+  "nbajamte",
+  "nbbatman",
+  "ninjak",
+  "openice",
+  "orlegend",
+  "pang",
+  "parodius",
+  "pbobble",
+  "pgm",
+  "punisher",
+  "punkshot",
+  "puyo",
+  "rbff2",
+  "ringrage",
+  "rungun",
+  "s1945",
+  "salamand",
+  "samsho2",
+  "sf2ce",
+  "sf2hf",
+  "silentd",
+  "simpsons",
+  "slammast",
+  "smashtv",
+  "snowbros",
+  "spidman",
+  "ssriders",
+  "tmnt",
+  "tmnt2",
+  "trackfld",
+  "tumblep",
+  "twinbee",
+  "umk3",
+  "unsquad",
+  "varth",
+  "vball",
+  "vendetta",
+  "viostorm",
+  "wjammers",
+  "wof",
+  "wwfwfest",
+  "xmen"
+ ],
+ "nes": {
+  "balloon fight (u) [!]": [
+   "Balloon Fight (USA).cht",
+   "Balloon Fight (World) (Game Genie).cht"
+  ],
+  "battle city (j)": [
+   "BattleCity (Japan).cht"
+  ],
+  "battletoads (u) [!]": [
+   "Battletoads (USA).cht",
+   "Battletoads (World) (Game Genie).cht"
+  ],
+  "battletoads & double dragon - the ultimate team (u) [!]": [
+   "Battletoads-Double Dragon (USA).cht",
+   "Battletoads-Double Dragon (USA, Europe) (Game Genie).cht"
+  ],
+  "blades of steel (u) [!]": [
+   "Blades of Steel (USA).cht",
+   "Blades of Steel (USA, Europe) (Game Genie).cht"
+  ],
+  "bomberman ii (u) [!]": [
+   "Bomberman II (USA) (Game Genie).cht",
+   "Bomberman II (USA).cht"
+  ],
+  "bubble bobble (u) [!]": [
+   "Bubble Bobble (USA).cht",
+   "Bubble Bobble (USA, Europe) (Action Replay).cht",
+   "Bubble Bobble (USA, Europe) (Game Genie).cht"
+  ],
+  "chip 'n dale rescue rangers (u) [!]": [
+   "Chip 'n Dale - Rescue Rangers (USA).cht",
+   "Chip 'n Dale - Rescue Rangers (USA, Europe) (Action Replay).cht",
+   "Chip 'n Dale - Rescue Rangers (USA, Europe) (Game Genie).cht"
+  ],
+  "chip 'n dale rescue rangers 2 (u) [!]": [
+   "Chip 'n Dale - Rescue Rangers 2 (USA).cht",
+   "Chip 'n Dale - Rescue Rangers 2 (USA, Europe) (Game Genie).cht"
+  ],
+  "contra (u) [!]": [
+   "Contra (USA) (Game Genie).cht",
+   "Contra (USA).cht"
+  ],
+  "contra force (u) [!]": [
+   "Contra Force (USA) (Game Genie).cht",
+   "Contra Force (USA).cht"
+  ],
+  "crisis force (j) [!]": [
+   "Crisis Force (Japan) (Game Genie).cht",
+   "Crisis Force (Japan).cht"
+  ],
+  "danny sullivan's indy heat": [
+   "Danny Sullivan's Indy Heat (USA).cht",
+   "Danny Sullivan's Indy Heat (USA, Europe) (Game Genie).cht"
+  ],
+  "double dragon ii - the revenge (u) (prg0) [!]": [
+   "Double Dragon II - The Revenge (USA).cht",
+   "Double Dragon II - The Revenge (USA, Europe) (Action Replay).cht",
+   "Double Dragon II - The Revenge (USA, Europe) (Game Genie).cht"
+  ],
+  "double dragon iii - the sacred stones (u) [!]": [
+   "Double Dragon III - The Sacred Stones (USA).cht",
+   "Double Dragon III - The Sacred Stones (USA, Europe) (Game Genie).cht"
+  ],
+  "double dribble (u) (prg1) [!]": [
+   "Double Dribble (USA).cht"
+  ],
+  "downtown special - kunio-kun no jidaigeki dayo zenin shuugou! (j)": [
+   "Downtown Special - Kunio-kun no Jidaigeki Da yo Zenin Shuugou! (Japan).cht"
+  ],
+  "dr. mario (ju) (prg0) [!]": [
+   "Dr. Mario (Japan, USA).cht",
+   "Dr. Mario (World) (Game Genie).cht"
+  ],
+  "gauntlet ii": [
+   "Gauntlet II (USA, Europe) (Game Genie).cht"
+  ],
+  "guerrilla war (u) [!]": [
+   "Guerrilla War (USA).cht"
+  ],
+  "heavy barrel (u) [!]": [
+   "Heavy Barrel (USA).cht",
+   "Heavy Barrel (USA, Japan) (Game Genie).cht"
+  ],
+  "ice climber (u) [!]": [
+   "Ice Climber (USA, Europe, Korea).cht",
+   "Ice Climber (World) (Game Genie).cht"
+  ],
+  "ice hockey (u) [!]": [
+   "Ice Hockey (USA).cht",
+   "Ice Hockey (USA, Europe) (Game Genie).cht"
+  ],
+  "ivan ironman stewart's super off-road": [
+   "Ivan 'Ironman' Stewart's Super Off Road (USA).cht",
+   "Ivan 'Ironman' Stewart's Super Off Road (USA, Europe) (Game Genie).cht"
+  ],
+  "jackal (u) [!]": [
+   "Jackal (USA) (Game Genie).cht",
+   "Jackal (USA).cht"
+  ],
+  "joy mech fight (j)": [
+   "Joy Mech Fight (Japan).cht"
+  ],
+  "kings of the beach": [
+   "Kings of the Beach - Professional Beach Volleyball (USA).cht"
+  ],
+  "kunio-kun no nekketsu soccer league": [
+   "Kunio-kun no Nekketsu Soccer League (Japan).cht"
+  ],
+  "life force (u) [!]": [
+   "Life Force (USA) (Game Genie).cht",
+   "Life Force (USA).cht"
+  ],
+  "magic johnson's fast break": [
+   "Magic Johnson's Fast Break (USA).cht"
+  ],
+  "mario bros. (ju) [!]": [
+   "Mario Bros. (World) (Game Genie).cht",
+   "Mario Bros. (World).cht"
+  ],
+  "nekketsu kakutou densetsu (j)": [
+   "Nekketsu Kakutou Densetsu (Japan).cht"
+  ],
+  "nintendo world cup": [
+   "Nekketsu Koukou Dodgeball-bu - Soccer Hen (Japan).cht"
+  ],
+  "pro wrestling (u) (prg1) [!]": [
+   "Pro Wrestling (USA).cht",
+   "Pro Wrestling (USA, Europe) (Game Genie).cht"
+  ],
+  "r.c. pro-am ii": [
+   "R.C. Pro-Am II (USA) (Game Genie).cht",
+   "R.C. Pro-Am II (USA).cht"
+  ],
+  "rampage (u) [!]": [
+   "Rampage (USA) (Game Genie).cht",
+   "Rampage (USA).cht"
+  ],
+  "river city ransom (u) [!]": [
+   "River City Ransom (USA) (Game Genie).cht",
+   "River City Ransom (USA).cht"
+  ],
+  "rush'n attack (u) [!]": [
+   "Rush'n Attack (USA).cht",
+   "Rush'n Attack (USA, Europe) (Action Replay).cht",
+   "Rush'n Attack (USA, Europe) (Game Genie).cht"
+  ],
+  "shadow of the ninja (u) [!]": [
+   "Shadow of the Ninja (USA) (Game Genie).cht",
+   "Shadow of the Ninja (USA).cht"
+  ],
+  "spy vs spy (u) [!]": [
+   "Spy vs Spy (USA).cht",
+   "Spy vs Spy (World) (Game Genie).cht"
+  ],
+  "super c (u) [!]": [
+   "Super C (USA) (Game Genie).cht",
+   "Super C (USA).cht"
+  ],
+  "super dodge ball": [
+   "Nekketsu Koukou Dodgeball-bu - Soccer Hen (Japan).cht"
+  ],
+  "super spike v'ball": [
+   "Super Spike V'Ball (USA).cht",
+   "Super Spike V'Ball (USA, Europe) (Game Genie).cht"
+  ],
+  "tecmo super bowl (u) [!]": [
+   "Tecmo Super Bowl (USA).cht",
+   "Tecmo Super Bowl (USA, Japan) (Game Genie) (diff).cht",
+   "Tecmo Super Bowl (USA, Japan) (Game Genie).cht"
+  ],
+  "teenage mutant ninja turtles - tournament fighters (u) [!]": [
+   "Teenage Mutant Ninja Turtles - Tournament Fighters (USA) (Game Genie).cht",
+   "Teenage Mutant Ninja Turtles - Tournament Fighters (USA).cht"
+  ],
+  "teenage mutant ninja turtles iii - the manhattan project (u) [!]": [
+   "Teenage Mutant Ninja Turtles III - The Manhattan Project (USA) (Game Genie).cht",
+   "Teenage Mutant Ninja Turtles III - The Manhattan Project (USA).cht"
+  ],
+  "track & field ii (u) (reva) [!]": [
+   "Track _ Field II (USA).cht"
+  ],
+  "wario's woods (u) [!]": [
+   "Wario's Woods (USA).cht",
+   "Wario's Woods (USA, Europe) (Game Genie).cht"
+  ],
+  "yoshi's cookie (u) [!]": [
+   "Yoshi's Cookie (USA).cht"
+  ]
+ },
+ "snes": {
+  "barkley shut up and jam!": [
+   "Barkley Shut Up and Jam! (USA, Europe) (Action Replay).cht"
+  ],
+  "battletoads in battlemaniacs (u) [!]": [
+   "Battletoads in Battlemaniacs (USA).cht",
+   "Battletoads in Battlemaniacs (World) (Game Genie).cht"
+  ],
+  "brawl brothers (u) [!]": [
+   "Brawl Brothers (USA) (Action Replay).cht",
+   "Brawl Brothers (USA) (Game Genie).cht",
+   "Brawl Brothers (USA).cht"
+  ],
+  "contra iii - the alien wars (u) [!]": [
+   "Contra III - The Alien Wars (USA) (Action Replay).cht",
+   "Contra III - The Alien Wars (USA) (Game Genie).cht",
+   "Contra III - The Alien Wars (USA).cht"
+  ],
+  "dragon ball z - super butouden 2 (j) (v1.1)": [
+   "Dragon Ball Z - Super Butouden 2 (J) (V1.0) [f1].cht",
+   "Dragon Ball Z - Super Butouden 2 (Japan) (Action Replay) (diff).cht",
+   "Dragon Ball Z - Super Butouden 2 (Japan) (Action Replay).cht",
+   "Dragon Ball Z - Super Butouden 2 (Japan).cht"
+  ],
+  "fatal fury special (u)": [
+   "Fatal Fury Special (USA).cht",
+   "Fatal Fury Special (USA, Europe) (Action Replay).cht"
+  ],
+  "final fight 2 (u)": [
+   "Final Fight 2 (USA).cht",
+   "Final Fight 2 (World) (Action Replay).cht"
+  ],
+  "final fight 3 (u)": [
+   "Final Fight 3 (USA).cht",
+   "Final Fight 3 (USA, Europe) (Action Replay).cht"
+  ],
+  "ganbare goemon 2 - kiteretsu shougun magginesu (j)": [
+   "Ganbare Goemon 2 - Kiteretsu Shougun Magginesu (Japan) (Action Replay).cht",
+   "Ganbare Goemon 2 - Kiteretsu Shougun Magginesu (Japan).cht"
+  ],
+  "ghoul patrol (u)": [
+   "Ghoul Patrol (USA).cht",
+   "Ghoul Patrol (World) (Action Replay).cht",
+   "Ghoul Patrol (World) (Game Genie).cht"
+  ],
+  "goof troop (u) [!]": [
+   "Goof Troop (USA).cht",
+   "Goof Troop (USA, Europe) (Action Replay).cht",
+   "Goof Troop (USA, Europe) (Game Genie).cht"
+  ],
+  "great circus mystery starring mickey & minnie, the (u)": [
+   "Great Circus Mystery Starring Mickey _ Minnie, The (USA).cht"
+  ],
+  "joe & mac (u) [!]": [
+   "Joe _ Mac (USA) (Game Genie).cht",
+   "Joe _ Mac (USA).cht"
+  ],
+  "joe & mac 2 - lost in the tropics (u)": [
+   "Joe _ Mac 2 - Lost in the Tropics (USA) (Action Replay).cht",
+   "Joe _ Mac 2 - Lost in the Tropics (USA) (Game Genie).cht",
+   "Joe _ Mac 2 - Lost in the Tropics (USA).cht"
+  ],
+  "killer instinct (u) (v1.0) [!]": [
+   "Killer Instinct (USA).cht",
+   "Killer Instinct (USA, Europe) (Action Replay).cht",
+   "Killer Instinct (USA, Europe) (Game Genie).cht"
+  ],
+  "kirby super star (u) [!]": [
+   "Kirby Super Star (USA) (Action Replay).cht",
+   "Kirby Super Star (USA) (Game Genie).cht",
+   "Kirby Super Star (USA).cht"
+  ],
+  "kirby's dream course (u) [!]": [
+   "Kirby's Dream Course (USA).cht",
+   "Kirby's Dream Course (USA, Europe) (Action Replay).cht",
+   "Kirby's Dream Course (USA, Europe) (Game Genie).cht"
+  ],
+  "legend of the mystical ninja, the (u) [!]": [
+   "Legend of The Mystical Ninja, The (USA, Europe) (Action Replay).cht",
+   "Legend of the Mystical Ninja, The (USA).cht"
+  ],
+  "lost vikings, the (u) [!]": [
+   "Lost Vikings, The (USA).cht",
+   "Lost Vikings, The (USA, Europe) (Action Replay).cht",
+   "Lost Vikings, The (USA, Europe) (Game Genie).cht"
+  ],
+  "micro machines 2 - turbo tournament": [
+   "Micro Machines 2 - Turbo Tournament (Europe).cht"
+  ],
+  "mortal kombat ii (u) (v1.0) [!]": [
+   "Mortal Kombat II (USA).cht",
+   "Mortal Kombat II (USA, Europe) (Game Genie).cht"
+  ],
+  "nba jam - tournament edition": [
+   "NBA Jam - Tournament Edition (USA).cht",
+   "NBA Jam - Tournament Edition (USA, Japan) (Action Replay).cht",
+   "NBA Jam - Tournament Edition (USA, Japan) (Game Genie).cht"
+  ],
+  "peace keepers, the (u) [!]": [
+   "Peace Keepers, The (USA) (Action Replay).cht",
+   "Peace Keepers, The (USA).cht"
+  ],
+  "pocky & rocky (u) [!]": [
+   "Pocky _ Rocky (USA).cht",
+   "Pocky _ Rocky (USA, Europe) (Action Replay).cht",
+   "Pocky _ Rocky (USA, Europe) (Game Genie).cht"
+  ],
+  "pocky & rocky 2 (u) [!]": [
+   "Pocky _ Rocky 2 (USA).cht",
+   "Pocky _ Rocky 2 (USA, Europe) (Action Replay).cht"
+  ],
+  "pop'n twinbee (j)": [
+   "Pop'n TwinBee (Europe, Japan) (Game Genie).cht",
+   "Pop'n TwinBee (Japan).cht"
+  ],
+  "rock n' roll racing (u) [!]": [
+   "Rock N' Roll Racing (USA).cht",
+   "Rock n' Roll Racing (World) (Action Replay).cht",
+   "Rock n' Roll Racing (World) (Game Genie).cht"
+  ],
+  "run saber (u) [!]": [
+   "Run Saber (USA).cht",
+   "Run Saber (USA, Europe) (Action Replay).cht",
+   "Run Saber (USA, Europe) (Game Genie).cht"
+  ],
+  "saturday night slam masters": [
+   "Muscle Bomber - The Body Explosion (Japan).cht"
+  ],
+  "secret of mana": [
+   "Secret of Mana (USA).cht",
+   "Secret of Mana (USA, Europe) (Action Replay) (diff).cht",
+   "Secret of Mana (USA, Europe) (Action Replay).cht",
+   "Secret of Mana (USA, Europe, USA) (Game Genie).cht"
+  ],
+  "seiken densetsu 3": [
+   "Seiken Densetsu 3 (Japan) (Action Replay).cht",
+   "Seiken Densetsu 3 (Japan).cht"
+  ],
+  "shin nekketsu kouha - kunio-tachi no banka (j)": [
+   "Shin Nekketsu Kouha - Kunio-tachi no Banka (Japan) (Action Replay).cht",
+   "Shin Nekketsu Kouha - Kunio-tachi no Banka (Japan).cht"
+  ],
+  "street fighter alpha 2 (u) [!]": [
+   "Street Fighter Alpha 2 (USA).cht",
+   "Street Fighter Alpha 2 (USA, Europe) (Action Replay).cht",
+   "Street Fighter Alpha 2 (USA, Europe) (Game Genie).cht"
+  ],
+  "street fighter ii turbo - hyper fighting (u) [!]": [
+   "Street Fighter II Turbo (USA).cht",
+   "Street Fighter II Turbo (World) (Action Replay).cht"
+  ],
+  "street racer": [
+   "Street Racer (USA).cht"
+  ],
+  "super bomberman": [
+   "Super Bomberman (USA).cht",
+   "Super Bomberman (USA, Europe) (Action Replay).cht"
+  ],
+  "super bomberman 3": [
+   "Super Bomberman 3 (Europe) (Action Replay).cht",
+   "Super Bomberman 3 (Europe) (Game Genie).cht",
+   "Super Bomberman 3 (Europe).cht"
+  ],
+  "super bomberman 4": [
+   "Super Bomber Man 4 (Japan) (Action Replay).cht",
+   "Super Bomber Man 4 (Japan).cht"
+  ],
+  "super bomberman 5": [
+   "Super Bomber Man 5 (Japan) (Action Replay).cht",
+   "Super Bomber Man 5 (Japan).cht"
+  ],
+  "super double dragon (u)": [
+   "Super Double Dragon (USA).cht",
+   "Super Double Dragon (USA, Europe) (Action Replay).cht",
+   "Super Double Dragon (USA, Europe) (Game Genie).cht"
+  ],
+  "super mario kart (u) [!]": [
+   "Super Mario Kart (USA).cht",
+   "Super Mario Kart (World) (Action Replay).cht",
+   "Super Mario Kart (World) (Game Genie).cht"
+  ],
+  "super tennis (u) [!]": [
+   "Super Tennis (USA).cht",
+   "Super Tennis (USA, Europe) (Game Genie).cht"
+  ],
+  "teenage mutant ninja turtles - tournament fighters (u)": [
+   "Teenage Mutant Ninja Turtles - Tournament Fighters (USA).cht",
+   "Teenage Mutant Ninja Turtles - Tournament Fighters (USA, Australia) (Action Replay).cht"
+  ],
+  "tetris attack (u) [!]": [
+   "Tetris Attack (U) [f1].cht",
+   "Tetris Attack (USA) (En,Ja).cht",
+   "Tetris Attack (USA, Europe) (Action Replay).cht",
+   "Tetris Attack (USA, Europe) (Game Genie).cht"
+  ],
+  "top gear (u) [!]": [
+   "Top Gear (USA).cht",
+   "Top Gear (USA, Europe) (Action Replay).cht"
+  ],
+  "uniracers (u) [!]": [
+   "Uniracers (USA) (Action Replay).cht",
+   "Uniracers (USA) (Game Genie).cht",
+   "Uniracers (USA).cht"
+  ],
+  "wild guns (u)": [
+   "Wild Guns (USA).cht",
+   "Wild Guns (World) (Action Replay).cht",
+   "Wild Guns (World) (Game Genie).cht"
+  ],
+  "zombies ate my neighbors (u) [!]": [
+   "Zombies Ate My Neighbors (USA) (Action Replay).cht",
+   "Zombies Ate My Neighbors (USA).cht"
+  ]
+ },
+ "md": {
+  "australian rugby league (europe)": [
+   "Australian Rugby League (Europe) (Action Replay).cht",
+   "Australian Rugby League (Europe).cht"
+  ],
+  "bare knuckle - ikari no tekken ~ streets of rage (world) (rev a)": [
+   "Bare Knuckle - Ikari no Tekken _ Streets of Rage (World).cht"
+  ],
+  "barkley shut up and jam 2 (usa)": [
+   "Barkley Shut Up and Jam 2 (USA) (Action Replay).cht",
+   "Barkley Shut Up and Jam 2 (USA).cht"
+  ],
+  "barkley shut up and jam! (usa, europe)": [
+   "Barkley Shut Up and Jam! (USA, Europe) (Action Replay).cht",
+   "Barkley Shut Up and Jam! (USA, Europe).cht"
+  ],
+  "bonanza bros. (usa, europe, korea)": [
+   "Bonanza Bros. (World) (Action Replay).cht"
+  ],
+  "columns iii - taiketsu! columns world (japan, korea)": [
+   "Columns III - Taiketsu! Columns World (Japan, Korea).cht"
+  ],
+  "contra - hard corps (usa, korea)": [
+   "Contra - Hard Corps (USA, Korea) (Action Replay).cht",
+   "Contra - Hard Corps (USA, Korea).cht"
+  ],
+  "dr. robotnik's mean bean machine": [
+   "Dr. Robotnik's Mean Bean Machine (USA).cht"
+  ],
+  "elitserien 95 (sweden)": [
+   "Elitserien 95 (Sweden).cht"
+  ],
+  "fifa 98 - road to world cup (europe) (en,fr,es,it,sv)": [
+   "FIFA 98 - Road to World Cup (Europe) (Action Replay).cht",
+   "FIFA 98 - Road to World Cup (Europe) (En,Fr,Es,It,Sv).cht"
+  ],
+  "fifa international soccer (usa, europe) (en,fr,de,es)": [
+   "FIFA International Soccer (USA, Europe) (En,Fr,De,Es).cht",
+   "FIFA International Soccer (World) (Action Replay).cht"
+  ],
+  "fifa soccer 95 (korea) (en,fr,de,es)": [
+   "FIFA Soccer 95 (USA, Europe, Korea) (Action Replay).cht"
+  ],
+  "fifa soccer 96 (usa, europe) (en,fr,de,es,it,sv)": [
+   "FIFA Soccer 96 (USA, Europe) (Action Replay).cht",
+   "FIFA Soccer 96 (USA, Europe) (En,Fr,De,Es,It,Sv).cht"
+  ],
+  "fifa soccer 97 (usa, europe) (en,fr,de,es,it,sv)": [
+   "FIFA Soccer 97 (USA, Europe) (En,Fr,De,Es,It,Sv).cht"
+  ],
+  "gauntlet iv (usa, europe)": [
+   "Gauntlet IV (USA, Europe) (Action Replay).cht",
+   "Gauntlet IV (USA, Europe).cht"
+  ],
+  "general chaos (usa, europe)": [
+   "General Chaos (USA, Europe) (Action Replay).cht",
+   "General Chaos (USA, Europe).cht"
+  ],
+  "golden axe": [
+   "Golden Axe (World) (Action Replay).cht",
+   "Golden Axe (World).cht"
+  ],
+  "golden axe ii": [
+   "Golden Axe II (World) (Action Replay).cht",
+   "Golden Axe II (World).cht"
+  ],
+  "golden axe iii": [
+   "Golden Axe III (Japan) (Action Replay).cht",
+   "Golden Axe III (Japan) (En).cht"
+  ],
+  "gunstar heroes (usa)": [
+   "Gunstar Heroes (USA).cht",
+   "Gunstar Heroes (World) (Action Replay).cht"
+  ],
+  "hardball '94 (usa, europe)": [
+   "HardBall '94 (USA, Europe) (Action Replay).cht",
+   "HardBall '94 (USA, Europe).cht"
+  ],
+  "hardball '95 (usa)": [
+   "HardBall '95 (USA) (Action Replay).cht",
+   "HardBall '95 (USA).cht"
+  ],
+  "herzog zwei (usa, europe)": [
+   "Herzog Zwei (USA, Europe).cht"
+  ],
+  "international rugby (europe)": [
+   "International Rugby (Europe) (Action Replay).cht",
+   "International Rugby (Europe).cht"
+  ],
+  "j. league pro striker (japan) (rev c)": [
+   "J. League Pro Striker (Japan).cht"
+  ],
+  "j. league pro striker 2 (japan)": [
+   "J. League Pro Striker 2 (Japan).cht"
+  ],
+  "john madden football - championship edition (usa)": [
+   "John Madden Football - Championship Edition (USA).cht"
+  ],
+  "john madden football '93 (usa, europe)": [
+   "John Madden Football '93 (USA, Europe).cht"
+  ],
+  "madden nfl 95 (usa, europe)": [
+   "Madden NFL 95 (USA, Europe).cht"
+  ],
+  "madden nfl 96 (usa, europe)": [
+   "Madden NFL 96 (USA, Europe).cht"
+  ],
+  "madden nfl 97 (usa, europe)": [
+   "Madden NFL 97 (USA, Europe).cht"
+  ],
+  "madden nfl 98 (usa)": [
+   "Madden NFL 98 (USA).cht"
+  ],
+  "mega bomberman (europe, korea)": [
+   "Mega Bomberman (USA, Europe) (Action Replay).cht"
+  ],
+  "micro machines 2 - turbo tournament (europe)": [
+   "Micro Machines 2 - Turbo Tournament (Europe) (Action Replay).cht",
+   "Micro Machines 2 - Turbo Tournament (Europe).cht"
+  ],
+  "micro machines military (europe) (j-cart)": [
+   "Micro Machines Military (Europe) (J-Cart).cht"
+  ],
+  "micro machines turbo tournament 96 (europe) (j-cart)": [
+   "Micro Machines Turbo Tournament 96 (Europe) (v1.1) (Action Replay).cht",
+   "Micro Machines Turbo Tournament 96 (Europe) (v1.1) (J-Cart).cht"
+  ],
+  "mortal kombat 2": [
+   "Mortal Kombat II (World) (Action Replay).cht",
+   "Mortal Kombat II (World).cht"
+  ],
+  "nba jam - tournament edition (world)": [
+   "NBA Jam - Tournament Edition (World) (Action Replay) (diff).cht",
+   "NBA Jam - Tournament Edition (World) (Action Replay).cht",
+   "NBA Jam - Tournament Edition (World).cht"
+  ],
+  "nba jam (usa, europe) (rev a)": [
+   "NBA Jam (USA, Europe) (Rev A).cht"
+  ],
+  "nhl '94 (usa, europe)": [
+   "NHL '94 (USA, Europe).cht"
+  ],
+  "nhl 95 (usa, europe)": [
+   "NHL 95 (USA, Europe) (Action Replay).cht",
+   "NHL 95 (USA, Europe).cht"
+  ],
+  "nhl 96 (usa, europe)": [
+   "NHL 96 (USA, Europe) (Action Replay).cht",
+   "NHL 96 (USA, Europe).cht"
+  ],
+  "nhl 97 (usa, europe)": [
+   "NHL 97 (USA, Europe) (Action Replay).cht",
+   "NHL 97 (USA, Europe).cht"
+  ],
+  "nhl 98 (usa)": [
+   "NHL 98 (USA) (Action Replay).cht",
+   "NHL 98 (USA).cht"
+  ],
+  "nhl all-star hockey 95 (usa)": [
+   "NHL All-Star Hockey '95 (USA) (Action Replay).cht",
+   "NHL All-Star Hockey 95 (USA).cht"
+  ],
+  "nhlpa hockey 93 (usa, europe) (rev a)": [
+   "NHLPA Hockey 93 (USA, Europe) (Rev A).cht"
+  ],
+  "pga tour 96 (usa, europe)": [
+   "PGA Tour 96 (USA, Europe) (Action Replay).cht",
+   "PGA Tour 96 (USA, Europe).cht"
+  ],
+  "pro striker final stage (japan)": [
+   "Pro Striker Final Stage (Japan).cht"
+  ],
+  "puyo puyo tsuu (japan) (rev a)": [
+   "Puyo Puyo (Japan).cht"
+  ],
+  "road rash ii (usa, europe) (rev b)": [
+   "Road Rash II (USA, Europe).cht",
+   "Road Rash II (World) (Action Replay).cht"
+  ],
+  "snow bros. - nick & tom (japan)": [
+   "Snow Bros. - Nick _ Tom (Japan) (Action Replay).cht",
+   "Snow Bros. - Nick _ Tom (Japan).cht"
+  ],
+  "sonic & knuckles + sonic the hedgehog 3 (usa)": [
+   "Sonic _ Knuckles + Sonic The Hedgehog 3 (USA).cht"
+  ],
+  "sonic the hedgehog 2 (world) (rev a)": [
+   "Sonic The Hedgehog 2 (World) (Rev A).cht"
+  ],
+  "street fighter ii' plus - champion edition (japan, korea, asia)": [
+   "Street Fighter II' Plus - Champion Edition (Japan, Korea, Asia).cht"
+  ],
+  "street racer (europe)": [
+   "Street Racer (Europe) (Action Replay).cht",
+   "Street Racer (Europe).cht"
+  ],
+  "streets of rage 2 (usa)": [
+   "Streets of Rage 2 (USA) (Action Replay).cht",
+   "Streets of Rage 2 (USA).cht"
+  ],
+  "streets of rage 3 (asia, korea)": [
+   "Streets of Rage 3 (Asia, Korea).cht"
+  ],
+  "super skidmarks (europe) (j-cart)": [
+   "Super Skidmarks (Europe) (Action Replay).cht"
+  ],
+  "team usa basketball (usa, europe)": [
+   "Team USA Basketball (USA) (Action Replay).cht",
+   "Team USA Basketball (USA, Europe).cht"
+  ],
+  "tecmo super bowl ii - special edition (usa)": [
+   "Tecmo Super Bowl (USA).cht"
+  ],
+  "tecmo super bowl iii - final edition (usa)": [
+   "Tecmo Super Bowl III - Final Edition (USA).cht"
+  ],
+  "tecmo super hockey (usa)": [
+   "Tecmo Super Hockey (USA) (Action Replay).cht",
+   "Tecmo Super Hockey (USA).cht"
+  ],
+  "tecmo super nba basketball (usa)": [
+   "Tecmo Super NBA Basketball (USA).cht",
+   "Tecmo Super NBA Basketball (USA, Japan) (Action Replay).cht"
+  ],
+  "teenage mutant ninja turtles - the hyperstone heist (usa)": [
+   "Teenage Mutant Ninja Turtles - The Hyperstone Heist (USA) (Action Replay).cht",
+   "Teenage Mutant Ninja Turtles - The Hyperstone Heist (USA).cht"
+  ],
+  "toe jam & earl": [
+   "ToeJam _ Earl (USA, Europe, Korea).cht",
+   "ToeJam _ Earl (World) (Action Replay).cht",
+   "ToeJam _ Earl (World) (Game Genie).cht"
+  ],
+  "toejam & earl in panic on funkotron": [
+   "ToeJam _ Earl in Panic on Funkotron (USA).cht",
+   "ToeJam _ Earl in Panic on Funkotron (World) (Action Replay).cht"
+  ],
+  "ultimate soccer (europe) (en,fr,de,es,it)": [
+   "Ultimate Soccer (Europe) (Action Replay).cht",
+   "Ultimate Soccer (Europe) (En,Fr,De,Es,It).cht"
+  ],
+  "wayne gretzky and the nhlpa all-stars (usa, europe)": [
+   "Wayne Gretzky and the NHLPA All-Stars (USA, Europe) (Action Replay).cht",
+   "Wayne Gretzky and the NHLPA All-Stars (USA, Europe).cht"
+  ],
+  "wimbledon championship tennis (usa)": [
+   "Wimbledon Championship Tennis (USA).cht"
+  ],
+  "world series baseball '95 (usa)": [
+   "World Series Baseball '95 (USA) (Action Replay).cht",
+   "World Series Baseball '95 (USA).cht"
+  ],
+  "world series baseball '96 (usa)": [
+   "World Series Baseball '96 (USA) (Action Replay).cht",
+   "World Series Baseball '96 (USA).cht"
+  ],
+  "world series baseball (usa)": [
+   "World Series Baseball (USA) (Action Replay).cht",
+   "World Series Baseball (USA).cht"
+  ],
+  "world series baseball 98 (usa)": [
+   "World Series Baseball 98 (USA) (Action Replay).cht",
+   "World Series Baseball 98 (USA).cht"
+  ]
+ }
+}

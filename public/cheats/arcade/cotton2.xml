@@ -1,0 +1,86 @@
+<mamecheat version="1">
+
+  <cheat desc="P1 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@60E518F=06</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Maximum Fire Power">
+    <script state="run">
+      <action>maincpu.pb@60E5DD3=21</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Wind Magic">
+    <script state="run">
+      <action>maincpu.pb@60E5187=04</action>
+      <action>maincpu.pb@60E4617=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Light Magic">
+    <script state="run">
+      <action>maincpu.pb@60E5187=03</action>
+      <action>maincpu.pb@60E4617=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Water Magic">
+    <script state="run">
+      <action>maincpu.pb@60E5187=02</action>
+      <action>maincpu.pb@60E4617=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Fire Magic">
+    <script state="run">
+      <action>maincpu.pb@60E5187=01</action>
+      <action>maincpu.pb@60E4617=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@60E745F=06</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Maximum Fire Power">
+    <script state="run">
+      <action>maincpu.pb@60E80A3=21</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Wind Magic">
+    <script state="run">
+      <action>maincpu.pb@60E7457=04</action>
+      <action>maincpu.pb@60E4617=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Light Magic">
+    <script state="run">
+      <action>maincpu.pb@60E7457=03</action>
+      <action>maincpu.pb@60E4617=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Water Magic">
+    <script state="run">
+      <action>maincpu.pb@60E7457=02</action>
+      <action>maincpu.pb@60E4617=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Fire Magic">
+    <script state="run">
+      <action>maincpu.pb@60E7457=01</action>
+      <action>maincpu.pb@60E4617=FF</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

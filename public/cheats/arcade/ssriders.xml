@@ -1,0 +1,153 @@
+<mamecheat version="1">
+
+  <cheat desc="Enemies Die Automatically"> <comment>Disable for train level boss</comment>
+    <script state="on">
+      <action>temp0 =maincpu.mw@013FE8</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mw@013FE8=4E71</action> <!-- This ROM cheat was made by Abystus -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@013FE8=temp0 </action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Starting Stage">
+    <parameter min="1" max="9"/>
+    <script state="run">
+      <action condition="(maincpu.pb@10418C == 01) AND (maincpu.pb@104300 == 00)">maincpu.pb@104300=(param-1)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="See End Sequence after Stage 1"> <comment>If you use the Select Starting Stage and start on a later stage this cheat will have no effect.</comment>
+    <script state="run">
+      <action condition="(maincpu.pb@6008AF == 12) AND (maincpu.pb@6008B1 == 1F) AND (maincpu.pb@104300 == 00)">maincpu.pb@104300=07</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@104200=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@181CB9=B4</action>
+      <action>maincpu.pb@181CE0=00|(maincpu.pb@181CE0 BAND ~C0)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Weapon">
+    <parameter>
+      <item value="0x00">Single Gun - Normal Fire</item>
+      <item value="0x01">Single Gun - Rapid Fire</item>
+      <item value="0x02">Double Gun - Normal Fire</item>
+      <item value="0x03">Double Gun - Rapid Fire</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@181CA7=param</action>
+      <action>maincpu.pb@104211=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@104240=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@181FB9=B4</action>
+      <action>maincpu.pb@181FE0=00|(maincpu.pb@181FE0 BAND ~C0)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Weapon">
+    <parameter>
+      <item value="0x00">Single Gun - Normal Fire</item>
+      <item value="0x01">Single Gun - Rapid Fire</item>
+      <item value="0x02">Double Gun - Normal Fire</item>
+      <item value="0x03">Double Gun - Rapid Fire</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@181FA7=param</action>
+      <action>maincpu.pb@104251=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P3 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@104280=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@1822B9=B4</action>
+      <action>maincpu.pb@1822E0=00|(maincpu.pb@1822E0 BAND ~C0)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Select Weapon">
+    <parameter>
+      <item value="0x00">Single Gun - Normal Fire</item>
+      <item value="0x01">Single Gun - Rapid Fire</item>
+      <item value="0x02">Double Gun - Normal Fire</item>
+      <item value="0x03">Double Gun - Rapid Fire</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@1822A7=param</action>
+      <action>maincpu.pb@104291=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P4 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@1042C0=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Invincibility">
+    <script state="run">
+      <action>maincpu.pb@1825B9=B4</action>
+      <action>maincpu.pb@1825E0=00|(maincpu.pb@1825E0 BAND ~C0)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Select Weapon">
+    <parameter>
+      <item value="0x00">Single Gun - Normal Fire</item>
+      <item value="0x01">Single Gun - Rapid Fire</item>
+      <item value="0x02">Double Gun - Normal Fire</item>
+      <item value="0x03">Double Gun - Rapid Fire</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@1825A7=param</action>
+      <action>maincpu.pb@1042D1=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Sound Test (Credit before Use)">
+    <parameter min="1" max="152" step="1"/>
+    <script state="change">
+      <action>maincpu.pb@1044C0=F9</action>
+      <action>maincpu.pb@1044C1=param</action>
+      <action>maincpu.pw@10401E=44C1</action>
+      <action>maincpu.pw@10401A=44C2</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

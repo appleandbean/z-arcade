@@ -1,0 +1,1465 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Time">
+    <script state="on">
+      <action>temp0 =maincpu.md@00033F4</action>
+    </script>
+    <script state="run">
+      <action>maincpu.md@00033F4=0300C0D5</action>
+    </script>
+    <script state="off">
+      <action>maincpu.md@00033F4=temp0 </action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Fatality Time">
+    <script state="on">
+      <action>temp0 =maincpu.mw@0003EAC</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mw@0003EAC=C0F2</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0003EAC=temp0 </action>
+    </script>
+  </cheat>
+
+  <cheat desc="Always have Smoke/Jade Clues">
+    <script state="on">
+      <action>temp0 =maincpu.mw@000385C</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mw@000385C=0300</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@000385C=temp0 </action>
+    </script>
+  </cheat>
+
+  <cheat desc="Always have Secret Game Over Screen">
+    <script state="on">
+      <action>temp0 =maincpu.mw@0003FD8</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mw@0003FD8=0300</action> <!-- FF81FEC0 -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0003FD8=temp0 </action>
+    </script>
+  </cheat>
+
+  <cheat desc="Hit Anywhere (Both Players)">
+    <script state="on">
+      <action>temp0 =maincpu.mw@0006B70</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mw@0006B70=C004</action> <!-- This ROM cheat was made by nolberto82 -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0006B70=temp0 </action>
+    </script>
+  </cheat>
+
+  <cheat desc="Go to Jade Fight Without Low Kick Requirement">
+    <script state="on">
+      <action>temp0 =maincpu.mw@0043384</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mw@0043384=C01E</action> <!-- This ROM cheat was made by nolberto82 -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0043384=temp0 </action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Perm Fatality Type"> <comment>Automatic Stage Fatality (Use in Kombat Zones - The Dead Pool, Kombat Tomb, The Pit II)</comment>
+    <parameter>
+      <item value="0x02">CPU always finishes with a Fatality</item>
+      <item value="0x01">Automatic Fatality</item>
+      <item value="0x03">Automatic Stage Fatality</item>
+    </parameter>
+    <script state="on">
+      <action>temp0 =maincpu.mw@00428D4</action>
+      <action>temp1 =maincpu.mb@003677F</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mw@00428D4=temp0 </action>
+      <action>maincpu.mb@003677F=temp1 </action>
+      <action condition="param==01 OR param==03">maincpu.mw@00428D4=09E4</action>
+      <action condition="param==01 OR param==02">maincpu.mb@003677F=C0</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@00428D4=temp0 </action>
+      <action>maincpu.mb@003677F=temp1 </action>
+    </script>
+  </cheat>
+
+  <cheat desc="One Button Fatalities 1"> <comment>Liu Kang:
+Fatality 1 Press HK
+Fatality 2 Press Down
+
+Kung Lao:
+Fatality 1 Press LK
+Fatality 2 Press LP
+
+Johnny Cage:
+Fatality 1 Press LP
+Fatality 2 Press Up
+
+Reptile:
+Fatality 1 Press LP
+Fatality 2 Press HK
+
+Sub Zero:
+Fatality 1 Press HP(Close)
+Fatality 2 Press LP</comment> <!-- This ROM cheat was made by nolberto82 -->
+    <script state="on">
+      <action>temp0=maincpu.mw@000D634</action>
+      <action>temp1=maincpu.mw@000C972</action>
+      <action>temp2=maincpu.mw@000D712</action>
+      <action>temp3=maincpu.mw@000D664</action>
+      <action>temp4=maincpu.mw@000D376</action>
+      <action>temp5=maincpu.mw@000D04E</action>
+      <action>temp6=maincpu.mw@000CDCC</action>
+      <action>temp7=maincpu.mw@000D470</action>
+      <action>temp8=maincpu.mw@000CBC0</action>
+      <action>temp9=maincpu.mw@000CD12</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mw@000D634=C001</action>
+      <action>maincpu.mw@000C972=C001</action>
+      <action>maincpu.mw@000D712=C00C</action>
+      <action>maincpu.mw@000D664=C013</action>
+      <action>maincpu.mw@000D376=C006</action>
+      <action>maincpu.mw@000D04E=C001</action>
+      <action>maincpu.mw@000CDCC=C011</action>
+      <action>maincpu.mw@000D470=C008</action>
+      <action>maincpu.mw@000CBC0=C00A</action>
+      <action>maincpu.mw@000CD12=C013</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@000D634=temp0</action>
+      <action>maincpu.mw@000C972=temp1</action>
+      <action>maincpu.mw@000D712=temp2</action>
+      <action>maincpu.mw@000D664=temp3</action>
+      <action>maincpu.mw@000D376=temp4</action>
+      <action>maincpu.mw@000D04E=temp5</action>
+      <action>maincpu.mw@000CDCC=temp6</action>
+      <action>maincpu.mw@000D470=temp7</action>
+      <action>maincpu.mw@000CBC0=temp8</action>
+      <action>maincpu.mw@000CD12=temp9</action>
+    </script>
+  </cheat>
+
+  <cheat desc="One Button Fatalities 2"> <comment>Shang Tsung:
+Fatality 1 Hold HK for 2 seconds
+Fatality 2 Press LK
+Fatality 3 Press LP
+
+Kitana:
+Fatality 1 Press HK
+Fatality 2 Hold LK for 2 seconds
+
+Jax:
+Fatality 1 Press LP
+Fatality 2 Jump and Hold LP for 2 seconds
+
+Mileena:
+Fatality 1 Press LP
+Fatality 2 Hold HK for 2 Seconds</comment> <!-- This ROM cheat was made by nolberto82 -->
+    <script state="on">
+      <action>temp0=maincpu.mw@000C76A</action>
+      <action>temp1=maincpu.mw@000D514</action>
+      <action>temp2=maincpu.mw@000C7A4</action>
+      <action>temp3=maincpu.mw@000CA28</action>
+      <action>temp4=maincpu.mw@000CA82</action>
+      <action>temp5=maincpu.mw@000D2E8</action>
+      <action>temp6=maincpu.mw@000C902</action>
+      <action>temp7=maincpu.mw@000CB4E</action>
+      <action>temp8=maincpu.mw@000C812</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mw@000C76A=C001</action>
+      <action>maincpu.mw@000D514=C006</action>
+      <action>maincpu.mw@000C7A4=C013</action>
+      <action>maincpu.mw@000CA28=C006</action>
+      <action>maincpu.mw@000CA82=C00B</action>
+      <action>maincpu.mw@000D2E8=C014</action>
+      <action>maincpu.mw@000C902=C001</action>
+      <action>maincpu.mw@000CB4E=C001</action>
+      <action>maincpu.mw@000C812=0300</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@000C76A=temp0</action>
+      <action>maincpu.mw@000D514=temp1</action>
+      <action>maincpu.mw@000C7A4=temp2</action>
+      <action>maincpu.mw@000CA28=temp3</action>
+      <action>maincpu.mw@000CA82=temp4</action>
+      <action>maincpu.mw@000D2E8=temp5</action>
+      <action>maincpu.mw@000C902=temp6</action>
+      <action>maincpu.mw@000CB4E=temp7</action>
+      <action>maincpu.mw@000C812=temp8</action>
+    </script>
+  </cheat>
+
+  <cheat desc="One Button Fatalities 3"> <comment>Baraka:
+Fatality 1 Press HP
+Fatality 2 Press LP
+
+Scorpion:
+Fatality 2 Press HP
+Fatality 3 Jump and Hold HP for 2 seconds
+
+Raiden:
+Fatality 1 Hold LK for 2 Seconds
+Fatality 2 Press HP</comment> <!-- This ROM cheat was made by nolberto82 -->
+    <script state="on">
+      <action>temp0=maincpu.mw@000D01C</action>
+      <action>temp1=maincpu.mw@000CFCC</action>
+      <action>temp2=maincpu.mw@000D198</action>
+      <action>temp3=maincpu.mw@000D114</action>
+      <action>temp4=maincpu.mw@000C6D8</action>
+      <action>temp5=maincpu.mw@000C706</action>
+      <action>temp6=maincpu.mw@000EDF6</action>
+      <action>temp7=maincpu.mw@0018AA8</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mw@000D01C=C001</action>
+      <action>maincpu.mw@000CFCC=C001</action>
+      <action>maincpu.mw@000D198=C016</action>
+      <action>maincpu.mw@000D114=C001</action>
+      <action>maincpu.mw@000C6D8=C001</action>
+      <action>maincpu.mw@000C706=0300</action>
+      <action>maincpu.mw@000EDF6=0300</action>
+      <action>maincpu.mw@0018AA8=0300</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@000D01C=temp0</action>
+      <action>maincpu.mw@000CFCC=temp1</action>
+      <action>maincpu.mw@000D198=temp2</action>
+      <action>maincpu.mw@000D114=temp3</action>
+      <action>maincpu.mw@000C6D8=temp4</action>
+      <action>maincpu.mw@000C706=temp5</action>
+      <action>maincpu.mw@000EDF6=temp6</action>
+      <action>maincpu.mw@0018AA8=temp7</action>
+    </script>
+  </cheat>
+
+  <cheat desc="One Button Friendships"> <!-- This ROM cheat was made by nolberto82 -->
+    <script state="on">
+      <action>temp0=maincpu.mw@0010104</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mw@0010104=C013</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0010104=temp0</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Fight VS Smoke easily"> <comment>After an uppercut, Dan Forden's face will always appear, press DOWN+START to fight VS Smoke.</comment>
+    <script state="on">
+      <action>temp0=maincpu.mw@001BE00</action>
+      <action>temp1=maincpu.mb@001BE25</action>
+      <action>temp2=maincpu.mw@004342C</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mw@001BE00=C011</action> <!-- This ROM cheat was made by syndromtr -->
+      <action>maincpu.mb@001BE25=C0</action>
+      <action>maincpu.mw@004342C=09C0</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@001BE00=temp0</action>
+      <action>maincpu.mb@001BE25=temp1</action>
+      <action>maincpu.mw@004342C=temp2</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Johnny Cage always performs Red Shadow Kick">
+    <script state="on">
+      <action>temp0=maincpu.mw@0011EF8</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mw@0011EF8=0300</action> <!-- This ROM cheat was made by syndromtr -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0011EF8=temp0</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Kombat Tomb stage auto fall from spikes"> <comment>After performing a stage fatality in Kombat Tomb, knocked opponent will slip off the spikes to the ground.</comment>
+    <script state="on">
+      <action>temp0=maincpu.mw@001D634</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mw@001D634=0300</action> <!-- This ROM cheat was made by syndromtr -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@001D634=temp0</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Shang Tsung Easy Morph into"> <comment>Press Block 3 times for morph into selected character.</comment>
+    <parameter>
+      <item value="0x5729">Kung Lao</item>
+      <item value="0x1829">Liu Kang</item>
+      <item value="0x1849">Cage</item>
+      <item value="0x1869">Baraka</item>
+      <item value="0x1889">Kitana</item>
+      <item value="0x18A9">Mileena</item>
+      <item value="0x18E9">Raiden</item>
+      <item value="0x1909">Sub-Zero</item>
+      <item value="0x1929">Reptile</item>
+      <item value="0x1949">Scorpion</item>
+      <item value="0x1969">Jax</item>
+    </parameter>
+    <script state="on">
+      <action>temp0=maincpu.mw@000DC74</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mw@000DC74=param</action> <!-- This ROM cheat was made by syndromtr -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@000DC74=temp0</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@105E500=A1</action>
+      <action>maincpu.pb@10602F0=A1</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Drain all Energy Now!"> <comment>Use AFTER fight start!</comment>
+    <script state="on">
+      <action>maincpu.pb@10602F0=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Character">
+    <parameter>
+      <item value="0x00">Kung Lao</item>
+      <item value="0x01">Liu Kang</item>
+      <item value="0x02">Cage</item>
+      <item value="0x03">Baraka</item>
+      <item value="0x04">Kitana</item>
+      <item value="0x05">Mileena</item>
+      <item value="0x06">Shang Tsung</item>
+      <item value="0x07">Raiden</item>
+      <item value="0x08">Sub-Zero</item>
+      <item value="0x09">Reptile</item>
+      <item value="0x0A">Scorpion</item>
+      <item value="0x0B">Jax</item>
+      <item value="0x0C">##Kintaro (CPU Only - Human Control will crash game)</item>
+      <item value="0x0D">##Shao Kahn (CPU Only - Human Control will crash game)</item>
+      <item value="0x0E">#Smoke</item>
+      <item value="0x0F">#Noob Saibot</item>
+      <item value="0x10">#Jade</item>
+    </parameter>
+    <script state="run">
+      <action condition="maincpu.pb@01030FC0 GT 0B">maincpu.pb@1060280=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Body/Move Set"> <!-- Cheat needs replicating for clones and P2 -->
+    <parameter>
+      <item value="0x00">Kung Lao</item>
+      <item value="0x01">Liu Kang</item>
+      <item value="0x02">Johnny Cage</item>
+      <item value="0x03">Baraka</item>
+      <item value="0x04">Kitana</item>
+      <item value="0x05">Mileena</item>
+      <item value="0x06">Shang Shung</item>
+      <item value="0x07">Raiden</item>
+      <item value="0x08">Sub-Zero</item>
+      <item value="0x09">Reptile</item>
+      <item value="0x0A">Scorpion</item>
+      <item value="0x0B">Jax</item>
+      <item value="0x0C">#Kintaro</item>
+      <item value="0x0D">#Shao Kahn</item>
+      <item value="0x0E">#Smoke</item>
+      <item value="0x0F">#Noob Saibot</item>
+      <item value="0x10">#Jade</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@1031090=param</action>
+      <action>maincpu.pb@1032110=param</action>
+      <action>maincpu.pb@1033DF0=param</action>
+      <action>maincpu.pb@1034210=param</action>
+      <action>maincpu.pb@1035080=param</action>
+      <action>maincpu.pb@10358C0=param</action>
+      <action>maincpu.pb@1036B50=param</action>
+      <action>maincpu.pb@1038A40=param</action>
+      <action>maincpu.pb@1039490=param</action>
+      <action>maincpu.pb@103F9A0=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@105E440=A1</action>
+      <action>maincpu.pb@1060EC0=A1</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Drain all Energy Now!"> <comment>Use AFTER fight start!</comment>
+    <script state="on">
+      <action>maincpu.pb@1060EC0=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Character">
+    <parameter>
+      <item value="0x00">Kung Lao</item>
+      <item value="0x01">Liu Kang</item>
+      <item value="0x02">Cage</item>
+      <item value="0x03">Baraka</item>
+      <item value="0x04">Kitana</item>
+      <item value="0x05">Mileena</item>
+      <item value="0x06">Shang Tsung</item>
+      <item value="0x07">Raiden</item>
+      <item value="0x08">Sub-Zero</item>
+      <item value="0x09">Reptile</item>
+      <item value="0x0A">Scorpion</item>
+      <item value="0x0B">Jax</item>
+      <item value="0x0C">##Kintaro (CPU Only - Human Control will crash game)</item>
+      <item value="0x0D">##Shao Kahn (CPU Only - Human Control will crash game)</item>
+      <item value="0x0E">#Smoke</item>
+      <item value="0x0F">#Noob Saibot</item>
+      <item value="0x10">#Jade</item>
+    </parameter>
+    <script state="run">
+      <action condition="maincpu.pb@01030FC0 GT 0B">maincpu.pb@1060E50=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+  <cheat desc="-----------------------------------------------------"/>
+  <cheat desc="Start a 2 Player game after activating these cheats"/>
+  <cheat desc="-----------------------------------------------------"/>
+
+  <cheat desc="Always Play Pong After First Round">
+    <script state="run">
+      <action>maincpu.pb@1061B40=FA</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Winner Battles Noob Saibot">
+    <script state="on">
+      <action>maincpu.pb@1061B50=32</action>
+    </script>
+  </cheat>
+
+  <cheat desc="-------------------------------------------"/>
+  <cheat desc="These cheats are for a 1 Player game ONLY"/>
+  <cheat desc="-------------------------------------------"/>
+
+  <cheat desc="Select Starting Zone"> <comment>Enable on the Character Select screen, the Match Before '?' is useful to get to Jade (Win a round with only LK + Block)  [DON'T USE with the 'Select Kombat Zone' cheat ]</comment>
+    <parameter>
+      <item value="0x01">Smoke</item>
+      <item value="0x02">Match Before '?'</item>
+      <item value="0x03">Shang Tsung</item>
+      <item value="0x04">Kintaro</item>
+      <item value="0x05">Shao Kahn</item>
+    </parameter>
+    <script state="change">
+      <action condition="(param==01)">maincpu.pb@1061AC0=09</action> <!-- Use on character select screen -->
+      <action condition="(param==01)">maincpu.pb@1061AD0=08</action>
+      <action condition="(param==01)">maincpu.pb@1061AE0=0B</action>
+      <action condition="(param==01)">maincpu.pb@1061B30=0B</action>
+      <action condition="(param==02)">maincpu.pb@1061AC0=01</action>
+      <action condition="(param==02)">maincpu.pb@1061AD0=09</action>
+      <action condition="(param==02)">maincpu.pb@1061AE0=0A</action>
+      <action condition="(param==02)">maincpu.pb@1061B30=0A</action>
+      <action condition="(param==03)">maincpu.pb@1061AC0=02</action>
+      <action condition="(param==03)">maincpu.pb@1061AD0=09</action>
+      <action condition="(param==03)">maincpu.pb@1061AE0=0B</action>
+      <action condition="(param==03)">maincpu.pb@1061B30=0C</action>
+      <action condition="(param==04)">maincpu.pb@1061AC0=08</action>
+      <action condition="(param==04)">maincpu.pb@1061AD0=06</action>
+      <action condition="(param==04)">maincpu.pb@1061AE0=0C</action>
+      <action condition="(param==04)">maincpu.pb@1061B30=0D</action>
+      <action condition="(param==05)">maincpu.pb@1061AC0=08</action>
+      <action condition="(param==05)">maincpu.pb@1061AD0=07</action>
+      <action condition="(param==05)">maincpu.pb@1061AE0=0D</action>
+      <action condition="(param==05)">maincpu.pb@1061B30=0E</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Kombat Zone"> <comment>Enable on the Character Select screen [DON'T USE with the 'Select Starting Zone' cheat ]</comment>
+    <parameter>
+      <item value="0x00">The Dead Pool</item>
+      <item value="0x01">Kombat Tomb</item>
+      <item value="0x02">Wasteland</item>
+      <item value="0x03">The Tower</item>
+      <item value="0x04">Living Forest</item>
+      <item value="0x05">The Armory</item>
+      <item value="0x06">The Pit II</item>
+      <item value="0x07">The Portal</item>
+      <item value="0x08">Kahn's Arena</item>
+      <item value="0x09">No Name</item>
+    </parameter>
+    <script state="change">
+      <action>maincpu.pb@1061AC0=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+  <cheat desc="Abystus's Cornucopia of MK2 cheats"/>
+  <cheat desc=" "/>
+
+  <cheat desc="Remove Kano and Sonya from Kahn's Arena">
+    <script state="run">
+      <action condition="maincpu.pb@1061AC0==08">maincpu.pb@01038380=01</action>
+      <action condition="maincpu.pb@1061AC0==08">maincpu.pb@01038590=01</action>
+    </script>
+    <script state="off">
+      <action condition="maincpu.pb@1061AC0==08">maincpu.pb@01038380=02</action>
+      <action condition="maincpu.pb@1061AC0==08">maincpu.pb@01038590=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Remove Boss Move Immunity"> <comment>Reptile's Force ball, Sub-Zero's Ground Freeze, Scorpion's Leg Take-Down, Jax's Ground Pound.  Bosses may go into strange animations if there is none present for the move in question.</comment>
+    <script state="run">
+      <action>maincpu.mw@0007AD2=0300</action> <!-- This ROM cheat was made by Abystus -->
+      <action>maincpu.mw@0007AD8=0300</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0007AD2=CA05</action>
+      <action>maincpu.mw@0007AD8=CA02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="CPU Players Don't Avoid or Block Your Attacks"> <comment>This includes bosses.</comment>
+    <script state="run">
+      <action>maincpu.mw@0036528=C022</action> <!-- This ROM cheat was made by Abystus -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0036528=CA22</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Remove Jade's Projectile Invulnerability">
+    <script state="run">
+      <action>maincpu.mw@0016D6A=0300</action> <!-- This ROM cheat was made by Abystus -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0016D6A=CA03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Ball Breaker Mode"> <comment>Johnny Cage can ball break anyone.</comment>
+    <script state="run">
+      <action>maincpu.mw@000E904=0300</action> <!-- This ROM cheat was made by Abystus -->
+      <action>maincpu.mw@000E90A=0300</action>
+      <action>maincpu.mw@000E912=0300</action>
+      <action>maincpu.mw@000E91E=0300</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@000E904=CA25</action>
+      <action>maincpu.mw@000E90A=CA22</action>
+      <action>maincpu.mw@000E912=C81E</action>
+      <action>maincpu.mw@000E91E=CA18</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Intro Story Music/Sound Modifier (Attract Mode)"><comment>Activate before Intro Story screens are shown.</comment>
+    <parameter>
+      <item value="0x0001">Music: Wastelands/Pit II Arrangement 1</item>
+      <item value="0x0002">Music: Wastelands/Pit II Arrangement 2</item>
+      <item value="0x0003">Music: Wastelands/Pit II Finisher</item>
+      <item value="0x0004">Music: Wastelands/Pit II Finisher Failed</item>
+      <item value="0x0005">Music: Living Forest Arrangement 1</item>
+      <item value="0x0006">Music: Living Forest Arrangement 2</item>
+      <item value="0x0007">Music: Living Forest Finisher</item>
+      <item value="0x0008">Music: Living Forest Finisher Failed</item>
+      <item value="0x0009">Music: Armory Arrangement 1</item>
+      <item value="0x000A">Music: Armory Arrangement 2</item>
+      <item value="0x000B">Music: Armory Finisher</item>
+      <item value="0x000C">Music: Armory Finisher Failed</item>
+      <item value="0x000D">Music: Tower Arrangement 1</item>
+      <item value="0x000E">Music: Tower Arrangement 2</item>
+      <item value="0x000F">Music: Tower Finisher</item>
+      <item value="0x0010">Music: Tower Finisher Failed</item>
+      <item value="0x0011">Music: Portal/Kahn's Arena Arrangement 1</item>
+      <item value="0x0012">Music: Portal/Kahn's Arena Arrangement 2</item>
+      <item value="0x0013">Music: Portal/Kahn's Arena Finisher</item>
+      <item value="0x0014">Music: Portal/Kahn's Arena Finisher Failed</item>
+      <item value="0x0015">Music: Dead Pool Arrangement 1</item>
+      <item value="0x0016">Music: Dead Pool Arrangement 2</item>
+      <item value="0x0017">Music: Dead Pool Finisher</item>
+      <item value="0x0018">Music: Dead Pool Finisher Failed</item>
+      <item value="0x0019">Music: Kombat Tomb Arrangement 1</item>
+      <item value="0x001A">Music: Kombat Tomb Arrangement 2</item>
+      <item value="0x001B">Music: Kombat Tomb Finisher</item>
+      <item value="0x001C">Music: Kombat Tomb Finisher Failed</item>
+      <item value="0x0032">Music: Character Select</item>
+      <item value="0x0033">Music: New Player Challenge Fanfare</item>
+      <item value="0x0034">Music: Finisher Fanfare 1</item>
+      <item value="0x0035">Music: Finisher Fanfare 2</item>
+      <item value="0x0036">Music: Tower Challenge</item>
+      <item value="0x0037">Music: Tower Challenge Arrive At Opponent</item>
+      <item value="0x0038">Music: Thunder/Lightning Intro</item>
+      <item value="0x0039">Music: Character Fight Anthem Intro</item>
+      <item value="0x003A">Music: Shang Tsung Rainbow Friendship</item>
+      <item value="0x003B">Music: Lui Kang Dance Friendship 1</item>
+      <item value="0x003C">Music: Secret Character Discovery</item>
+      <item value="0x003D">Music: Ending 2</item>
+      <item value="0x003E">Music: Friendship</item>
+      <item value="0x003F">Music: Babality</item>
+      <item value="0x0040">Music: Ending 1</item>
+      <item value="0x0041">Music: Intro Story</item>
+      <item value="0x0042">Music: Goro's Lair/Continue</item>
+      <item value="0x0046">Sound: Slice/Drag (Unused?)</item>
+      <item value="0x005A">Sound: Midway Presents</item>
+      <item value="0x005B">Sound: Now The Kombat Kontinues...</item>
+      <item value="0x0063">Music: Lui Kang Dance Friendship 2</item>
+      <item value="0x00B2">Sound: Unknown 1 (Unused?)</item>
+      <item value="0x00B8">Sound: Sub-Zero Deep Freeze</item>
+      <item value="0x00BB">Sound: Unknown 2 (Unused?)</item>
+      <item value="0x00CA">Sound: Reptile Head Eat 1</item>
+      <item value="0x00CD">Sound: Reptile Head Eat 2</item>
+      <item value="0x00D7">Sound: Blood Drop (Decapitation)</item>
+      <item value="0x00EF">Sound: Danger Meter Ding</item>
+      <item value="0x00E2">Sound: Portal Lightning 1</item>
+      <item value="0x00E5">Sound: Portal Lightning 2</item>
+      <item value="0x00E8">Vocal: Lui Kang Win Pose</item>
+      <item value="0x00EB">Vocal: Lui Kang Flip/Uppercut 1</item>
+      <item value="0x00EE">Vocal: Lui Kang Unknown 1</item>
+      <item value="0x00F1">Vocal: Lui Kang Flip/Uppercut 2</item>
+      <item value="0x00F4">Vocal: Lui Kang Unknown 2</item>
+      <item value="0x00F7">Vocal: Lui Kang Dragon</item>
+      <item value="0x0103">Sound: Sub-Zero Ice Shatter</item>
+      <item value="0x0106">Sound: Dead Pool Skeleton Appear</item>
+      <item value="0x0109">Sound: Fall Into Acid 2</item>
+      <item value="0x010C">Sound: Unknown 3 (Unused?)</item>
+      <item value="0x010F">Sound: Scorpion Head Reveal</item>
+      <item value="0x0112">Sound: Scorpion Flame Shoot</item>
+      <item value="0x0115">Sound: Scorpion Burning Skeleton</item>
+      <item value="0x011B">Sound: Blood Curdle?</item>
+      <item value="0x011E">Sound: Electric Shock</item>
+      <item value="0x0121">Vocal: Arena Crowd Cheer</item>
+      <item value="0x0124">Sound: Mileena Inhale</item>
+      <item value="0x0127">Sound: Raiden Teleport</item>
+      <item value="0x012C">Sound: Johnny Cage Shadow Uppercut/Kick</item>
+      <item value="0x012F">Sound: Baraka Expose Blades</item>
+      <item value="0x0135">Sound: Kitana Fan</item>
+      <item value="0x0138">Sound: Kitana Fan Hitting Opponent</item>
+      <item value="0x013B">Sound: Kitana Fan Blocked</item>
+      <item value="0x013E">Sound: Johnny Cage Fireball</item>
+      <item value="0x0142">Sound: Johnny Cage Fireball Hitting Opponent</item>
+      <item value="0x0145">Sound: Johnny Cage Fireball Blocked</item>
+      <item value="0x0148">Sound: Mileena Sai Throw</item>
+      <item value="0x014B">Sound: Mileena Sai Throw Hitting Opponent</item>
+      <item value="0x014E">Sound: Mileena Sai Throw Blocked</item>
+      <item value="0x0150">Sound: Reptile Acid Spit</item>
+      <item value="0x0153">Sound: Reptile Acid Spit Hitting Opponent</item>
+      <item value="0x0156">Sound: Reptile Acid Spit Blocked</item>
+      <item value="0x0159">Sound: Scorpion Spear</item>
+      <item value="0x015C">Sound: Scorpion Spear Hitting Opponent</item>
+      <item value="0x015F">Sound: Scorpion Spear Blocked</item>
+      <item value="0x0162">Sound: Kung Lao Hat Throw</item>
+      <item value="0x0165">Sound: Kung Lao Hat Throw Hitting Opponent</item>
+      <item value="0x0168">Sound: Kung Lao Hat Throw Hitting Opponent</item>
+      <item value="0x016E">Sound: Baraka Blade Spark</item>
+      <item value="0x0171">Sound: Raiden Body Electricity 1 (Unused!)</item>
+      <item value="0x0174">Sound: Raiden Body Electricity 2 (Unused!)</item>
+      <item value="0x0177">Sound: Raiden Body Electricity 3 (Unused!)</item>
+      <item value="0x017C">Sound: Raiden Lightning Bolt</item>
+      <item value="0x017F">Sound: Raiden Lightning Bolt Hitting Opponent</item>
+      <item value="0x0182">Sound: Raiden Lightning Bolt Blocked</item>
+      <item value="0x0185">Sound: Raiden Electric Shocker</item>
+      <item value="0x0186">Sound: Kitana Fan Lift</item>
+      <item value="0x0189">Sound: Reptile Acid Spit (Partial)</item>
+      <item value="0x018C">Sound: Reptile Acid Spit</item>
+      <item value="0x018F">Sound: Kitana Kiss Variation 1</item>
+      <item value="0x0192">Sound: Mileena Roll</item>
+      <item value="0x019B">Sound: Unknown 4 (Unused?)</item>
+      <item value="0x019E">Sound: Raiden Teleport</item>
+      <item value="0x01A1">Sound: Shang Tsung Morph Back</item>
+      <item value="0x01A4">Sound: Shang Tsung Flaming Skull</item>
+      <item value="0x01A7">Sound: Shang Tsung Flaming Skull Hitting Opponent</item>
+      <item value="0x01AC">Sound: Shang Tsung Flaming Skull Blocked</item>
+      <item value="0x01AF">Sound: Ninja Slide</item>
+      <item value="0x01B2">Sound: Johnny Cage Shadow Uppercut/Kick</item>
+      <item value="0x01B5">Sound: Reptile Forceball</item>
+      <item value="0x01BF">Sound: Baraka Blade Fury Hitting Opponent</item>
+      <item value="0x01C0">Sound: Baraka Blade Fury Variation 1</item>
+      <item value="0x01C1">Sound: Baraka Blade Fury Variation 2</item>
+      <item value="0x01C2">Sound: Sub-Zero Freeze Variation 1</item>
+      <item value="0x01C3">Sound: Sub-Zero Freeze Variation 2</item>
+      <item value="0x01C4">Sound: Sub-Zero Freeze Variation 3</item>
+      <item value="0x01C5">Sound: Sub-Zero Freeze Variation 4</item>
+      <item value="0x01C8">Sound: Reptile Forceball</item>
+      <item value="0x01CB">Sound: Reptile Vanish/Appear</item>
+      <item value="0x01D1">Sound: Unknown 5 (Unused?)</item>
+      <item value="0x01D4">Sound: Scorpion Teleport</item>
+      <item value="0x01D7">Sound: Kung Lao Teleport</item>
+      <item value="0x01DA">Sound: Milieena Teleport</item>
+      <item value="0x01DD">Sound: Shang Tsung Morph</item>
+      <item value="0x01E0">Sound: Baraka Blade Spark</item>
+      <item value="0x01E3">Sound: Baraka Blade Spark Hitting Opponent</item>
+      <item value="0x01E6">Sound: Baraka Blade Spark Blocked</item>
+      <item value="0x01E9">Sound: Frozen Opponent 1</item>
+      <item value="0x01EC">Sound: Frozen Opponent 2 (Unused?)</item>
+      <item value="0x01EF">Sound: Kung Lao Hat Spin</item>
+      <item value="0x01F4">Sound: Closing Continue Doors 1</item>
+      <item value="0x01F7">Sound: Closing Continue Doors 2</item>
+      <item value="0x01FB">Sound: Unknown 6 (Unused?)</item>
+      <item value="0x01FD">Vocal: Baby Cry 1</item>
+      <item value="0x0200">Vocal: Baby Cry 2</item>
+      <item value="0x021B">Sound: Gong</item>
+      <item value="0x0239">Sound: Intro Lightning Strike</item>
+      <item value="0x0245">Sound: Fatality</item>
+      <item value="0x0248">Sound: Player Join Character Select</item>
+      <item value="0x0282">Vocal: "Yea" (Unused!)</item>
+      <item value="0x0285">Vocal: "Toasty!"</item>
+      <item value="0x02AE">Vocal: Raiden Superman Variation 1</item>
+      <item value="0x02B1">Vocal: Raiden Superman Variation 2</item>
+      <item value="0x02B4">Vocal: Raiden Superman Variation 3</item>
+      <item value="0x02B7">Vocal: Raiden Superman Variation 4</item>
+      <item value="0x02E3">Vocal: Female Fall Off Pit II</item>
+      <item value="0x02E6">Vocal: Female Hitting Pit II Floor</item>
+      <item value="0x02E9">Vocal: Female Straining Hard (Unused?)</item>
+      <item value="0x02F4">Vocal: Liu Kang Bicycle Kick</item>
+      <item value="0x02F7">Vocal: Liu Kang Flying Kick Variation 1</item>
+      <item value="0x02FA">Vocal: Liu Kang Flying Kick Variation 2</item>
+      <item value="0x0320">Vocal: Raiden Superman Variation 5</item>
+      <item value="0x0323">Vocal: Unknown Male Voice, Muffled Laughing, Says Something (Unused!)</item>
+      <item value="0x0326">Vocal: Unknown Male Voice, Kiss (Unused!)</item>
+      <item value="0x0329">Vocal: "Kid Thunder!"</item>
+      <item value="0x032C">Vocal: Unknown Male Voice, Attack, Possibly Jax (Unused?)</item>
+      <item value="0x032F">Vocal: Jax Gotcha</item>
+      <item value="0x0332">Vocal: Unknown Male Voice, "YEAAAA!", Possibly Jax (Unused!)</item>
+      <item value="0x0335">Vocal: "Awe Mah"</item>
+      <item value="0x0338">Vocal: Scorpion "Come Here"</item>
+      <item value="0x033B">Vocal: Scorpion "Get Over Here"</item>
+      <item value="0x033E">Vocal: Tree Growl (Living Forest)</item>
+      <item value="0x0345">Vocal: Male Fall Off Pit II</item>
+      <item value="0x0348">Vocal: Male Hitting Pit II Floor</item>
+      <item value="0x0352">Vocal: Unknown Male Character Attack 1 (Unused?)</item>
+      <item value="0x0355">Vocal: Unknown Male Character Attack 2 (Unused?)</item>
+      <item value="0x0358">Vocal: Unknown Male Character Jumping (Unused?)</item>
+      <item value="0x035B">Vocal: Unknown Male Character Being Tripped (Unused?)</item>
+      <item value="0x035E">Vocal: Unknown Male Character Taking Damage 1 (Unused?)</item>
+      <item value="0x0361">Vocal: Unknown Male Character Attack 3 (Unused?)</item>
+      <item value="0x0364">Vocal: Unknown Male Character Taking Damage 2 (Unused?)</item>
+      <item value="0x0367">Vocal: Unknown Male Character Taking Damage 3 (Unused?)</item>
+      <item value="0x036A">Vocal: Unknown Male Character Taking Damage 4 (Unused?)</item>
+      <item value="0x036D">Vocal: Unknown Male Character Taking Damage 5 (Unused?)</item>
+      <item value="0x0370">Vocal: Unknown Male Character Taking Damage 6 (Unused?)</item>
+      <item value="0x0373">Vocal: Unknown Male Character Taking Damage 7 (Unused?)</item>
+      <item value="0x0376">Sound: Unknown 7 (Unused?)</item>
+      <item value="0x0379">Sound: Unknown 8 (Unused?)</item>
+      <item value="0x037C">Sound: Unknown 9 (Unused?)</item>
+      <item value="0x0384">Vocal: "Lui Kang Wins"</item>
+      <item value="0x0387">Vocal: "Kung Lao Wins"</item>
+      <item value="0x038B">Vocal: "Johnny Cage Wins"</item>
+      <item value="0x038E">Vocal: "Reptile Wins"</item>
+      <item value="0x0391">Vocal: "Sub-Zero Wins"</item>
+      <item value="0x0394">Vocal: "Shang Tsung Wins"</item>
+      <item value="0x0397">Vocal: "Kitana Wins"</item>
+      <item value="0x039A">Vocal: "Jax Wins"</item>
+      <item value="0x039D">Vocal: "Mileena Wins"</item>
+      <item value="0x039F">Vocal: "Baraka Wins"</item>
+      <item value="0x03A2">Vocal: "Scorpion Wins"</item>
+      <item value="0x03A5">Vocal: "Raiden Wins"</item>
+      <item value="0x03A7">Vocal: "Smoke Wins"</item>
+      <item value="0x03AB">Vocal: "Jade Wins"</item>
+      <item value="0x03AE">Vocal: "Finish Him"</item>
+      <item value="0x03B1">Vocal: "Finish Her"</item>
+      <item value="0x03B4">Vocal: "Fatality"</item>
+      <item value="0x03B7">Vocal: "Flawless Victory"</item>
+      <item value="0x03BA">Vocal: "Excellent"</item>
+      <item value="0x03BD">Vocal: "Kintaro Wins"</item>
+      <item value="0x03C0">Vocal: "Outstanding"</item>
+      <item value="0x03C3">Vocal: "Well Done"</item>
+      <item value="0x03C6">Vocal: "Superb"</item>
+      <item value="0x03C9">Vocal: "Babality"</item>
+      <item value="0x03CC">Vocal: "Fight"</item>
+      <item value="0x03CF">Vocal: "Friendship"</item>
+      <item value="0x03FC">Sound: Kitana Kiss Variation 1</item>
+      <item value="0x03FF">Sound: Kitana Kiss Variation 2 (Unused!)</item>
+      <item value="0x0402">Sound: Unknown 10 (Unused?)</item>
+      <item value="0x0405">Sound: Kitana Victim Shaking Preparing to Explode</item>
+      <item value="0x0408">Vocal: Kitana Victim Swelling</item>
+      <item value="0x040B">Sound: Kitana Victim Explode</item>
+      <item value="0x040E">Vocal: Reptile Satisfied</item>
+      <item value="0x0414">Sound: Reptile Tongue Whip</item>
+      <item value="0x0417">Sound: Kung Lao Hat Decapitation</item>
+      <item value="0x041B">Sound: Unknown 11 (Unused?)</item>
+      <item value="0x041E">Sound: Unknown 12 (Unused?)</item>
+      <item value="0x0421">Sound: Unknown 13 (Unused?)</item>
+      <item value="0x0424">Sound: Unknown 14 (Unused?)</item>
+      <item value="0x0427">Sound: Jax Wave Projectile</item>
+      <item value="0x042A">Sound: Unknown 15 (Unused?)</item>
+      <item value="0x044C">Vocal: "Friendship?"</item>
+      <item value="0x044F">Vocal: "Round 1"</item>
+      <item value="0x0452">Vocal: "Round 2"</item>
+      <item value="0x0455">Vocal: "Round 3"</item>
+      <item value="0x0458">Vocal: "Round 4"</item>
+      <item value="0x045B">Vocal: "Liu Kang"</item>
+      <item value="0x045E">Vocal: "Kung Lao"</item>
+      <item value="0x0461">Vocal: "Johnny Cage"</item>
+      <item value="0x0464">Vocal: "Reptile"</item>
+      <item value="0x0467">Vocal: "Sub-Zero"</item>
+      <item value="0x046A">Vocal: "Shang Tsung"</item>
+      <item value="0x046D">Vocal: "Kitana"</item>
+      <item value="0x0470">Vocal: "Jax"</item>
+      <item value="0x0473">Vocal: "Mileena"</item>
+      <item value="0x0476">Vocal: "Baraka"</item>
+      <item value="0x0479">Vocal: "Scorpion"</item>
+      <item value="0x047C">Vocal: "Raiden"</item>
+      <item value="0x047F">Vocal: "I am Shao Kahn. Bow to me!"</item>
+      <item value="0x0482">Vocal: "Feel the wrath of Shao Kahn!"</item>
+      <item value="0x0485">Vocal: "Feel the power of Shao Kahn!"</item>
+      <item value="0x0488">Vocal: "I rule this world!"</item>
+      <item value="0x048E">Vocal: "Prepare to die!"</item>
+      <item value="0x0494">Vocal: "You will die mortal!"</item>
+      <item value="0x0497">Vocal: "You are nothing!"</item>
+      <item value="0x049A">Vocal: Shao Kahn Laugh 1</item>
+      <item value="0x049D">Vocal: Shao Kahn Laugh 2</item>
+      <item value="0x04A0">Vocal: Shao Kahn Laugh 3</item>
+      <item value="0x04A3">Vocal: Shao Kahn Laugh. "Is that your best?"</item>
+      <item value="0x04A6">Vocal: "Is that your best?"</item>
+      <item value="0x04A9">Vocal: "All too easy!"</item>
+      <item value="0x04AC">Vocal: "You weak pathetic fool."</item>
+      <item value="0x04B0">Vocal: Kintaro Growl 1</item>
+      <item value="0x04B3">Vocal: Kintaro Growl 2</item>
+      <item value="0x04B5">Vocal: Kintaro Roar</item>
+      <item value="0x04B9">Vocal: Kintaro Attack</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.mw@0008816=param</action> <!-- This ROM cheat was made by Abystus -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0008816=0041</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Skip Mountain CPU Versus Ladder Screen"> <comment>Instantly taken to the next fight.</comment>
+    <script state="run">
+      <action>maincpu.mw@00031C0=C002</action> <!-- This ROM cheat was made by Abystus -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@00031C0=C080</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Skip Two Player Versus Screen"><comment>Instantly taken to the fight.</comment>
+    <script state="run">
+      <action>maincpu.mw@0014380=C000</action> <!-- This ROM cheat was made by Abystus -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0014380=CB00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Restore Shang Tsung's Laugh Win Pose"> <comment>Works on the character select screen as well.</comment>
+    <script state="run">
+      <action>maincpu.mw@0042A70=09C0</action> <!-- This ROM cheat was made by MK Hacker -->
+      <action>maincpu.mw@0042A72=0049</action>
+      <action>maincpu.mw@0042A76=2430</action>
+      <action>maincpu.mw@0042A78=FFA1</action>
+      <action>maincpu.mw@0042A7C=000B</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0042A70=09C9</action>
+      <action>maincpu.mw@0042A72=0029</action>
+      <action>maincpu.mw@0042A76=BA10</action>
+      <action>maincpu.mw@0042A78=FF83</action>
+      <action>maincpu.mw@0042A7C=00EE</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Always Get Finisher Announcement"> <comment>"Fatality" is used by default unless you perform another type of finisher.  Works on all rounds.</comment>
+    <script state="run">
+      <action>maincpu.mw@0004288=0300</action> <!-- This ROM cheat was made by Abystus -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0004288=CA0B</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Shao Kahn Always Taunts After He Wins">
+    <script state="run">
+      <action>maincpu.mw@004297E=0300</action> <!-- This ROM cheat was made by Abystus -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@004297E=C33C</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Enable Crowd Cheer Name Announcements"> <comment>Normally reserved for Kintaro only.  Does not work after Sub-Zero's fatalities.</comment>
+    <script state="run">
+      <action>maincpu.mw@000415C=0300</action> <!-- This ROM cheat was made by Abystus -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@000415C=CB05</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Shao Kahn Sitting In Arena Chair"> <comment>Works in Kahn's Arena Stage.</comment>
+    <parameter>
+      <item value="0x00">Never</item>
+      <item value="0x01">Always</item>
+    </parameter>
+    <script state="run">
+      <action condition="(param==0x00)">maincpu.mw@0040208=C01B</action> <!-- This ROM cheat was made by Abystus -->
+      <action condition="(param==0x01)">maincpu.mw@0040208=0300</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0040208=CA1B</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Enable Vs Mode Cheat: Throwing Disabled"> <comment>Only works in two player mode.</comment>
+    <script state="run">
+      <action>maincpu.mw@00144EC=C009</action> <!-- This ROM cheat was made by Abystus -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@00144EC=CA09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Disable Blocking Both Players">
+    <script state="run">
+      <action>maincpu.mw@0006F26=C00A</action> <!-- This ROM cheat was made by Abystus -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0006F26=C809</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Enable Hidden Debug Tool: Show Hitboxes"> <comment>Most likely one of the original tools used in testing collision areas of attacks.</comment>
+    <script state="run">
+      <action>maincpu.mw@0006ACA=0300</action> <!-- This ROM cheat was made by Abystus -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0006ACA=CA25</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Press Start To Fight Smoke"> <comment>Doesn't require Toasty.  Works on any stage in both single player or versus modes.  Even works while fighting Smoke.</comment>
+    <script state="run">
+      <action>maincpu.mw@0043428=C080</action> <!-- This ROM cheat was made by Abystus -->
+      <action>maincpu.mw@004342A=A310</action>
+      <action>maincpu.mw@004342C=FFA1</action>
+      <action>maincpu.mw@004342E=0300</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0043428=0B40</action>
+      <action>maincpu.mw@004342A=FFF8</action>
+      <action>maincpu.mw@004342C=CB00</action>
+      <action>maincpu.mw@004342E=0247</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Access Jade on Any Tower Position"> <comment>Must use Low Kick only during a match against a CPU opponent (or use with cheat to disable this requirement).  Doesn't work versus hidden characters.</comment>
+    <script state="run">
+      <action>maincpu.mw@0043348=0300</action> <!-- This ROM cheat was made by Abystus -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0043348=CB57</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Remove Stage Restriction For Bosses And Hidden Characters"> <comment>Hidden characters will use the last stage you were on before accessing them.</comment>
+    <script state="run">
+      <action>maincpu.mw@00052D8=C080</action> <!-- This ROM cheat was made by Abystus -->
+      <action>maincpu.mw@00052DA=9A50</action>
+      <action>maincpu.mw@00052DC=FF82</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@00052D8=05A0</action>
+      <action>maincpu.mw@00052DA=0280</action>
+      <action>maincpu.mw@00052DC=0106</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Defeat Any CPU Opponent to Trigger Shao Kahn Explosion/Ending"> <comment>If the CPU wins, you will see their ending instead.</comment>
+    <script state="run">
+      <action>maincpu.mw@0003508=C080</action> <!-- This ROM cheat was made by Abystus -->
+      <action>maincpu.mw@000350A=A8A0</action>
+      <action>maincpu.mw@000350C=FF81</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0003508=0B41</action>
+      <action>maincpu.mw@000350A=FFF2</action>
+      <action>maincpu.mw@000350C=CA03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always Controlled By"><comment>Enable before fighting starts. Player controlled CPU opponents will not be able to attack, but are able to be moved around and block.</comment>
+    <parameter>
+      <item value="0x00">CPU</item>
+      <item value="0x01">Player</item>
+    </parameter>
+    <script state="run">
+      <action condition="(param==0x00)">maincpu.mw@0020A94=C080</action> <!-- This ROM cheat was made by Abystus -->
+      <action condition="(param==0x00)">maincpu.mw@0020A96=5500</action>
+      <action condition="(param==0x00)">maincpu.mw@0020A98=FF90</action>
+      <action condition="(param==0x01)">maincpu.mw@0020A94=0B40</action>
+      <action condition="(param==0x01)">maincpu.mw@0020A96=FFFE</action>
+      <action condition="(param==0x01)">maincpu.mw@0020A98=0300</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0020A94=0B40</action>
+      <action>maincpu.mw@0020A96=FFFE</action>
+      <action>maincpu.mw@0020A98=CB03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always Controlled By"> <comment>Enable before fighting starts.  Player controlled CPU opponents will not be able to attack, but are able to be moved around and block.</comment>
+    <parameter>
+      <item value="0x00">CPU</item>
+      <item value="0x01">Player</item>
+    </parameter>
+    <script state="run">
+      <action condition="(param==0x00)">maincpu.mw@0020AF6=C080</action> <!-- This ROM cheat was made by Abystus -->
+      <action condition="(param==0x00)">maincpu.mw@0020AF8=5810</action>
+      <action condition="(param==0x00)">maincpu.mw@0020AFA=FF90</action>
+      <action condition="(param==0x01)">maincpu.mw@0020AF6=0B40</action>
+      <action condition="(param==0x01)">maincpu.mw@0020AF8=FFFE</action>
+      <action condition="(param==0x01)">maincpu.mw@0020AFA=0300</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0020AF6=0B40</action>
+      <action>maincpu.mw@0020AF8=FFFE</action>
+      <action>maincpu.mw@0020AFA=CB03</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Player Takes All Damage">
+    <parameter>
+      <item value="0x00">Player 1</item>
+      <item value="0x01">Player 2</item>
+    </parameter>
+    <script state="run">
+      <action condition="(param==0x00)">maincpu.mw@0006B9A=CA01</action> <!-- This ROM cheat was made by Abystus -->
+      <action condition="(param==0x00)">maincpu.mw@0006B9C=0300</action>
+      <action condition="(param==0x00)">maincpu.mw@0006E74=CA02</action>
+      <action condition="(param==0x00)">maincpu.mw@0006E76=0300</action>
+      <action condition="(param==0x01)">maincpu.mw@0006B9A=0300</action>
+      <action condition="(param==0x01)">maincpu.mw@0006B9C=1826</action>
+      <action condition="(param==0x01)">maincpu.mw@0006E74=0300</action>
+      <action condition="(param==0x01)">maincpu.mw@0006E76=1826</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0006B9A=CA01</action>
+      <action>maincpu.mw@0006B9C=1826</action>
+      <action>maincpu.mw@0006E74=CA02</action>
+      <action>maincpu.mw@0006E76=1826</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Stage Fatality On Any Stage"> <comment>Kombat Tomb will crash the game if used on the Dead Pool stage.  It has been disabled for that stage.</comment>
+    <parameter>
+      <item value="0x00">Dead Pool</item>
+      <item value="0x01">Kombat Tomb</item>
+      <item value="0x02">Pit II</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.mw@000EDBE=0B44</action> <!-- This ROM cheat was made by Abystus --> <!-- Clear To Defaults -->
+      <action>maincpu.mw@000EDC0=FFF9</action>
+      <action>maincpu.mw@000EDC2=CA03</action>
+      <action>maincpu.mw@000EDDC=0B44</action>
+      <action>maincpu.mw@000EDDE=FFF9</action>
+      <action>maincpu.mw@000EDE0=CA03</action>
+      <action>maincpu.mw@000E21E=CB3D</action>
+      <action condition="(param==0x00)">maincpu.mw@000E21E=0300</action> <!-- DEAD POOL -->
+      <action condition="(param==0x01 AND maincpu.pb@1061AC0!=00)">maincpu.mw@000EDBE=C080</action> <!-- KOMBAT TOMB, Enable Kombat Tomb If Not On Dead Pool Stage-->
+      <action condition="(param==0x01 AND maincpu.pb@1061AC0!=00)">maincpu.mw@000EDC0=6E50</action>
+      <action condition="(param==0x01 AND maincpu.pb@1061AC0!=00)">maincpu.mw@000EDC2=FF87</action>
+      <action condition="(param==0x01 AND maincpu.pb@1061AC0!=00)">maincpu.mw@000EDE0=0300</action>
+      <action condition="(param==0x02)">maincpu.mw@000EDBE=C080</action><!-- PIT II -->
+      <action condition="(param==0x02)">maincpu.mw@000EDC0=6E80</action>
+      <action condition="(param==0x02)">maincpu.mw@000EDC2=FF87</action>
+      <action condition="(param==0x02)">maincpu.mw@000EDDC=C080</action>
+      <action condition="(param==0x02)">maincpu.mw@000EDDE=6F40</action>
+      <action condition="(param==0x02)">maincpu.mw@000EDE0=FF87</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@000EDBE=0B44</action>
+      <action>maincpu.mw@000EDC0=FFF9</action>
+      <action>maincpu.mw@000EDC2=CA03</action>
+      <action>maincpu.mw@000EDDC=0B44</action>
+      <action>maincpu.mw@000EDDE=FFF9</action>
+      <action>maincpu.mw@000EDE0=CA03</action>
+      <action>maincpu.mw@000E21E=CB3D</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Goro's Lair Included In Stage Lineup"> <comment>Will be the next stage after Kahn's Arena.</comment>
+    <script state="run">
+      <action>maincpu.mw@0004D5A=FFF5</action> <!-- This ROM cheat was made by Abystus -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0004D5A=FFF6</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Finish Him/Her After Every Round"> <comment>Doesn't work against hidden characters or bosses.</comment>
+    <script state="run">
+      <action>maincpu.mw@000324A=0300</action> <!-- This ROM cheat was made by Abystus -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@000324A=CB1C</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Enable Finishers During Round"> <comment>Some finishers may crash the game upon completion, or cause other game breaking issues.  Do not use with "Infinite Time" cheat, or the round will never end.</comment>
+    <script state="run">
+      <action>maincpu.mw@000CBAC=0000</action> <!-- This ROM cheat was made by Abystus --> <!-- Sub-Zero - Shatter -->
+      <action>maincpu.mw@000CD00=0000</action> <!-- Sub-Zero - Ice Grenade -->
+      <action>maincpu.mw@000D620=0000</action> <!-- Liu Kang - Dragon -->
+      <action>maincpu.mw@000C95E=0000</action> <!-- Liu Kang - Cartwheel -->
+      <action>maincpu.mw@000D008=0000</action> <!-- Baraka - Head Chop -->
+      <action>maincpu.mw@000CFB8=0000</action> <!-- Baraka - Blade Impale -->
+      <action>maincpu.mw@000CA6E=0000</action> <!-- Kitana - Kiss of Death -->
+      <action>maincpu.mw@000CA1C=0300</action> <!-- Kitana - Head Chop -->
+      <action>maincpu.mw@000D500=0300</action> <!-- Shang Tsung - Soul Steal -->
+      <action>maincpu.mw@000C758=0000</action> <!-- Shang Tsung - Inner Ear/Explode -->
+      <action>maincpu.mw@000C7B4=0000</action> <!-- Shang Tsung - Kintaro Punch -->
+      <action>maincpu.mw@000D362=0300</action> <!-- Johnny Cage - Torso Rip -->
+      <action>maincpu.mw@000D03A=0000</action> <!-- Johnny Cage - Head Knockoff -->
+      <action>maincpu.mw@000D2DC=0000</action> <!-- Jax - Arm Rip -->
+      <action>maincpu.mw@000C8DA=0000</action> <!-- Jax - Head Smash -->
+      <action>maincpu.mw@000D652=0000</action> <!-- Kung Lao - Hat Throw -->
+      <action>maincpu.mw@000CB3A=0000</action> <!-- Mileena - Sai Stab -->
+      <action>maincpu.mw@000C800=0000</action> <!-- Mileena - Inhale -->
+      <action>maincpu.mw@000D0EC=0000</action> <!-- Scorpion - Jugular Cut -->
+      <action>maincpu.mw@000D184=0300</action> <!-- Scorpion - Burned Alive/Explode -->
+      <action>maincpu.mw@000C700=0300</action> <!-- Raiden - Uppercut Explode -->
+      <action>maincpu.mw@000C6C6=0000</action> <!-- Raiden - Shocker -->
+      <action>maincpu.mw@000CDB8=0000</action> <!-- Reptile - Head Snack -->
+      <action>maincpu.mw@000D45C=0000</action> <!-- Reptile - Invisible Slice -->
+      <action>maincpu.mw@000FC2E=0300</action> <!-- Everyone - Babality -->
+      <action>maincpu.mw@00100F8=0300</action> <!-- Everyone - Friendship -->
+      <action>maincpu.mw@000EDB6=0300</action> <!-- Everyone - Kombat Tomb/Pit II Stage Fatality -->
+      <action>maincpu.mw@000E22A=0300</action> <!-- Everyone - Dead Pool Stage Fatality -->
+      <action>maincpu.mw@000EE12=0300</action> <!-- Execute Finisher --> <!-- Required By Everyone.  Also controls Kung Lao's Banana Split & Sub-Zero's Deep Freeze moves. -->
+      <action>maincpu.mw@000EE2C=C080</action>
+      <action>maincpu.mw@000EE2E=71F0</action>
+      <action>maincpu.mw@000EE30=FF87</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@000CBAC=116B</action> <!-- Sub-Zero - Shatter -->
+      <action>maincpu.mw@000CD00=10C1</action> <!-- Sub-Zero - Ice Grenade -->
+      <action>maincpu.mw@000D620=0C31</action> <!-- Liu Kang - Dragon -->
+      <action>maincpu.mw@000C95E=1292</action> <!-- Liu Kang - Cartwheel -->
+      <action>maincpu.mw@000D008=0F3D</action> <!-- Baraka - Head Chop -->
+      <action>maincpu.mw@000CFB8=0F65</action> <!-- Baraka - Blade Impale -->
+      <action>maincpu.mw@000CA6E=1208</action> <!-- Kitana - Kiss of Death -->
+      <action>maincpu.mw@000CA1C=CB11</action> <!-- Kitana - Head Chop -->
+      <action>maincpu.mw@000D500=CB15</action> <!-- Shang Tsung - Soul Steal -->
+      <action>maincpu.mw@000C758=1395</action> <!-- Shang Tsung - Inner Ear/Explode -->
+      <action>maincpu.mw@000C7B4=1367</action> <!-- Shang Tsung - Kintaro Punch -->
+      <action>maincpu.mw@000D362=CB15</action> <!-- Johnny Cage - Torso Rip -->
+      <action>maincpu.mw@000D03A=0F24</action> <!-- Johnny Cage - Head Knockoff -->
+      <action>maincpu.mw@000D2DC=0DD3</action> <!-- Jax - Arm Rip -->
+      <action>maincpu.mw@000C8DA=12D4</action> <!-- Jax - Head Smash -->
+      <action>maincpu.mw@000D652=0C18</action> <!-- Kung Lao - Hat Throw -->
+      <action>maincpu.mw@000CB3A=11A4</action> <!-- Mileena - Sai Stab -->
+      <action>maincpu.mw@000C800=1341</action> <!-- Mileena - Inhale -->
+      <action>maincpu.mw@000D0EC=0ECB</action> <!-- Scorpion - Jugular Cut -->
+      <action>maincpu.mw@000D184=CB2C</action> <!-- Scorpion - Burned Alive/Explode -->
+      <action>maincpu.mw@000C700=CB0A</action> <!-- Raiden - Uppercut Explode -->
+      <action>maincpu.mw@000C6C6=13DE</action> <!-- Raiden - Shocker -->
+      <action>maincpu.mw@000CDB8=1065</action> <!-- Reptile - Head Snack -->
+      <action>maincpu.mw@000D45C=0D13</action> <!-- Reptile - Invisible Slice -->
+      <action>maincpu.mw@000FC2E=CB21</action> <!-- Everyone - Babality -->
+      <action>maincpu.mw@00100F8=CB21</action> <!-- Everyone - Friendship -->
+      <action>maincpu.mw@000EDB6=CB66</action> <!-- Everyone - Kombat Tomb/Pit II Stage Fatality -->
+      <action>maincpu.mw@000E22A=CB37</action> <!-- Everyone - Dead Pool Stage Fatality -->
+      <action>maincpu.mw@000EE12=CB38</action> <!-- Execute Finisher --> <!-- Required By Everyone.  Also controls Kung Lao's Banana Split & Sub-Zero's Deep Freeze moves. -->
+      <action>maincpu.mw@000EE2C=0B60</action>
+      <action>maincpu.mw@000EE2E=D83F</action>
+      <action>maincpu.mw@000EE30=0073</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Repeatable Finishers"> <comment>Allows finishers and most special moves to be interrupted (also works in mid-air).  Will most likely crash the game if you go too crazy with multiple finishers.</comment>
+    <script state="run">
+      <action>maincpu.mw@000EE1A=0300</action> <!-- This ROM cheat was made by Abystus -->
+      <action>maincpu.mw@000EE22=0300</action>
+      <action>maincpu.mw@000EE4E=0300</action>
+      <action>maincpu.mw@000EE5E=C412</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@000EE1A=CB34</action>
+      <action>maincpu.mw@000EE22=C830</action>
+      <action>maincpu.mw@000EE4E=C81A</action>
+      <action>maincpu.mw@000EE5E=CB12</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Remove Restrictions For Babalities and Friendships"> <comment>Disable checks for High/Low Punches.</comment>
+    <script state="run">
+      <action>maincpu.mw@0010104=0300</action> <!-- This ROM cheat was made by Abystus -->
+      <action>maincpu.mw@0010110=0300</action>
+      <action>maincpu.mw@000FC3A=0300</action>
+      <action>maincpu.mw@000FC46=0300</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0010104=CB1B</action>
+      <action>maincpu.mw@0010110=CB15</action>
+      <action>maincpu.mw@000FC3A=CB1B</action>
+      <action>maincpu.mw@000FC46=CB15</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Enable Sub-Zero's Shatter Fatality on Non-Frozen Opponents"> <comment>Forward, Down, Forward, Forward + High Punch (Close).</comment>
+    <script state="run">
+      <action>maincpu.mw@000CBD0=0000</action> <!-- This ROM cheat was made by Abystus -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@000CBD0=1159</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Enable Reptile's Invisible Slice Fatality While Visible"> <comment>Forward, Forward, Down + High Kick (Close).</comment>
+    <script state="run">
+      <action>maincpu.mw@000D47C=0000</action> <!-- This ROM cheat was made by Abystus -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@000D47C=0D03</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+  <cheat desc="Abystus's WIP MK2 cheats"/>
+  <cheat desc=" "/>
+
+  <cheat desc="Attract Mode Screen Modifier"> <comment>Will be the next screen shown after the one your currently on.  Only works during attract mode.  Only works on a fresh boot of the game.</comment>
+    <parameter>
+      <item value="0x3170">Intro Story</item>
+      <item value="0x3250">"Now the Kombat Kontinues..."</item>
+      <item value="0x32C0">Intro Demonstration</item>
+      <item value="0x3330">Mortal Kombat Symbol Screen</item>
+      <item value="0x33A0">Thunder Intro</item>
+      <item value="0x3410">Load Profile 1</item>
+      <item value="0x3480">CPU Demo 1</item>
+      <item value="0x34F0">Credits Screen</item>
+      <item value="0x3560">Load Profile 2</item>
+      <item value="0x35D0">CPU Demo 2</item>
+      <item value="0x3640">Longest Winning Streak</item>
+      <item value="0x36F0">Compact Disk Advertisement</item>
+      <item value="0x3760">DCS Sound System</item>
+      <item value="0x37D0">Mortal Kombat Symbol Screen (w/Text Overlay MKII)</item>
+      <item value="0x3840">"Midway Presents"</item>
+    </parameter>
+    <script state="change">
+      <action>maincpu.pw@01069556=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Ultra Bloody Kombat"> <comment>Blood will take on a life of its own...  May cause some sprite flickering, or issues with certain background elements on certain stages.  May crash game/mame on certain stages.</comment>
+    <script state="run">
+      <action>maincpu.mw@00081C8=CB07</action> <!-- This ROM cheat was made by Abystus -->
+    </script>
+    <script state="off">
+      <action>maincpu.mw@00081C8=CA07</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Allow Control For Secret Characters"> <comment>This cheat will allow you to fully control the secret characters in their real forms.  Reptile = Smoke, Sub-Zero = Noob Saibot, Kitana = Jade.</comment>
+    <script state="on">
+      <action>maincpu.mw@000C3B2=0D5F, maincpu.mw@000C3B4=0000, maincpu.mw@000C3B6=FFE0</action> <!-- Call to Routine 1 --> <!-- This ROM cheat was made by Abystus -->
+      <action>maincpu.mw@0020C1C=0D5F, maincpu.mw@0020C1E=0200, maincpu.mw@0020C20=FFE0</action> <!-- Call to Routine 2 -->
+      <action>maincpu.mw@0007704=0D5F, maincpu.mw@0007706=0300, maincpu.mw@0007708=FFE0</action> <!-- Call to Routine 3 -->
+      <action>maincpu.mw@0005DBC=0D5F, maincpu.mw@0005DBE=0800, maincpu.mw@0005DC0=FFE0</action> <!-- Call to Routine 4 -->
+      <action>maincpu.mw@000D756=C080, maincpu.mw@000D758=0B00, maincpu.mw@000D75A=FFE0</action> <!-- Jump to Routine 5 -->
+      <action>maincpu.mw@0036520=C080, maincpu.mw@0036522=0F00, maincpu.mw@0036524=FFE0</action> <!-- Jump to Routine 6 -->
+      <action>maincpu.mw@000338A=0D5F, maincpu.mw@000338C=1500, maincpu.mw@000338E=FFE0</action> <!-- Call to Routine 7 -->
+      <action>maincpu.mw@0021900=0D5F, maincpu.mw@0021902=1B00, maincpu.mw@0021904=FFE0</action> <!-- Call to Routine 8 -->
+      <action>maincpu.mw@001860A=0D5F, maincpu.mw@001860C=1E00, maincpu.mw@001860E=FFE0</action> <!-- Call to Routine 9 -->
+      <action>maincpu.mw@0019146=0D5F, maincpu.mw@0019148=2000, maincpu.mw@001914A=FFE0</action> <!-- Call to Routine 10 -->
+      <action>maincpu.mw@00184BC=C080, maincpu.mw@00184BE=2300, maincpu.mw@00184C0=FFE0</action> <!-- Jump to Routine 11 -->
+      <action>maincpu.mw@0012892=0D5F, maincpu.mw@0012894=2600, maincpu.mw@0012896=FFE0</action> <!-- Call to Routine 12 -->
+      <action>maincpu.mw@0020B54=0D5F, maincpu.mw@0020B56=2900, maincpu.mw@0020B58=FFE0</action> <!-- Call to Routine 13 -->
+      <action>maincpu.mw@00128A6=0D5F, maincpu.mw@00128A8=2C00, maincpu.mw@00128AA=FFE0</action> <!-- Call to Routine 14 -->
+      <action>maincpu.mw@0020B94=0D5F, maincpu.mw@0020B96=2E00, maincpu.mw@0020B98=FFE0</action> <!-- Call to Routine 15 -->
+      <action>maincpu.mw@0012DAA=C080, maincpu.mw@0012DAC=3000, maincpu.mw@0012DAE=FFE0</action> <!-- Jump to Routine 16 -->
+      <action>maincpu.mw@0014440=0D5F, maincpu.mw@0014442=3300, maincpu.mw@0014444=FFE0</action> <!-- Call to Routine 17 - P1 -->
+      <action>maincpu.mw@0014466=0D5F, maincpu.mw@0014468=3340, maincpu.mw@001446A=FFE0</action> <!-- Call to Routine 17 - P2 -->
+      <action>maincpu.mw@0003DD2=0300</action> <!-- Smoke Can Finish/Be Finished -->
+      <action>maincpu.mw@0003DEA=0300</action> <!-- Noob Saibot Can Finish/Be Finished -->
+      <action>maincpu.mw@0003DDE=0300</action> <!-- Jade Can Finish/Be Finished -->
+      <!-- Routine 1 - Fixes Smoke/Noob and Some Jade Moves -->
+      <action>maincpu.mw@00C0000=0B40, maincpu.mw@00C0002=FFF1, maincpu.mw@00C0004=CB01, maincpu.mw@00C0006=1940</action>
+      <action>maincpu.mw@00C0008=0B40, maincpu.mw@00C000A=FFF0, maincpu.mw@00C000C=CB01, maincpu.mw@00C000E=1940</action>
+      <action>maincpu.mw@00C0010=0B40, maincpu.mw@00C0012=FFEF, maincpu.mw@00C0014=CB01, maincpu.mw@00C0016=1880</action>
+      <action>maincpu.mw@00C0018=24A0, maincpu.mw@00C001A=4020, maincpu.mw@00C001C=8600, maincpu.mw@00C001E=0960</action>
+      <!-- Routine 2 - Fixes Jade All But Fan Swipe and Close Knee -->
+      <action>maincpu.mw@00C0040=0B40, maincpu.mw@00C0042=FFF1, maincpu.mw@00C0044=CB01, maincpu.mw@00C0046=1940</action>
+      <action>maincpu.mw@00C0048=0B40, maincpu.mw@00C004A=FFF0, maincpu.mw@00C004C=CB01, maincpu.mw@00C004E=1940</action>
+      <action>maincpu.mw@00C0050=0B40, maincpu.mw@00C0052=FFEF, maincpu.mw@00C0054=CB01, maincpu.mw@00C0056=1880</action>
+      <action>maincpu.mw@00C0058=24A0, maincpu.mw@00C005A=41C0, maincpu.mw@00C005C=8600, maincpu.mw@00C005E=0960</action>
+      <!-- Routine 3 - Fixes Jade Fan Swipe/Smoke Noob Back HP/Smoke Noob Fatalities -->
+      <action>maincpu.mw@00C0060=098F, maincpu.mw@00C0062=FFFF, maincpu.mw@00C0064=01E0, maincpu.mw@00C0066=05A0</action>
+      <action>maincpu.mw@00C0068=1B00, maincpu.mw@00C006A=0106, maincpu.mw@00C006C=0B40, maincpu.mw@00C006E=FFFF</action>
+      <action>maincpu.mw@00C0070=C71C, maincpu.mw@00C0072=0B42, maincpu.mw@00C0074=FFFE, maincpu.mw@00C0076=CA3C</action>
+      <action>maincpu.mw@00C0078=0B42, maincpu.mw@00C007A=FFFC, maincpu.mw@00C007C=CA39, maincpu.mw@00C007E=05A0</action>
+      <action>maincpu.mw@00C0080=01F0, maincpu.mw@00C0082=0106, maincpu.mw@00C0084=0B40, maincpu.mw@00C0086=FFFE</action>
+      <action>maincpu.mw@00C0088=CB05, maincpu.mw@00C008A=07A0, maincpu.mw@00C008C=0220, maincpu.mw@00C008E=0106</action>
+      <action>maincpu.mw@00C0090=4808, maincpu.mw@00C0092=CA0B, maincpu.mw@00C0094=05A0, maincpu.mw@00C0096=0DC0</action>
+      <action>maincpu.mw@00C0098=0106, maincpu.mw@00C009A=0B40, maincpu.mw@00C009C=FFFE, maincpu.mw@00C009E=CB28</action>
+      <action>maincpu.mw@00C00A0=07A0, maincpu.mw@00C00A2=0DF0, maincpu.mw@00C00A4=0106, maincpu.mw@00C00A6=4808</action>
+      <action>maincpu.mw@00C00A8=CB23, maincpu.mw@00C00AA=01C0, maincpu.mw@00C00AC=09AF, maincpu.mw@00C00AE=FFFF</action>
+      <action>maincpu.mw@00C00B0=0B67, maincpu.mw@00C00B2=0D8F, maincpu.mw@00C00B4=007D, maincpu.mw@00C00B6=CA18</action>
+      <action>maincpu.mw@00C00B8=0B61, maincpu.mw@00C00BA=86EF, maincpu.mw@00C00BC=006F, maincpu.mw@00C00BE=CA14</action>
+      <action>maincpu.mw@00C00C0=0B40, maincpu.mw@00C00C2=FFF1, maincpu.mw@00C00C4=CB09, maincpu.mw@00C00C6=0B61</action>
+      <action>maincpu.mw@00C00C8=5DEF, maincpu.mw@00C00CA=0074, maincpu.mw@00C00CC=CA05, maincpu.mw@00C00CE=0B61</action>
+      <action>maincpu.mw@00C00D0=E24F, maincpu.mw@00C00D2=0064, maincpu.mw@00C00D4=CA01, maincpu.mw@00C00D6=1940</action>
+      <action>maincpu.mw@00C00D8=0B40, maincpu.mw@00C00DA=FFF0, maincpu.mw@00C00DC=CB01, maincpu.mw@00C00DE=1940</action>
+      <action>maincpu.mw@00C00E0=0B40, maincpu.mw@00C00E2=FFEF, maincpu.mw@00C00E4=CB01, maincpu.mw@00C00E6=1880</action>
+      <action>maincpu.mw@00C00E8=24A0, maincpu.mw@00C00EA=4020, maincpu.mw@00C00EC=8600, maincpu.mw@00C00EE=0960</action>
+      <action>maincpu.mw@00C00F0=01C0, maincpu.mw@00C00F2=09AF, maincpu.mw@00C00F4=FFFF, maincpu.mw@00C00F6=24A0</action>
+      <action>maincpu.mw@00C00F8=4020, maincpu.mw@00C00FA=8600, maincpu.mw@00C00FC=0960</action>
+      <!-- Routine 4 - Fixes Jade/Noob Saibot Close Knee -->
+      <action>maincpu.mw@00C0100=0B41, maincpu.mw@00C0102=FFF1, maincpu.mw@00C0104=CB01, maincpu.mw@00C0106=1941</action>
+      <action>maincpu.mw@00C0108=0B41, maincpu.mw@00C010A=FFF0, maincpu.mw@00C010C=CB01, maincpu.mw@00C010E=1941</action>
+      <action>maincpu.mw@00C0110=0B41, maincpu.mw@00C0112=FFEF, maincpu.mw@00C0114=CB01, maincpu.mw@00C0116=1881</action>
+      <action>maincpu.mw@00C0118=2481, maincpu.mw@00C011A=4001, maincpu.mw@00C011C=8420, maincpu.mw@00C011E=0960</action>
+      <!-- Routine 5 - Smoke Dash Throw 1 -->
+      <action>maincpu.mw@00C0160=B501, maincpu.mw@00C0162=01F0, maincpu.mw@00C0164=098F, maincpu.mw@00C0166=FFFF</action>
+      <action>maincpu.mw@00C0168=01E0, maincpu.mw@00C016A=0B40, maincpu.mw@00C016C=FFFF, maincpu.mw@00C016E=CB1C</action>
+      <action>maincpu.mw@00C0170=05A0, maincpu.mw@00C0172=0280, maincpu.mw@00C0174=0106, maincpu.mw@00C0176=0B40</action>
+      <action>maincpu.mw@00C0178=FFF2, maincpu.mw@00C017A=CA16, maincpu.mw@00C017C=0B40, maincpu.mw@00C017E=FFF3</action>
+      <action>maincpu.mw@00C0180=CA13, maincpu.mw@00C0182=05A0, maincpu.mw@00C0184=0E50, maincpu.mw@00C0186=0106</action>
+      <action>maincpu.mw@00C0188=0B40, maincpu.mw@00C018A=FFF2, maincpu.mw@00C018C=CA0D, maincpu.mw@00C018E=0B40</action>
+      <action>maincpu.mw@00C0190=FFF3, maincpu.mw@00C0192=CA0A, maincpu.mw@00C0194=0B41, maincpu.mw@00C0196=FFF1</action>
+      <action>maincpu.mw@00C0198=CB07, maincpu.mw@00C019A=01C0, maincpu.mw@00C019C=09AF, maincpu.mw@00C019E=FFFF</action>
+      <action>maincpu.mw@00C01A0=4C20, maincpu.mw@00C01A2=C080, maincpu.mw@00C01A4=8D50, maincpu.mw@00C01A6=FF88</action>
+      <action>maincpu.mw@00C01A8=01C0, maincpu.mw@00C01AA=09AF, maincpu.mw@00C01AC=FFFF, maincpu.mw@00C01AE=C080</action>
+      <action>maincpu.mw@00C01B0=8D50, maincpu.mw@00C01B2=FF88</action>
+      <!-- Routine 6 - Smoke Dash Throw 2 -->
+      <action>maincpu.mw@00C01E0=0B22, maincpu.mw@00C01E2=B140, maincpu.mw@00C01E4=FF9B, maincpu.mw@00C01E6=098F</action>
+      <action>maincpu.mw@00C01E8=FFFF, maincpu.mw@00C01EA=01E0, maincpu.mw@00C01EC=07A0, maincpu.mw@00C01EE=0220</action>
+      <action>maincpu.mw@00C01F0=0106, maincpu.mw@00C01F2=4808, maincpu.mw@00C01F4=CB13, maincpu.mw@00C01F6=05A0</action>
+      <action>maincpu.mw@00C01F8=01F0, maincpu.mw@00C01FA=0106, maincpu.mw@00C01FC=0B40, maincpu.mw@00C01FE=FFFE</action>
+      <action>maincpu.mw@00C0200=CB0D, maincpu.mw@00C0202=05A0, maincpu.mw@00C0204=0280, maincpu.mw@00C0206=0106</action>
+      <action>maincpu.mw@00C0208=0B40, maincpu.mw@00C020A=FFF1, maincpu.mw@00C020C=CB07, maincpu.mw@00C020E=01C0</action>
+      <action>maincpu.mw@00C0210=09AF, maincpu.mw@00C0212=FFFF, maincpu.mw@00C0214=8642, maincpu.mw@00C0216=C080</action>
+      <action>maincpu.mw@00C0218=2B70, maincpu.mw@00C021A=FF9B, maincpu.mw@00C021C=07A0, maincpu.mw@00C021E=0DF0</action>
+      <action>maincpu.mw@00C0220=0106, maincpu.mw@00C0222=4808, maincpu.mw@00C0224=CB13, maincpu.mw@00C0226=05A0</action>
+      <action>maincpu.mw@00C0228=0DC0, maincpu.mw@00C022A=0106, maincpu.mw@00C022C=0B40, maincpu.mw@00C022E=FFFE</action>
+      <action>maincpu.mw@00C0230=CB0D, maincpu.mw@00C0232=05A0, maincpu.mw@00C0234=0E50, maincpu.mw@00C0236=0106</action>
+      <action>maincpu.mw@00C0238=0B40, maincpu.mw@00C023A=FFF1, maincpu.mw@00C023C=CB07, maincpu.mw@00C023E=01C0</action>
+      <action>maincpu.mw@00C0240=09AF, maincpu.mw@00C0242=FFFF, maincpu.mw@00C0244=8642, maincpu.mw@00C0246=C080</action>
+      <action>maincpu.mw@00C0248=2B70, maincpu.mw@00C024A=FF9B, maincpu.mw@00C024C=01C0, maincpu.mw@00C024E=09AF</action>
+      <action>maincpu.mw@00C0250=FFFF, maincpu.mw@00C0252=C080, maincpu.mw@00C0254=2930, maincpu.mw@00C0256=FF9B</action>
+      <!-- Routine 7 - Starts Smoke's smoke at beginning of round -->
+      <action>maincpu.mw@00C02A0=098F, maincpu.mw@00C02A2=FFFF, maincpu.mw@00C02A4=01E0, maincpu.mw@00C02A6=05A0</action>
+      <action>maincpu.mw@00C02A8=01F0, maincpu.mw@00C02AA=0106, maincpu.mw@00C02AC=0B40, maincpu.mw@00C02AE=FFFE</action>
+      <action>maincpu.mw@00C02B0=CB13, maincpu.mw@00C02B2=05A0, maincpu.mw@00C02B4=0280, maincpu.mw@00C02B6=0106</action>
+      <action>maincpu.mw@00C02B8=0B40, maincpu.mw@00C02BA=FFF1, maincpu.mw@00C02BC=CB0D, maincpu.mw@00C02BE=07A8</action>
+      <action>maincpu.mw@00C02C0=0220, maincpu.mw@00C02C2=0106, maincpu.mw@00C02C4=4D0B, maincpu.mw@00C02C6=574A</action>
+      <action>maincpu.mw@00C02C8=09C1, maincpu.mw@00C02CA=0018, maincpu.mw@00C02CC=09E7, maincpu.mw@00C02CE=5280</action>
+      <action>maincpu.mw@00C02D0=FF9E, maincpu.mw@00C02D2=0D5F, maincpu.mw@00C02D4=E280, maincpu.mw@00C02D6=FF80</action>
+      <action>maincpu.mw@00C02D8=05A0, maincpu.mw@00C02DA=0DC0, maincpu.mw@00C02DC=0106, maincpu.mw@00C02DE=0B40</action>
+      <action>maincpu.mw@00C02E0=FFFE, maincpu.mw@00C02E2=CB13, maincpu.mw@00C02E4=05A0, maincpu.mw@00C02E6=0E50</action>
+      <action>maincpu.mw@00C02E8=0106, maincpu.mw@00C02EA=0B40, maincpu.mw@00C02EC=FFF1, maincpu.mw@00C02EE=CB0D</action>
+      <action>maincpu.mw@00C02F0=07A8, maincpu.mw@00C02F2=0DF0, maincpu.mw@00C02F4=0106, maincpu.mw@00C02F6=4D0B</action>
+      <action>maincpu.mw@00C02F8=574A, maincpu.mw@00C02FA=09C1, maincpu.mw@00C02FC=0018, maincpu.mw@00C02FE=09E7</action>
+      <action>maincpu.mw@00C0300=5280, maincpu.mw@00C0302=FF9E, maincpu.mw@00C0304=0D5F, maincpu.mw@00C0306=E280</action>
+      <action>maincpu.mw@00C0308=FF80, maincpu.mw@00C030A=01C0, maincpu.mw@00C030C=09AF, maincpu.mw@00C030E=FFFF</action>
+      <action>maincpu.mw@00C0310=0580, maincpu.mw@00C0312=19E0, maincpu.mw@00C0314=0106, maincpu.mw@00C0316=0960</action>
+      <!-- Routine 8 - Received Fatality Fixes 1 -->
+      <action>maincpu.mw@00C0360=B500, maincpu.mw@00C0362=01F0, maincpu.mw@00C0364=0B40, maincpu.mw@00C0366=FFF1</action>
+      <action>maincpu.mw@00C0368=CB01, maincpu.mw@00C036A=1940, maincpu.mw@00C036C=0B40, maincpu.mw@00C036E=FFF0</action>
+      <action>maincpu.mw@00C0370=CB01, maincpu.mw@00C0372=1940, maincpu.mw@00C0374=0B40, maincpu.mw@00C0376=FFEF</action>
+      <action>maincpu.mw@00C0378=CB01, maincpu.mw@00C037A=1880, maincpu.mw@00C037C=24C0, maincpu.mw@00C037E=0960</action>
+      <!-- Routine 9 - Received Fatality Fixes 2 -->
+      <action>maincpu.mw@00C03C0=B509, maincpu.mw@00C03C2=01F0, maincpu.mw@00C03C4=0B49, maincpu.mw@00C03C6=FFF1</action>
+      <action>maincpu.mw@00C03C8=CB01, maincpu.mw@00C03CA=1949, maincpu.mw@00C03CC=0B49, maincpu.mw@00C03CE=FFF0</action>
+      <action>maincpu.mw@00C03D0=CB01, maincpu.mw@00C03D2=1949, maincpu.mw@00C03D4=0B49, maincpu.mw@00C03D6=FFEF</action>
+      <action>maincpu.mw@00C03D8=CB01, maincpu.mw@00C03DA=1889, maincpu.mw@00C03DC=24A9, maincpu.mw@00C03DE=0960</action>
+      <!-- Routine 10 - Received Fatality Fixes 3 -->
+      <action>maincpu.mw@00C0400=B4E7, maincpu.mw@00C0402=01F0, maincpu.mw@00C0404=0B47, maincpu.mw@00C0406=FFF1</action>
+      <action>maincpu.mw@00C0408=CB01, maincpu.mw@00C040A=1947, maincpu.mw@00C040C=0B47, maincpu.mw@00C040E=FFF0</action>
+      <action>maincpu.mw@00C0410=CB01, maincpu.mw@00C0412=1947, maincpu.mw@00C0414=0B47, maincpu.mw@00C0416=FFEF</action>
+      <action>maincpu.mw@00C0418=CB01, maincpu.mw@00C041A=1887, maincpu.mw@00C041C=24C7, maincpu.mw@00C041E=0960</action>
+      <!-- Routine 11 - Fixes Super Freeze Sprite -->
+      <action>maincpu.mw@00C0460=0B81, maincpu.mw@00C0462=0010, maincpu.mw@00C0464=0000, maincpu.mw@00C0466=B028</action>
+      <action>maincpu.mw@00C0468=0160, maincpu.mw@00C046A=B509, maincpu.mw@00C046C=01F0, maincpu.mw@00C046E=0B49</action>
+      <action>maincpu.mw@00C0470=FFF1, maincpu.mw@00C0472=CB01, maincpu.mw@00C0474=1949, maincpu.mw@00C0476=0B49</action>
+      <action>maincpu.mw@00C0478=FFF0, maincpu.mw@00C047A=CB01, maincpu.mw@00C047C=1949, maincpu.mw@00C047E=0B49</action>
+      <action>maincpu.mw@00C0480=FFEF, maincpu.mw@00C0482=CB01, maincpu.mw@00C0484=1889, maincpu.mw@00C0486=C080</action>
+      <action>maincpu.mw@00C0488=2650, maincpu.mw@00C048A=FF8C</action>
+      <!-- Routine 12 - Player 1 Character Select Selection -->
+      <action>maincpu.mw@00C04C0=05A0, maincpu.mw@00C04C2=0280, maincpu.mw@00C04C4=0106, maincpu.mw@00C04C6=098F</action>
+      <action>maincpu.mw@00C04C8=FFFF, maincpu.mw@00C04CA=01E0, maincpu.mw@00C04CC=0B40, maincpu.mw@00C04CE=FFF6</action>
+      <action>maincpu.mw@00C04D0=CB01, maincpu.mw@00C04D2=19C0, maincpu.mw@00C04D4=0B40, maincpu.mw@00C04D6=FFF7</action>
+      <action>maincpu.mw@00C04D8=CB01, maincpu.mw@00C04DA=19E0, maincpu.mw@00C04DC=0B40, maincpu.mw@00C04DE=FFFB</action>
+      <action>maincpu.mw@00C04E0=CB01, maincpu.mw@00C04E2=1A00, maincpu.mw@00C04E4=0580, maincpu.mw@00C04E6=0280</action>
+      <action>maincpu.mw@00C04E8=0106, maincpu.mw@00C04EA=01C0, maincpu.mw@00C04EC=09AF, maincpu.mw@00C04EE=FFFF</action>
+      <action>maincpu.mw@00C04F0=05A0, maincpu.mw@00C04F2=0280, maincpu.mw@00C04F4=0106, maincpu.mw@00C04F6=0960</action>
+      <!-- Routine 13 - Player 1 Character Select Sprite -->
+      <action>maincpu.mw@00C0520=0B41, maincpu.mw@00C0522=FFFF, maincpu.mw@00C0524=C710, maincpu.mw@00C0526=05A0</action>
+      <action>maincpu.mw@00C0528=0280, maincpu.mw@00C052A=0106, maincpu.mw@00C052C=0B40, maincpu.mw@00C052E=FFF6</action>
+      <action>maincpu.mw@00C0530=CB01, maincpu.mw@00C0532=19C0, maincpu.mw@00C0534=0B40, maincpu.mw@00C0536=FFF7</action>
+      <action>maincpu.mw@00C0538=CB01, maincpu.mw@00C053A=19E0, maincpu.mw@00C053C=0B40, maincpu.mw@00C053E=FFFB</action>
+      <action>maincpu.mw@00C0540=CB01, maincpu.mw@00C0542=1A00, maincpu.mw@00C0544=0960, maincpu.mw@00C0546=05A0</action>
+      <action>maincpu.mw@00C0548=0280, maincpu.mw@00C054A=0106, maincpu.mw@00C054C=0960</action>
+      <!-- Routine 14 - Player 2 Character Select Selection -->
+      <action>maincpu.mw@00C0580=05A0, maincpu.mw@00C0582=0E50, maincpu.mw@00C0584=0106, maincpu.mw@00C0586=098F</action>
+      <action>maincpu.mw@00C0588=FFFF, maincpu.mw@00C058A=01E0, maincpu.mw@00C058C=0B40, maincpu.mw@00C058E=FFF6</action>
+      <action>maincpu.mw@00C0590=CB01, maincpu.mw@00C0592=19C0, maincpu.mw@00C0594=0B40, maincpu.mw@00C0596=FFF7</action>
+      <action>maincpu.mw@00C0598=CB01, maincpu.mw@00C059A=19E0, maincpu.mw@00C059C=0B40, maincpu.mw@00C059E=FFFB</action>
+      <action>maincpu.mw@00C05A0=CB01, maincpu.mw@00C05A2=1A00, maincpu.mw@00C05A4=0580, maincpu.mw@00C05A6=0E50</action>
+      <action>maincpu.mw@00C05A8=0106, maincpu.mw@00C05AA=01C0, maincpu.mw@00C05AC=09AF, maincpu.mw@00C05AE=FFFF</action>
+      <action>maincpu.mw@00C05B0=05A0, maincpu.mw@00C05B2=0E50, maincpu.mw@00C05B4=0106, maincpu.mw@00C05B6=0960</action>
+      <!-- Routine 15 - Player 2 Character Select Sprite -->
+      <action>maincpu.mw@00C05C0=0B41, maincpu.mw@00C05C2=FFFF, maincpu.mw@00C05C4=C710, maincpu.mw@00C05C6=05A0</action>
+      <action>maincpu.mw@00C05C8=0E50, maincpu.mw@00C05CA=0106, maincpu.mw@00C05CC=0B40, maincpu.mw@00C05CE=FFF6</action>
+      <action>maincpu.mw@00C05D0=CB01, maincpu.mw@00C05D2=19C0, maincpu.mw@00C05D4=0B40, maincpu.mw@00C05D6=FFF7</action>
+      <action>maincpu.mw@00C05D8=CB01, maincpu.mw@00C05DA=19E0, maincpu.mw@00C05DC=0B40, maincpu.mw@00C05DE=FFFB</action>
+      <action>maincpu.mw@00C05E0=CB01, maincpu.mw@00C05E2=1A00, maincpu.mw@00C05E4=0960, maincpu.mw@00C05E6=05A0</action>
+      <action>maincpu.mw@00C05E8=0E50, maincpu.mw@00C05EA=0106, maincpu.mw@00C05EC=0960</action>
+      <!-- Routine 16 - Character Select Name Announcement -->
+      <action>maincpu.mw@00C0600=8400, maincpu.mw@00C0602=0B40, maincpu.mw@00C0604=FFF6, maincpu.mw@00C0606=CB01</action>
+      <action>maincpu.mw@00C0608=1B40, maincpu.mw@00C060A=0B40, maincpu.mw@00C060C=FFF7, maincpu.mw@00C060E=CB01</action>
+      <action>maincpu.mw@00C0610=1A60, maincpu.mw@00C0612=0B40, maincpu.mw@00C0614=FFFB, maincpu.mw@00C0616=CB01</action>
+      <action>maincpu.mw@00C0618=1AC0, maincpu.mw@00C061A=098F, maincpu.mw@00C061C=8020, maincpu.mw@00C061E=C080</action>
+      <action>maincpu.mw@00C0620=6D80, maincpu.mw@00C0622=FF89</action>
+      <!-- Routine 17 - Fix Versus Screen Pictures -->
+      <action>maincpu.mw@00C0660=05A8, maincpu.mw@00C0662=0280, maincpu.mw@00C0664=0106, maincpu.mw@00C0666=C003</action>
+      <action>maincpu.mw@00C0668=05A8, maincpu.mw@00C066A=0E50, maincpu.mw@00C066C=0106, maincpu.mw@00C066E=0B48</action>
+      <action>maincpu.mw@00C0670=FFF1, maincpu.mw@00C0672=CB01, maincpu.mw@00C0674=1948, maincpu.mw@00C0676=0B48</action>
+      <action>maincpu.mw@00C0678=FFF0, maincpu.mw@00C067A=CB01, maincpu.mw@00C067C=1948, maincpu.mw@00C067E=0B48</action>
+      <action>maincpu.mw@00C0680=FFEF, maincpu.mw@00C0682=CB01, maincpu.mw@00C0684=1888, maincpu.mw@00C0686=0960</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@000C3B2=24A0, maincpu.mw@000C3B4=4020, maincpu.mw@000C3B6=8600</action> <!-- Call to Routine 1 -->
+      <action>maincpu.mw@0020C1C=24A0, maincpu.mw@0020C1E=41C0, maincpu.mw@0020C20=8600</action> <!-- Call to Routine 2 -->
+      <action>maincpu.mw@0007704=24A0, maincpu.mw@0007706=4020, maincpu.mw@0007708=8600</action> <!-- Call to Routine 3 -->
+      <action>maincpu.mw@0005DBC=2481, maincpu.mw@0005DBE=4001, maincpu.mw@0005DC0=8420</action> <!-- Call to Routine 4 -->
+      <action>maincpu.mw@000D756=C080, maincpu.mw@000D758=8D50, maincpu.mw@000D75A=FF88</action> <!-- Jump to Routine 5 -->
+      <action>maincpu.mw@0036520=0B22, maincpu.mw@0036522=B140, maincpu.mw@0036524=FF9B</action> <!-- Jump to Routine 6 -->
+      <action>maincpu.mw@000338A=0580, maincpu.mw@000338C=19E0, maincpu.mw@000338E=0106</action> <!-- Call to Routine 7 -->
+      <action>maincpu.mw@0021900=B500, maincpu.mw@0021902=01F0, maincpu.mw@0021904=24C0</action> <!-- Call to Routine 8 -->
+      <action>maincpu.mw@001860A=B509, maincpu.mw@001860C=01F0, maincpu.mw@001860E=24A9</action> <!-- Call to Routine 9 -->
+      <action>maincpu.mw@0019146=B4E7, maincpu.mw@0019148=01F0, maincpu.mw@001914A=24C7</action> <!-- Call to Routine 10 -->
+      <action>maincpu.mw@00184BC=0B81, maincpu.mw@00184BE=0010, maincpu.mw@00184C0=0000</action> <!-- Jump to Routine 11 -->
+      <action>maincpu.mw@0012892=05A0, maincpu.mw@0012894=0280, maincpu.mw@0012896=0106</action> <!-- Call to Routine 12 -->
+      <action>maincpu.mw@0020B54=05A0, maincpu.mw@0020B56=0280, maincpu.mw@0020B58=0106</action> <!-- Call to Routine 13 -->
+      <action>maincpu.mw@00128A6=05A0, maincpu.mw@00128A8=0E50, maincpu.mw@00128AA=0106</action> <!-- Call to Routine 14 -->
+      <action>maincpu.mw@0020B94=05A0, maincpu.mw@0020B96=0E50, maincpu.mw@0020B98=0106</action> <!-- Call to Routine 15 -->
+      <action>maincpu.mw@0012DAA=8400, maincpu.mw@0012DAC=098F, maincpu.mw@0012DAE=8020</action> <!-- Jump to Routine 16 -->
+      <action>maincpu.mw@0014440=05A8, maincpu.mw@0014442=0280, maincpu.mw@0014444=0106</action> <!-- Call to Routine 17 - P1 -->
+      <action>maincpu.mw@0014466=05A8, maincpu.mw@0014468=0E50, maincpu.mw@001446A=0106</action> <!-- Call to Routine 17 - P2 -->
+      <action>maincpu.mw@0003DD2=CA5C</action> <!-- Smoke Can Finish/Be Finished -->
+      <action>maincpu.mw@0003DEA=CA50</action> <!-- Noob Saibot Can Finish/Be Finished -->
+      <action>maincpu.mw@0003DDE=CA56</action> <!-- Jade Can Finish/Be Finished -->
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

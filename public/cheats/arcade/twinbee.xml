@@ -1,0 +1,135 @@
+<mamecheat version="1">
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@1EA81=0F</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Invincibility 'ON'">
+    <script state="run">
+      <action>maincpu.pb@1EE73=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Invincibility 'OFF'">
+    <script state="on">
+      <action>maincpu.pb@1EE73=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Get Normal Shot Now!">
+    <script state="on">
+      <action>maincpu.pb@1EDC8=C4</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Get Twin Shot Now!">
+    <script state="on">
+      <action>maincpu.pb@1EDC8=E4</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Get Option Now!">
+    <script state="on">
+      <action>maincpu.pb@1EDCB=05</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Get 3-way Shot Now!">
+    <script state="on">
+      <action>maincpu.pb@1F049=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Repair Car">
+    <script state="run">
+      <action>maincpu.pb@1EDC7=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Repair Hand Now!">
+    <script state="on">
+      <action>maincpu.pb@1ED90=01</action>
+      <action>maincpu.pb@1ED91=00</action>
+      <action>maincpu.pb@1EDA0=01</action>
+      <action>maincpu.pb@1EDA1=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+  <cheat desc="---Version VS only cheats--"/>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@1EAC1=0F</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Invincibility 'ON'">
+    <script state="run">
+      <action>maincpu.pb@1F173=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Invincibility 'OFF'">
+    <script state="on">
+      <action>maincpu.pb@1F173=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Get Normal Shot Now!">
+    <script state="on">
+      <action>maincpu.pb@1F0C8=C4</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Get Twin Shot Now!">
+    <script state="on">
+      <action>maincpu.pb@1F0C8=E4</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Get Option Now!">
+    <script state="on">
+      <action>maincpu.pb@1F0CB=14</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Get Barrier Now!">
+    <script state="on">
+      <action>maincpu.pb@1F0CB=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Repair Car">
+    <script state="run">
+      <action>maincpu.pb@1F0C7=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Repair Hand Now!">
+    <script state="on">
+      <action>maincpu.pb@1F210=01</action>
+      <action>maincpu.pb@1F211=00</action>
+      <action>maincpu.pb@1F220=01</action>
+      <action>maincpu.pb@1F221=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Sound Test Timer Stop"> <comment>[P2 Start]Next Code</comment>
+    <script state="run">
+      <action>maincpu.pb@1EC35=3F</action>
+    </script>
+  </cheat>
+
+  <cheat desc="WakeUp Music Timer Stop"> <comment>Start again after the use</comment>
+    <script state="run">
+      <action>maincpu.pb@1FF06=FF</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

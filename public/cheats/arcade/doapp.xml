@@ -1,0 +1,89 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@8CAA8=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Starting Stage"> <comment>Enable on the character selection screen</comment>
+    <parameter min="1" max="8" step="1"/>
+    <script state="on">
+      <action>maincpu.pb@8CE9A=FF</action>
+    </script>
+    <script state="change">
+      <action>maincpu.pb@8CE9A=(param-1)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Enable RAIDOU character selection"> <comment>Enable on the title screen. Note the cheat effect is stored in doapp.nv so the cheat will work on subsequent loads</comment>
+    <script state="on">
+      <action>maincpu.pb@95500=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Disable RAIDOU character selection"> <comment>Enable on the title screen. Note the cheat effect is stored in doapp.nv so the cheat will work on subsequent loads</comment>
+    <script state="on">
+      <action>maincpu.pb@95500=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Time">
+    <script state="run">
+      <action>maincpu.pb@8CA99=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Finish this Round Now!"> <comment>Disable Infinite Time before activating this cheat</comment>
+    <script state="on">
+      <action>maincpu.pb@8CA99=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Hit Anywhere (Both Players)">
+    <script state="run">
+      <action>maincpu.ow@800E09FE=1000</action> <!-- This ROM cheat was made by Abystus -->
+      <action>maincpu.ow@800E10EE=2400</action>
+      <action>maincpu.ow@800E3EE6=2400</action>
+      <action>maincpu.ow@800E75AE=1000</action>
+      <action>maincpu.ow@800E794E=2400</action>
+      <action>maincpu.ow@800E7CC6=2400</action>
+    </script>
+    <script state="off">
+      <action>maincpu.ow@800E09FE=1040</action>
+      <action>maincpu.ow@800E10EE=1440</action>
+      <action>maincpu.ow@800E3EE6=1440</action>
+      <action>maincpu.ow@800E75AE=1440</action>
+      <action>maincpu.ow@800E794E=10C0</action>
+      <action>maincpu.ow@800E7CC6=18C0</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@96360=F0</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Drain All Energy Now!">
+    <script state="on">
+      <action>maincpu.pb@96360=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@963C0=F0</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Drain All Energy  Now!">
+    <script state="on">
+      <action>maincpu.pb@963C0=00</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

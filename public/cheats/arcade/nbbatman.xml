@@ -1,0 +1,153 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@E09B0=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Time">
+    <script state="run">
+      <action>maincpu.pb@E254F=63</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Bonus Round Time"> <comment>Untested</comment>
+    <script state="run">
+      <action>maincpu.pb@E313A=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Hit Anywhere">
+    <script state="on">
+      <action>temp0 =maincpu.od@6547C</action>
+      <action>temp1 =maincpu.od@6BC20</action>
+      <action>temp2 =maincpu.od@6BC24</action>
+      <action>temp3 =maincpu.od@6BC28</action>
+      <action>temp4 =maincpu.od@6BC2C</action>
+      <action>temp5 =maincpu.od@6BC30</action>
+    </script>
+    <script state="run">
+      <action>maincpu.od@6547C=0367A1E9</action> <!-- This ROM cheat was made by nolberto82 -->
+      <action>maincpu.od@6BC20=FF265E03</action>
+      <action>maincpu.od@6BC24=81EC8BF5</action>
+      <action>maincpu.od@6BC28=57C50E7E</action>
+      <action>maincpu.od@6BC2C=F902755D</action>
+      <action>maincpu.od@6BC30=984BE9CB</action>
+    </script>
+    <script state="off">
+      <action>maincpu.od@6547C=temp0 </action>
+      <action>maincpu.od@6BC20=temp1 </action>
+      <action>maincpu.od@6BC24=temp2 </action>
+      <action>maincpu.od@6BC28=temp3 </action>
+      <action>maincpu.od@6BC2C=temp4 </action>
+      <action>maincpu.od@6BC30=temp5 </action>
+    </script>
+  </cheat>
+
+  <cheat desc="One Hit Kills">
+    <script state="on">
+      <action>temp0 =maincpu.od@65586</action>
+      <action>temp1 =maincpu.od@6BC34</action>
+      <action>temp2 =maincpu.od@6BC38</action>
+      <action>temp3 =maincpu.od@6BC3C</action>
+      <action>temp4 =maincpu.od@6BC40</action>
+    </script>
+    <script state="run">
+      <action>maincpu.od@65586=2B66ABE9</action> <!-- This ROM cheat was made by nolberto82 -->
+      <action>maincpu.od@6BC34=81244E8B</action>
+      <action>maincpu.od@6BC38=7246C0FD</action>
+      <action>maincpu.od@6BC3C=994DE903</action>
+      <action>maincpu.od@6BC40=909949E9</action>
+    </script>
+    <script state="off">
+      <action>maincpu.od@65586=temp0 </action>
+      <action>maincpu.od@6BC34=temp1 </action>
+      <action>maincpu.od@6BC38=temp2 </action>
+      <action>maincpu.od@6BC3C=temp3 </action>
+      <action>maincpu.od@6BC40=temp4 </action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@E4222=64</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@E44A4=64</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Invincibility (Buggy)"> <comment>Buggy = the bosses can sometimes hit you</comment>
+    <script state="run">
+      <action>maincpu.pb@E44EB=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@E42E2=64</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@E4564=64</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Invincibility (Buggy)"> <comment>Buggy = the bosses can sometimes hit you</comment>
+    <script state="run">
+      <action>maincpu.pb@E45AB=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P3 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@E43A2=64</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@E4624=64</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Invincibility (Buggy)"> <comment>Buggy = the bosses can sometimes hit you</comment>
+    <script state="run">
+      <action>maincpu.pb@E466B=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P4 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@E4462=64</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@E46E4=64</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Invincibility (Buggy)"> <comment>Buggy = the bosses can sometimes hit you</comment>
+    <script state="run">
+      <action>maincpu.pb@E472B=02</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

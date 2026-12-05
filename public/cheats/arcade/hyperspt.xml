@@ -1,0 +1,164 @@
+<mamecheat version="1">
+
+  <cheat desc="Select Starting Event">
+    <parameter>
+      <item value="0x00">Free Style</item>
+      <item value="0x01">Skeet Shooting</item>
+      <item value="0x02">Long Horse</item>
+      <item value="0x03">Archery</item>
+      <item value="0x04">Triple Jump</item>
+      <item value="0x05">Weightlifting</item>
+      <item value="0x06">Pole Vault</item>
+    </parameter>
+    <script state="run">
+      <action condition="(maincpu.pb@3068==00)">maincpu.pb@3068=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Maximum Speed"> <comment>Select according to the event you are on</comment>
+    <parameter>
+      <item value="0x01070000">Weightlifting + Pole Vault</item>
+      <item value="0x01020000">Triple Jump</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pd@30B0=param|(maincpu.pd@30B0 BAND ~FFFFFF00)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Auto 45 degrees Angle">
+    <script state="run">
+      <action>maincpu.pb@30C4=2D</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1+P3 No breath on Swimming">
+    <script state="run">
+      <action>maincpu.pb@3157=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2+P4 No breath on Swimming">
+    <script state="run">
+      <action>maincpu.pb@31B7=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Always on First Try">
+    <script state="run">
+      <action>maincpu.pb@3502=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 No False Starts">
+    <script state="run">
+      <action>maincpu.pb@3503=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Always on First Try">
+    <script state="run">
+      <action>maincpu.pb@3522=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 No False Starts">
+    <script state="run">
+      <action>maincpu.pb@3523=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P3 Always on First Try">
+    <script state="run">
+      <action>maincpu.pb@3542=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 No False Starts">
+    <script state="run">
+      <action>maincpu.pb@3543=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P4 Always on First Try">
+    <script state="run">
+      <action>maincpu.pb@3562=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 No False Starts">
+    <script state="run">
+      <action>maincpu.pb@3563=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Skeet Target Practice">
+    <script state="run">
+      <action>maincpu.pb@3071=01</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Add 90 seconds for Skeet Shooting">
+    <script state="on">
+      <action>maincpu.pb@3070=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Always have Large Sights in Skeet Shooting">
+    <script state="run">
+      <action>maincpu.pb@31C6=10</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Always able to fire in Skeet Shooting">
+    <script state="run">
+      <action>maincpu.pb@31C5=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Rapid Fire in Skeet Shooting">
+    <script state="run">
+      <action>maincpu.pb@3013=00|(maincpu.pb@3013 BAND ~05)</action>
+      <action>maincpu.pb@31C5=02</action>
+    </script>
+  </cheat>
+
+  <cheat desc="25 Turns on the Long Horse">
+    <script state="run">
+      <action>maincpu.pb@30EF=19</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Faster Swimmer and Skeets">
+    <script state="run">
+      <action>maincpu.pb@3111=0F</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="Sound Test">
+    <parameter min="1" max="217" step="1"/>
+    <script state="change">
+      <action>maincpu.pb@3340=param</action>
+      <action>maincpu.pb@303F=40</action>
+      <action condition="(param LT 80)">maincpu.pb@303D=41</action>
+      <action condition="(param GE 80)">maincpu.pb@303D=42</action>
+      <action condition="(param GE 80)">maincpu.pb@3341=FF</action>
+      <action condition="maincpu.pb@3003==00">maincpu.pb@3003=01</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

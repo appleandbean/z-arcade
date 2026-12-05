@@ -1,0 +1,532 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Quarter Time">
+    <script state="run">
+      <action>maincpu.pb@10EAE68=09</action>
+      <action>maincpu.pb@10EAE60=05</action>
+      <action>maincpu.pb@10EAE58=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Finish this Quarter Now!">
+    <script state="on">
+      <action>maincpu.pb@10EAE68=00</action>
+      <action>maincpu.pb@10EAE60=00</action>
+      <action>maincpu.pb@10EAE58=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Quarter"> <comment>Activate only in game</comment>
+    <parameter min="0" max="5" step="1"/>
+    <script state="change">
+      <action>maincpu.pb@10EAE80=(param+1)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Shot Time">
+    <script state="run">
+      <action>maincpu.pb@10EAE20=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="NO Shot Time left Now!">
+    <script state="on">
+      <action>maincpu.pb@10EAE20=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Select Player To Be Always On Fire">
+    <parameter>
+      <item value="0x0000">P1/CPU1</item>
+      <item value="0x0001">P2/CPU2</item>
+      <item value="0x0002">P3/CPU3</item>
+      <item value="0x0003">P4/CPU4</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pw@10EAAE0=param</action>
+      <action>maincpu.pw@10EAB50=param</action>
+      <action>maincpu.pb@10EAB60=04</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Unlock All-Star Jam Team"> <comment>For all players. At team select screen, "?" is Jam Team.</comment>
+    <script state="on">
+      <action>temp0=maincpu.mb@00392EB</action>
+      <action>temp1=maincpu.mb@00393D5</action>
+      <action>temp2=maincpu.mb@0039351</action>
+      <action>temp3=maincpu.mb@0038535</action>
+      <action>temp4=maincpu.mb@0038ADB</action>
+    </script>
+    <script state="run">
+      <action>maincpu.mb@00392EB=C0</action> <!-- This ROM cheat was made by syndromtr/Abystus -->
+      <action>maincpu.mb@00393D5=C0</action>
+      <action>maincpu.mb@0039351=C0</action>
+      <action>maincpu.mb@0038535=C0</action>
+      <action>maincpu.mb@0038ADB=C0</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mb@00392EB=temp0</action>
+      <action>maincpu.mb@00393D5=temp1</action>
+      <action>maincpu.mb@0039351=temp2</action>
+      <action>maincpu.mb@0038535=temp3</action>
+      <action>maincpu.mb@0038ADB=temp4</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Disable In-Game Play Tip Popups">
+    <script state="run">
+      <action>maincpu.mw@0027CB6=C032</action> <!-- This ROM cheat was made by syndromtr/Abystus -->
+      <action>maincpu.mw@0028512=C01D</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0027CB6=CA08</action>
+      <action>maincpu.mw@0028512=C41D</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Never Miss A Shot"> <comment>All players. Ball must hit the rim at some point during the shot.</comment>
+    <script state="run">
+      <action>maincpu.mw@001407E=CB76</action>
+      <action>maincpu.mw@00145F2=C400</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@001407E=C676</action>
+      <action>maincpu.mw@00145F2=C600</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Dunk/Glide Shot/Layup From Anywhere"> <comment>All players. Which one you get will be random. You will not be able to perform normal shots with this code active.</comment>
+    <script state="run">
+      <action>maincpu.mw@0010462=C001</action>
+      <action>maincpu.mw@001046A=C001</action>
+      <action>maincpu.mw@00104F0=C01C</action>
+      <action>maincpu.mw@0010594=C00F</action>
+      <action>maincpu.mw@0010604=C00E</action>
+      <action>maincpu.mw@001063C=C001</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0010462=C500</action>
+      <action>maincpu.mw@001046A=C500</action>
+      <action>maincpu.mw@00104F0=C61C</action>
+      <action>maincpu.mw@0010594=C40F</action>
+      <action>maincpu.mw@0010604=C40E</action>
+      <action>maincpu.mw@001063C=CB00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Dunks Always Break Backboard"> <comment>Works on any quarter and for both teams.</comment>
+    <script state="run">
+      <action>maincpu.mw@00147F4=C023</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@00147F4=C957</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Team Scores All Points">
+    <parameter>
+      <item value="0x0300">Team 1</item>
+      <item value="0xC002">Team 2</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.mw@0014622=param</action>
+    </script>
+    <script state="off">
+      <action>maincpu.mw@0014622=C402</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Turbo"> <comment>Turbo display not affected</comment>
+    <script state="run">
+      <action>maincpu.pb@10E6360=2F</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Select Special Character"> <comment>Initials, month and day are in the brackets.</comment>
+    <parameter>
+      <item value="0x39">Charles Barkley (BRK FEB 20)</item>
+      <item value="0x31">Dee Brown (DEE NOV 29)</item>
+      <item value="0x37">Derrick Coleman (DC_ JUN 21)</item>
+      <item value="0x38">Patrick Ewing (PAT AUG 5)</item>
+      <item value="0x3B">Shawn Kemp (KMP NOV 26)</item>
+      <item value="0x3C">Karl Malone (KRL JUL 24)</item>
+      <item value="0x32">Alonzo Mourning (ZO_ FEB 8)</item>
+      <item value="0x36">Hakeem Olajuwon (HAK JAN 21)</item>
+      <item value="0x33">Scottie Pippen (PIP SEP 25)</item>
+      <item value="0x3A">David Robinson (ROB AUG 6)</item>
+      <item value="0x34">Isiah Thomas (ZEK APR 30)</item>
+      <item value="0x35">Chris Webber (WEB MAR 1)</item>
+      <item value="0x30">Dominique Wilkins (DOM APR 16)</item>
+      <item value="0x1D">Paul Barker (PCB MAY 9)</item>
+      <item value="0x21">Steve Beran (SAB AUG 29)</item>
+      <item value="0x24">Ed Boon (EJB FEB 22)</item>
+      <item value="0x1A">Matt Booty (MVB APR 18)</item>
+      <item value="0x02">John Carlton (JMC AUG 5)</item>
+      <item value="0x1E">Pat Cox (PGC APR 11)</item>
+      <item value="0x27">Bill Dabelstein (DOZ DEC 31)</item>
+      <item value="0x29">Rachel Davies (RJD SEP 3)</item>
+      <item value="0x23">Warren Davis (WBD AUG 17)</item>
+      <item value="0x19">Linda Deal (LTD APR 30)</item>
+      <item value="0x18">Larry Debar (VLK NOV 9)</item>
+      <item value="0x14">Joe Dillon (JPD JUN 3)</item>
+      <item value="0x03">Sal Divita (SAL FEB 1)</item>
+      <item value="0x0D">Dan Forden (DWF SEP 28)</item>
+      <item value="0x2D">Raymond Gay (RMG AUG 11)</item>
+      <item value="0x13">Jim Gentile (JPG JAN 23)</item>
+      <item value="0x00">Tony Goskie (TWG DEC 7)</item>
+      <item value="0x2C">Chris Granner (CG_ DEC 4)</item>
+      <item value="0x12">Jim Green (JDG MAY 31)</item>
+      <item value="0x10">Jack Haeger (JEH JUL 13)</item>
+      <item value="0x26">Paul Heitsch (WMN NOV 11)</item>
+      <item value="0x06">Jon Hey (JWH SEP 20)</item>
+      <item value="0x2A">Kerri Hoskins (KER OCT 10)</item>
+      <item value="0x0F">Eugene Jarvis (EPJ JAN 27)</item>
+      <item value="0x0E">Eric Kinkead (DIE JAN 1)</item>
+      <item value="0x0A">Al Lasko (AML AUG 31)</item>
+      <item value="0x2F">Joe Linhoff (JFL APR 16)</item>
+      <item value="0x04">Shawn Liptak (SL_ JUN 24)</item>
+      <item value="0x1B">Mark Loffredo (ML_ MAY 25)</item>
+      <item value="0x15">John Lowes (JML NOV 4)</item>
+      <item value="0x1F">Ray Macika (REM MAR 26)</item>
+      <item value="0x28">Martin Martinez (MAM AUG 7)</item>
+      <item value="0x0C">Cary Mednick (CMM JUL 2)</item>
+      <item value="0x0B">Air Morris (WIL JAN 1)</item>
+      <item value="0x08">John Newcomer (JRN JUN 18)</item>
+      <item value="0x2B">Lorraine Olivia (LOR FEB 20)</item>
+      <item value="0x09">Sheridan Oursler (SNO JAN 3)</item>
+      <item value="0x1C">Mark Penacho (MDP JAN 13)</item>
+      <item value="0x07">George Petro (GNP OCT 8)</item>
+      <item value="0x22">Vince Pontarelli (VJP APR 11)</item>
+      <item value="0x01">Jamie Rivett (RJR JAN 17)</item>
+      <item value="0x20">Roger Sharpe (ROG AUG 1)</item>
+      <item value="0x11">Jake Simpson (JMS FEB 22)</item>
+      <item value="0x2E">Jason Skiles (JMS JUL 29)</item>
+      <item value="0x25">John Tobias (TOB AUG 24)</item>
+      <item value="0x17">Josh Tsui (JYT NOV 28)</item>
+      <item value="0x05">Mark J. Turmell (MJT MAR 22)</item>
+      <item value="0x16">John Vogel (VOG JUN 27)</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pw@10F06F0=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Turbo"> <comment>Turbo display not affected</comment>
+    <script state="run">
+      <action>maincpu.pb@10E6490=2F</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Select Special Character"> <comment>Initials, month and day are in the brackets.</comment>
+    <parameter>
+      <item value="0x39">Charles Barkley (BRK FEB 20)</item>
+      <item value="0x31">Dee Brown (DEE NOV 29)</item>
+      <item value="0x37">Derrick Coleman (DC_ JUN 21)</item>
+      <item value="0x38">Patrick Ewing (PAT AUG 5)</item>
+      <item value="0x3B">Shawn Kemp (KMP NOV 26)</item>
+      <item value="0x3C">Karl Malone (KRL JUL 24)</item>
+      <item value="0x32">Alonzo Mourning (ZO_ FEB 8)</item>
+      <item value="0x36">Hakeem Olajuwon (HAK JAN 21)</item>
+      <item value="0x33">Scottie Pippen (PIP SEP 25)</item>
+      <item value="0x3A">David Robinson (ROB AUG 6)</item>
+      <item value="0x34">Isiah Thomas (ZEK APR 30)</item>
+      <item value="0x35">Chris Webber (WEB MAR 1)</item>
+      <item value="0x30">Dominique Wilkins (DOM APR 16)</item>
+      <item value="0x1D">Paul Barker (PCB MAY 9)</item>
+      <item value="0x21">Steve Beran (SAB AUG 29)</item>
+      <item value="0x24">Ed Boon (EJB FEB 22)</item>
+      <item value="0x1A">Matt Booty (MVB APR 18)</item>
+      <item value="0x02">John Carlton (JMC AUG 5)</item>
+      <item value="0x1E">Pat Cox (PGC APR 11)</item>
+      <item value="0x27">Bill Dabelstein (DOZ DEC 31)</item>
+      <item value="0x29">Rachel Davies (RJD SEP 3)</item>
+      <item value="0x23">Warren Davis (WBD AUG 17)</item>
+      <item value="0x19">Linda Deal (LTD APR 30)</item>
+      <item value="0x18">Larry Debar (VLK NOV 9)</item>
+      <item value="0x14">Joe Dillon (JPD JUN 3)</item>
+      <item value="0x03">Sal Divita (SAL FEB 1)</item>
+      <item value="0x0D">Dan Forden (DWF SEP 28)</item>
+      <item value="0x2D">Raymond Gay (RMG AUG 11)</item>
+      <item value="0x13">Jim Gentile (JPG JAN 23)</item>
+      <item value="0x00">Tony Goskie (TWG DEC 7)</item>
+      <item value="0x2C">Chris Granner (CG_ DEC 4)</item>
+      <item value="0x12">Jim Green (JDG MAY 31)</item>
+      <item value="0x10">Jack Haeger (JEH JUL 13)</item>
+      <item value="0x26">Paul Heitsch (WMN NOV 11)</item>
+      <item value="0x06">Jon Hey (JWH SEP 20)</item>
+      <item value="0x2A">Kerri Hoskins (KER OCT 10)</item>
+      <item value="0x0F">Eugene Jarvis (EPJ JAN 27)</item>
+      <item value="0x0E">Eric Kinkead (DIE JAN 1)</item>
+      <item value="0x0A">Al Lasko (AML AUG 31)</item>
+      <item value="0x2F">Joe Linhoff (JFL APR 16)</item>
+      <item value="0x04">Shawn Liptak (SL_ JUN 24)</item>
+      <item value="0x1B">Mark Loffredo (ML_ MAY 25)</item>
+      <item value="0x15">John Lowes (JML NOV 4)</item>
+      <item value="0x1F">Ray Macika (REM MAR 26)</item>
+      <item value="0x28">Martin Martinez (MAM AUG 7)</item>
+      <item value="0x0C">Cary Mednick (CMM JUL 2)</item>
+      <item value="0x0B">Air Morris (WIL JAN 1)</item>
+      <item value="0x08">John Newcomer (JRN JUN 18)</item>
+      <item value="0x2B">Lorraine Olivia (LOR FEB 20)</item>
+      <item value="0x09">Sheridan Oursler (SNO JAN 3)</item>
+      <item value="0x1C">Mark Penacho (MDP JAN 13)</item>
+      <item value="0x07">George Petro (GNP OCT 8)</item>
+      <item value="0x22">Vince Pontarelli (VJP APR 11)</item>
+      <item value="0x01">Jamie Rivett (RJR JAN 17)</item>
+      <item value="0x20">Roger Sharpe (ROG AUG 1)</item>
+      <item value="0x11">Jake Simpson (JMS FEB 22)</item>
+      <item value="0x2E">Jason Skiles (JMS JUL 29)</item>
+      <item value="0x25">John Tobias (TOB AUG 24)</item>
+      <item value="0x17">Josh Tsui (JYT NOV 28)</item>
+      <item value="0x05">Mark J. Turmell (MJT MAR 22)</item>
+      <item value="0x16">John Vogel (VOG JUN 27)</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pw@10F0700=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Turbo"> <comment>Turbo display not affected</comment>
+    <script state="run">
+      <action>maincpu.pb@10E65C0=2F</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Select Special Character"> <comment>Initials, month and day are in the brackets.</comment>
+    <parameter>
+      <item value="0x39">Charles Barkley (BRK FEB 20)</item>
+      <item value="0x31">Dee Brown (DEE NOV 29)</item>
+      <item value="0x37">Derrick Coleman (DC_ JUN 21)</item>
+      <item value="0x38">Patrick Ewing (PAT AUG 5)</item>
+      <item value="0x3B">Shawn Kemp (KMP NOV 26)</item>
+      <item value="0x3C">Karl Malone (KRL JUL 24)</item>
+      <item value="0x32">Alonzo Mourning (ZO_ FEB 8)</item>
+      <item value="0x36">Hakeem Olajuwon (HAK JAN 21)</item>
+      <item value="0x33">Scottie Pippen (PIP SEP 25)</item>
+      <item value="0x3A">David Robinson (ROB AUG 6)</item>
+      <item value="0x34">Isiah Thomas (ZEK APR 30)</item>
+      <item value="0x35">Chris Webber (WEB MAR 1)</item>
+      <item value="0x30">Dominique Wilkins (DOM APR 16)</item>
+      <item value="0x1D">Paul Barker (PCB MAY 9)</item>
+      <item value="0x21">Steve Beran (SAB AUG 29)</item>
+      <item value="0x24">Ed Boon (EJB FEB 22)</item>
+      <item value="0x1A">Matt Booty (MVB APR 18)</item>
+      <item value="0x02">John Carlton (JMC AUG 5)</item>
+      <item value="0x1E">Pat Cox (PGC APR 11)</item>
+      <item value="0x27">Bill Dabelstein (DOZ DEC 31)</item>
+      <item value="0x29">Rachel Davies (RJD SEP 3)</item>
+      <item value="0x23">Warren Davis (WBD AUG 17)</item>
+      <item value="0x19">Linda Deal (LTD APR 30)</item>
+      <item value="0x18">Larry Debar (VLK NOV 9)</item>
+      <item value="0x14">Joe Dillon (JPD JUN 3)</item>
+      <item value="0x03">Sal Divita (SAL FEB 1)</item>
+      <item value="0x0D">Dan Forden (DWF SEP 28)</item>
+      <item value="0x2D">Raymond Gay (RMG AUG 11)</item>
+      <item value="0x13">Jim Gentile (JPG JAN 23)</item>
+      <item value="0x00">Tony Goskie (TWG DEC 7)</item>
+      <item value="0x2C">Chris Granner (CG_ DEC 4)</item>
+      <item value="0x12">Jim Green (JDG MAY 31)</item>
+      <item value="0x10">Jack Haeger (JEH JUL 13)</item>
+      <item value="0x26">Paul Heitsch (WMN NOV 11)</item>
+      <item value="0x06">Jon Hey (JWH SEP 20)</item>
+      <item value="0x2A">Kerri Hoskins (KER OCT 10)</item>
+      <item value="0x0F">Eugene Jarvis (EPJ JAN 27)</item>
+      <item value="0x0E">Eric Kinkead (DIE JAN 1)</item>
+      <item value="0x0A">Al Lasko (AML AUG 31)</item>
+      <item value="0x2F">Joe Linhoff (JFL APR 16)</item>
+      <item value="0x04">Shawn Liptak (SL_ JUN 24)</item>
+      <item value="0x1B">Mark Loffredo (ML_ MAY 25)</item>
+      <item value="0x15">John Lowes (JML NOV 4)</item>
+      <item value="0x1F">Ray Macika (REM MAR 26)</item>
+      <item value="0x28">Martin Martinez (MAM AUG 7)</item>
+      <item value="0x0C">Cary Mednick (CMM JUL 2)</item>
+      <item value="0x0B">Air Morris (WIL JAN 1)</item>
+      <item value="0x08">John Newcomer (JRN JUN 18)</item>
+      <item value="0x2B">Lorraine Olivia (LOR FEB 20)</item>
+      <item value="0x09">Sheridan Oursler (SNO JAN 3)</item>
+      <item value="0x1C">Mark Penacho (MDP JAN 13)</item>
+      <item value="0x07">George Petro (GNP OCT 8)</item>
+      <item value="0x22">Vince Pontarelli (VJP APR 11)</item>
+      <item value="0x01">Jamie Rivett (RJR JAN 17)</item>
+      <item value="0x20">Roger Sharpe (ROG AUG 1)</item>
+      <item value="0x11">Jake Simpson (JMS FEB 22)</item>
+      <item value="0x2E">Jason Skiles (JMS JUL 29)</item>
+      <item value="0x25">John Tobias (TOB AUG 24)</item>
+      <item value="0x17">Josh Tsui (JYT NOV 28)</item>
+      <item value="0x05">Mark J. Turmell (MJT MAR 22)</item>
+      <item value="0x16">John Vogel (VOG JUN 27)</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pw@10F0710=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Turbo"> <comment>Turbo display not affected</comment>
+    <script state="run">
+      <action>maincpu.pb@10E66F0=2F</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Select Special Character"> <comment>Initials, month and day are in the brackets.</comment>
+    <parameter>
+      <item value="0x39">Charles Barkley (BRK FEB 20)</item>
+      <item value="0x31">Dee Brown (DEE NOV 29)</item>
+      <item value="0x37">Derrick Coleman (DC_ JUN 21)</item>
+      <item value="0x38">Patrick Ewing (PAT AUG 5)</item>
+      <item value="0x3B">Shawn Kemp (KMP NOV 26)</item>
+      <item value="0x3C">Karl Malone (KRL JUL 24)</item>
+      <item value="0x32">Alonzo Mourning (ZO_ FEB 8)</item>
+      <item value="0x36">Hakeem Olajuwon (HAK JAN 21)</item>
+      <item value="0x33">Scottie Pippen (PIP SEP 25)</item>
+      <item value="0x3A">David Robinson (ROB AUG 6)</item>
+      <item value="0x34">Isiah Thomas (ZEK APR 30)</item>
+      <item value="0x35">Chris Webber (WEB MAR 1)</item>
+      <item value="0x30">Dominique Wilkins (DOM APR 16)</item>
+      <item value="0x1D">Paul Barker (PCB MAY 9)</item>
+      <item value="0x21">Steve Beran (SAB AUG 29)</item>
+      <item value="0x24">Ed Boon (EJB FEB 22)</item>
+      <item value="0x1A">Matt Booty (MVB APR 18)</item>
+      <item value="0x02">John Carlton (JMC AUG 5)</item>
+      <item value="0x1E">Pat Cox (PGC APR 11)</item>
+      <item value="0x27">Bill Dabelstein (DOZ DEC 31)</item>
+      <item value="0x29">Rachel Davies (RJD SEP 3)</item>
+      <item value="0x23">Warren Davis (WBD AUG 17)</item>
+      <item value="0x19">Linda Deal (LTD APR 30)</item>
+      <item value="0x18">Larry Debar (VLK NOV 9)</item>
+      <item value="0x14">Joe Dillon (JPD JUN 3)</item>
+      <item value="0x03">Sal Divita (SAL FEB 1)</item>
+      <item value="0x0D">Dan Forden (DWF SEP 28)</item>
+      <item value="0x2D">Raymond Gay (RMG AUG 11)</item>
+      <item value="0x13">Jim Gentile (JPG JAN 23)</item>
+      <item value="0x00">Tony Goskie (TWG DEC 7)</item>
+      <item value="0x2C">Chris Granner (CG_ DEC 4)</item>
+      <item value="0x12">Jim Green (JDG MAY 31)</item>
+      <item value="0x10">Jack Haeger (JEH JUL 13)</item>
+      <item value="0x26">Paul Heitsch (WMN NOV 11)</item>
+      <item value="0x06">Jon Hey (JWH SEP 20)</item>
+      <item value="0x2A">Kerri Hoskins (KER OCT 10)</item>
+      <item value="0x0F">Eugene Jarvis (EPJ JAN 27)</item>
+      <item value="0x0E">Eric Kinkead (DIE JAN 1)</item>
+      <item value="0x0A">Al Lasko (AML AUG 31)</item>
+      <item value="0x2F">Joe Linhoff (JFL APR 16)</item>
+      <item value="0x04">Shawn Liptak (SL_ JUN 24)</item>
+      <item value="0x1B">Mark Loffredo (ML_ MAY 25)</item>
+      <item value="0x15">John Lowes (JML NOV 4)</item>
+      <item value="0x1F">Ray Macika (REM MAR 26)</item>
+      <item value="0x28">Martin Martinez (MAM AUG 7)</item>
+      <item value="0x0C">Cary Mednick (CMM JUL 2)</item>
+      <item value="0x0B">Air Morris (WIL JAN 1)</item>
+      <item value="0x08">John Newcomer (JRN JUN 18)</item>
+      <item value="0x2B">Lorraine Olivia (LOR FEB 20)</item>
+      <item value="0x09">Sheridan Oursler (SNO JAN 3)</item>
+      <item value="0x1C">Mark Penacho (MDP JAN 13)</item>
+      <item value="0x07">George Petro (GNP OCT 8)</item>
+      <item value="0x22">Vince Pontarelli (VJP APR 11)</item>
+      <item value="0x01">Jamie Rivett (RJR JAN 17)</item>
+      <item value="0x20">Roger Sharpe (ROG AUG 1)</item>
+      <item value="0x11">Jake Simpson (JMS FEB 22)</item>
+      <item value="0x2E">Jason Skiles (JMS JUL 29)</item>
+      <item value="0x25">John Tobias (TOB AUG 24)</item>
+      <item value="0x17">Josh Tsui (JYT NOV 28)</item>
+      <item value="0x05">Mark J. Turmell (MJT MAR 22)</item>
+      <item value="0x16">John Vogel (VOG JUN 27)</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pw@10F0720=param</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1+P2 Select Score Team 1">
+    <parameter min="0" max="255" step="1"/>
+    <script state="change">
+      <action>maincpu.pb@10EAFD0=(param)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1+P2 Select Team 1"> <comment>You can make your changes anytime, but note that if you change your team mid-game, your on-screen players will not change, and neither will your team colours.</comment>
+    <parameter>
+      <item value="0x00">Atlanta</item>
+      <item value="0x01">Boston</item>
+      <item value="0x02">Charlotte</item>
+      <item value="0x03">Chicago</item>
+      <item value="0x04">Cleveland</item>
+      <item value="0x05">Dallas</item>
+      <item value="0x06">Denver</item>
+      <item value="0x07">Detroit</item>
+      <item value="0x08">Golden State</item>
+      <item value="0x09">Houston</item>
+      <item value="0x0A">Indiana</item>
+      <item value="0x0B">LA Clippers</item>
+      <item value="0x0C">LA Lakers</item>
+      <item value="0x0D">Miami</item>
+      <item value="0x0E">Milwaukee</item>
+      <item value="0x0F">Minnesota</item>
+      <item value="0x10">New Jersey</item>
+      <item value="0x11">New York</item>
+      <item value="0x12">Orlando</item>
+      <item value="0x13">Philadelphia</item>
+      <item value="0x14">Phoenix</item>
+      <item value="0x15">Portland</item>
+      <item value="0x16">Sacramento</item>
+      <item value="0x17">San Antonio</item>
+      <item value="0x18">Seattle</item>
+      <item value="0x19">Utah</item>
+      <item value="0x1A">Washington</item>
+      <item value="0x1B">Team NBA Jam</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@10F05C0=param|(maincpu.pb@10F05C0 BAND ~1F)</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P3+P4 Select Score Team 2">
+    <parameter min="0" max="255" step="1"/>
+    <script state="change">
+      <action>maincpu.pb@10EAFE0=(param)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3+P4 Select Team 2"> <comment>You can make your changes anytime, but note that if you change your team mid-game, your on-screen players will not change, and neither will your team colours.</comment>
+    <parameter>
+      <item value="0x00">Atlanta</item>
+      <item value="0x01">Boston</item>
+      <item value="0x02">Charlotte</item>
+      <item value="0x03">Chicago</item>
+      <item value="0x04">Cleveland</item>
+      <item value="0x05">Dallas</item>
+      <item value="0x06">Denver</item>
+      <item value="0x07">Detroit</item>
+      <item value="0x08">Golden State</item>
+      <item value="0x09">Houston</item>
+      <item value="0x0A">Indiana</item>
+      <item value="0x0B">LA Clippers</item>
+      <item value="0x0C">LA Lakers</item>
+      <item value="0x0D">Miami</item>
+      <item value="0x0E">Milwaukee</item>
+      <item value="0x0F">Minnesota</item>
+      <item value="0x10">New Jersey</item>
+      <item value="0x11">New York</item>
+      <item value="0x12">Orlando</item>
+      <item value="0x13">Philadelphia</item>
+      <item value="0x14">Phoenix</item>
+      <item value="0x15">Portland</item>
+      <item value="0x16">Sacramento</item>
+      <item value="0x17">San Antonio</item>
+      <item value="0x18">Seattle</item>
+      <item value="0x19">Utah</item>
+      <item value="0x1A">Washington</item>
+      <item value="0x1B">Team NBA Jam</item>
+    </parameter>
+    <script state="run">
+      <action>maincpu.pb@10F05D0=param|(maincpu.pb@10F05D0 BAND ~1F)</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

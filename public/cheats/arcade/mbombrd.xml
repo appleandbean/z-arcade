@@ -1,0 +1,68 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Time">
+    <script state="run">
+      <action>maincpu.pb@FFA00C=09</action>
+      <action>maincpu.pb@FFA00D=05</action>
+      <action>maincpu.pb@FFA00E=0A</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Finish this Match Now!">
+    <script state="on">
+      <action>maincpu.pb@FFA00C=00</action>
+      <action>maincpu.pb@FFA00D=00</action>
+      <action>maincpu.pb@FFA00E=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@FF907B=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Drain ALL Energy Now!">
+    <script state="on">
+      <action>maincpu.pb@FF907B=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@FF927B=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Drain ALL Energy Now!">
+    <script state="on">
+      <action>maincpu.pb@FF927B=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@FF947B=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P3 Drain ALL Energy Now!">
+    <script state="on">
+      <action>maincpu.pb@FF947B=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Infinite Energy">
+    <script state="run">
+      <action>maincpu.pb@FF967B=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P4 Drain ALL Energy Now!">
+    <script state="on">
+      <action>maincpu.pb@FF967B=00</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->

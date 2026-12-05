@@ -1,0 +1,271 @@
+<mamecheat version="1">
+
+  <cheat desc="Infinite Credits">
+    <script state="run">
+      <action>maincpu.pb@120022=99</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Time">
+    <script state="run">
+      <action>maincpu.pb@12045A=00</action>
+      <action>maincpu.pb@12045B=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Time Up Now!"> <comment>Demon appears</comment>
+    <script state="on">
+      <action>maincpu.pb@12045A=0A</action>
+      <action>maincpu.pb@12045B=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Infinite Time"> <comment>For 'TUMBLEPOP' bonus stages</comment>
+    <script state="run">
+      <action>maincpu.pb@1200B9=99</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get TUMBLEPOP Now!">
+    <script state="on">
+      <action>maincpu.pb@1200B4=01</action>
+      <action>maincpu.pb@1200B5=FF</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get letter - T           Now!">
+    <script state="on">
+      <action>maincpu.pb@1200B4=01|(maincpu.pb@1200B4 BAND ~01)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get letter - U           Now!">
+    <script state="on">
+      <action>maincpu.pb@1200B5=80|(maincpu.pb@1200B5 BAND ~80)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get letter - M           Now!">
+    <script state="on">
+      <action>maincpu.pb@1200B5=40|(maincpu.pb@1200B5 BAND ~40)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get letter - B           Now!">
+    <script state="on">
+      <action>maincpu.pb@1200B5=20|(maincpu.pb@1200B5 BAND ~20)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get letter - L           Now!">
+    <script state="on">
+      <action>maincpu.pb@1200B5=10|(maincpu.pb@1200B5 BAND ~10)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get letter - E           Now!">
+    <script state="on">
+      <action>maincpu.pb@1200B5=08|(maincpu.pb@1200B5 BAND ~08)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get letter - P (first)   Now!">
+    <script state="on">
+      <action>maincpu.pb@1200B5=04|(maincpu.pb@1200B5 BAND ~04)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get letter - O           Now!">
+    <script state="on">
+      <action>maincpu.pb@1200B5=02|(maincpu.pb@1200B5 BAND ~02)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Get letter - P (second)  Now!">
+    <script state="on">
+      <action>maincpu.pb@1200B5=01|(maincpu.pb@1200B5 BAND ~01)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="One hit for boss 1       Now!">
+    <script state="on">
+      <action>maincpu.pb@121425=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="One hit for boss 2       Now!">
+    <script state="on">
+      <action>maincpu.pb@121A25=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="One hit for boss 3       Now!">
+    <script state="on">
+      <action>maincpu.pb@1211E5=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="One hit for boss 4       Now!">
+    <script state="on">
+      <action>maincpu.pb@121365=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="One hit for boss 5 -B.P. Now!"> <comment>B.P. = bottom part</comment>
+    <script state="on">
+      <action>maincpu.pb@121DE5=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="One hit for boss 5 -M.P. Now!"> <comment>M.P. = medium part</comment>
+    <script state="on">
+      <action>maincpu.pb@121E45=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="One hit for boss 5 -Head Now!">
+    <script state="on">
+      <action>maincpu.pb@121EA5=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="One hit for boss 6 -L.P. Now!"> <comment>L.P. = left part</comment>
+    <script state="on">
+      <action>maincpu.pb@121A25=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="One hit for boss 6 -R.P. Now!"> <comment>R.P. = right part</comment>
+    <script state="on">
+      <action>maincpu.pb@121A85=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="One hit for boss 7       Now!">
+    <script state="on">
+      <action>maincpu.pb@121665=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="One hit for boss 8       Now!">
+    <script state="on">
+      <action>maincpu.pb@121D85=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="One hit for boss 9       Now!">
+    <script state="on">
+      <action>maincpu.pb@121A25=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="One hit for boss 10      Now!">
+    <script state="on">
+      <action>maincpu.pb@121425=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Go to world 9"> <comment>To be used at 'level select'</comment>
+    <script state="run">
+      <action>maincpu.pb@120099=08</action>
+    </script>
+  </cheat>
+
+  <cheat desc="Go to world 10"> <comment>To be used at 'level select'</comment>
+    <script state="run">
+      <action>maincpu.pb@120099=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P1 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@120473=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Invincibility">
+    <script state="run">
+      <action>maincpu.pw@12042A=00BE|(maincpu.pw@12042A BAND ~80FF)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always Have Power Up">
+    <script state="run">
+      <action>maincpu.pb@120458=01|(maincpu.pb@120458 BAND ~01)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always Have Speed Up">
+    <script state="run">
+      <action>maincpu.pb@120458=02|(maincpu.pb@120458 BAND ~02)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always Have Plasma Gun">
+    <script state="run">
+      <action>maincpu.pb@120458=04|(maincpu.pb@120458 BAND ~04)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Always Have Barrier">
+    <script state="run">
+      <action>maincpu.pb@120458=08|(maincpu.pb@120458 BAND ~08)</action>
+      <action>maincpu.pw@1204E4=02F0</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P1 Lose All Items Now!">
+    <script state="on">
+      <action>maincpu.pb@120458=00</action>
+    </script>
+  </cheat>
+
+  <cheat desc=" "/>
+
+  <cheat desc="P2 Infinite Lives">
+    <script state="run">
+      <action>maincpu.pb@120673=09</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Invincibility">
+    <script state="run">
+      <action>maincpu.pw@12062A=00BE|(maincpu.pw@12062A BAND ~80FF)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always Have Power Up">
+    <script state="run">
+      <action>maincpu.pb@120658=01|(maincpu.pb@120658 BAND ~01)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always Have Speed Up">
+    <script state="run">
+      <action>maincpu.pb@120658=02|(maincpu.pb@120658 BAND ~02)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always Have Plasma Gun">
+    <script state="run">
+      <action>maincpu.pb@120658=04|(maincpu.pb@120658 BAND ~04)</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Always Have Barrier">
+    <script state="run">
+      <action>maincpu.pb@120658=08|(maincpu.pb@120658 BAND ~08)</action>
+      <action>maincpu.pw@1206E4=02F0</action>
+    </script>
+  </cheat>
+
+  <cheat desc="P2 Lose All Items Now!">
+    <script state="on">
+      <action>maincpu.pb@120658=00</action>
+    </script>
+  </cheat>
+
+</mamecheat>
+<!-- Cheat file downloaded from http://www.mamecheat.co.uk, see cheat.txt for list of contributors. -->
