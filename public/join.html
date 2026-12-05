@@ -78,7 +78,22 @@
       <select id="turboSpeed"></select>
     </label>
     <p id="turboNote" class="hint small"></p>
+    <button id="seatBtn" class="btn hidden">자리 바꾸기</button>
     <button id="leaveBtn" class="btn warn">나가기</button>
+    <button class="btn ghost close-sheet">닫기</button>
+  </div>
+</div>
+
+<!-- 자리(1P~4P) 고르기: 오락실 게임에 처음 들어올 때, 게임 중 메뉴에서 -->
+<div id="seatSheet" class="sheet hidden">
+  <div class="sheet-card">
+    <h2>어느 자리로 할까요?</h2>
+    <p id="seatHint" class="hint small">자리마다 캐릭터가 정해진 게임이 많아요. 비어 있는 자리를 고르세요.</p>
+    <div id="seatBtns" class="seat-btns"></div>
+    <div class="row">
+      <button id="seatAuto" class="btn">빈자리 아무 데나</button>
+      <button id="seatSpect" class="btn">관전만 하기</button>
+    </div>
     <button class="btn ghost close-sheet">닫기</button>
   </div>
 </div>

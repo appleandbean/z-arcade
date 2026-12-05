@@ -19,6 +19,11 @@ const J = {
   conn: null,
   call: null,
   slot: null,
+  players: 4,
+  seatSelect: false, // 오락실 게임: 자리를 직접 고를 수 있다
+  roster: [],        // 방장이 보내 준 자리 목록(자리 고르기 창 표시용)
+  ep: 0,             // 방장이 준 자리 번호(입력에 붙여 보냄). 연결할 때마다 0으로
+  rv: 0,             // 마지막으로 받은 자리 목록 순번. 연결할 때마다 0으로
   layoutKey: null,
   pad: null,
   mask: 0,
@@ -129,13 +134,17 @@ async function connect() {
   if (J.leaving) return;
   if (J.conn) { try { J.conn.close(); } catch { /* 무시 */ } }
   J.welcomedAt = 0;
+  J.ep = 0;
+  J.rv = 0;
   const conn = peer.connect(PEER_PREFIX + J.code, { reliable: false, serialization: "json" });
   J.conn = conn;
   const startedAt = performance.now();
   let opened = false, done = false;
   conn.on("open", () => {
     opened = true;
-    conn.send({ t: "hello", cid: J.cid, name: J.name });
+    // ?seat=2 처럼 주소로 자리를 정해 왔으면 그 자리를 먼저 부탁한다(비어 있지 않으면 들어가서 고른다)
+    const want = Number(params.get("seat")) - 1;
+    conn.send({ t: "hello", cid: J.cid, name: J.name, want: Number.isInteger(want) && want >= 0 && want < 4 ? want : -1 });
     showOverlay("방장 화면을 기다리는 중…");
   });
   conn.on("data", onData);
@@ -164,16 +173,24 @@ function onData(msg) {
   if (!msg || typeof msg !== "object") return;
   switch (msg.t) {
     case "welcome": {
-      const slot = Number.isInteger(msg.slot) && msg.slot >= -1 && msg.slot <= 3 ? msg.slot : -1;
+      // 순서 보장이 없는 채널이라, 자리를 연달아 바꾸면 옛 welcome 이 늦게 올 수 있다 → 걸러 낸다
+      const ep = Number.isInteger(msg.ep) && msg.ep >= 0 ? msg.ep : 0;
+      if (ep < J.ep) break;
+      J.ep = ep;
+      const slot =Number.isInteger(msg.slot) && msg.slot >= -1 && msg.slot <= 3 ? msg.slot : -1;
       const players = Number.isInteger(msg.players) ? Math.max(1, Math.min(4, msg.players)) : 4;
+      const prevSlot = J.slot;
+      const moved = J.welcomedAt && Number.isInteger(prevSlot) && prevSlot !== slot;
       J.slot = slot;
+      J.players = players;
+      J.seatSelect = !!msg.seatSelect;
       J.welcomedAt = performance.now();
       J.iceFails = 0;
       const title = String(msg.title || "").slice(0, 60);
       $("gameTitle").textContent = title;
       document.title = "Z-Arcade · " + (title || "참가");
       const badge = $("slotBadge");
-      if (slot > 0) {
+      if (slot >= 0) {
         badge.textContent = (slot + 1) + "P";
         badge.style.setProperty("--pc", PLAYER_COLORS[slot]);
         badge.classList.remove("spect");
@@ -198,19 +215,42 @@ function onData(msg) {
           onChange: m => { J.mask = m; sendInput(); },
         });
       }
-      J.pad.setEnabled(slot > 0);
+      J.pad.setEnabled(slot >= 0);
       bindTurbo(layoutKey);
-      if (slot <= 0) toast(`이 게임은 최대 ${players}인이라 관전으로 들어왔어요`, 3500);
+      $("seatBtn").classList.toggle("hidden", !J.seatSelect);
+      if (msg.pick && J.seatSelect) openSeatPicker();
+      else {
+        closeSeatPicker();
+        if (moved) toast(slot < 0 ? "관전으로 옮겼어요" : prevSlot < 0 ? `${slot + 1}P로 들어왔어요` : `${slot + 1}P 자리로 옮겼어요`);
+        else if (slot < 0 && !J.seatSelect) toast(`이 게임은 최대 ${players}인이라 관전으로 들어왔어요`, 3500);
+        else if (slot < 0 && !J.spectHinted) {
+          J.spectHinted = true; // 관전 안내는 한 번만
+          toast("관전 중이에요. 메뉴(☰)의 자리 바꾸기로 빈자리에 들어갈 수 있어요", 3500);
+        }
+      }
       setNet("연결됨", "ok");
       break;
     }
+    case "seat-no":
+      // 고른 자리를 다른 사람이 먼저 차지했거나 쓸 수 없음 → 이유를 알리고 다시 고르게 한다
+      toast(String(msg.reason || "그 자리는 고를 수 없어요").slice(0, 60), 3000);
+      if (J.seatSelect) openSeatPicker();
+      break;
     case "roster": {
+      // 늦게 도착한 옛 목록은 무시(순번이 없는 예전 방장 화면은 그대로 받는다)
+      if (Number.isInteger(msg.rv)) {
+        if (msg.rv < J.rv) break;
+        J.rv = msg.rv;
+      }
       // 받은 값은 숫자만 골라 쓰고, 화면에는 textContent 로만 넣는다
       const box = $("roster");
       box.textContent = "";
+      J.roster = [];
       for (const r of Array.isArray(msg.roster) ? msg.roster.slice(0, 4) : []) {
-        const s = Number(r && r.slot);
-        if (!Number.isInteger(s) || s < 0 || s > 3) continue;
+        if (!r || typeof r !== "object") continue;
+        const s = r.slot;
+        if (!Number.isInteger(s) || s < 0 || s > 3 || J.roster.some(x => x.slot === s)) continue;
+        J.roster.push({ slot: s, on: !!r.on, host: !!r.host, held: !!r.held, name: String(r.name || "").slice(0, 12) });
         const chip = document.createElement("span");
         chip.className = "chip" + (r.on ? " on" : "") + (s === J.slot ? " me" : "");
         chip.style.setProperty("--pc", PLAYER_COLORS[s]);
@@ -224,6 +264,7 @@ function onData(msg) {
         chip.textContent = "관전 " + sp;
         box.appendChild(chip);
       }
+      if (!$("seatSheet").classList.contains("hidden")) renderSeatPicker();
       break;
     }
     case "full":
@@ -294,10 +335,53 @@ function onCall(call) {
   call.on("error", dropped);
 }
 
+// ───────── 자리 고르기(오락실 게임) ─────────
+function renderSeatPicker() {
+  const seats = [];
+  for (let i = 0; i < J.players; i++) {
+    const r = J.roster.find(x => x.slot === i) || {};
+    const mine = i === J.slot;
+    const who = r.host ? "방장" : r.name || "친구";
+    seats.push({
+      slot: i,
+      current: mine,
+      taken: !mine && !!(r.on || r.held),
+      sub: mine ? "지금 내 자리" : r.on ? who : r.held ? "돌아올 친구 자리" : "비어 있음",
+    });
+  }
+  renderSeatButtons($("seatBtns"), seats, pickSeat);
+  const seated = Number.isInteger(J.slot) && J.slot >= 0;
+  $("seatAuto").classList.toggle("hidden", seated);
+  $("seatSpect").textContent = seated ? "관전으로 옮기기" : "관전만 하기";
+}
+function openSeatPicker() {
+  renderSeatPicker();
+  $("menuSheet").classList.add("hidden");
+  $("seatSheet").classList.remove("hidden");
+}
+function closeSeatPicker() { $("seatSheet").classList.add("hidden"); }
+function sendSeat(msg) {
+  closeSeatPicker();
+  try { if (J.conn && J.conn.open) J.conn.send(Object.assign({ t: "seat" }, msg)); else toast("방장과 다시 연결된 뒤에 골라 주세요"); } catch { /* 무시 */ }
+}
+function pickSeat(slot) {
+  if (slot === J.slot) { closeSeatPicker(); return; }
+  sendSeat({ slot });
+}
+// 고르기 창을 닫으면: 앉아 있으면 그냥 닫고, 아직 자리가 없으면 관전으로 지내겠다고 알린다
+// (관전 정원이 가득하면 방장이 거절하고 창이 다시 뜬다)
+function dismissSeatPicker() {
+  if (Number.isInteger(J.slot) && J.slot >= 0) closeSeatPicker();
+  else sendSeat({ slot: -1 });
+}
+$("seatAuto").onclick = () => sendSeat({ auto: true });
+$("seatSpect").onclick = () => sendSeat({ slot: -1 });
+$("seatBtn").onclick = openSeatPicker;
+
 // ───────── 입력 송신 ─────────
 function sendInput() {
-  if (J.leaving || !J.conn || !J.conn.open || !(J.slot > 0)) return;
-  try { J.conn.send({ t: "in", s: ++J.seq, m: J.mask, tb: J.turbo.bits, tr: J.turbo.frames }); } catch { /* 무시 */ }
+  if (J.leaving || !J.conn || !J.conn.open || !(Number.isInteger(J.slot) && J.slot >= 0)) return;
+  try { J.conn.send({ t: "in", s: ++J.seq, ep: J.ep, m: J.mask, tb: J.turbo.bits, tr: J.turbo.frames }); } catch { /* 무시 */ }
 }
 // 메뉴의 터보 줄을 지금 게임의 버튼 배치에 맞추고, 바뀌면 곧바로 방장에게 알린다
 function bindTurbo(layoutKey) {
@@ -326,23 +410,30 @@ $("soundBtn").onclick = () => {
   $("soundBtn").classList.add("hidden");
 };
 $("menuBtn").onclick = () => $("menuSheet").classList.remove("hidden");
-document.querySelectorAll(".close-sheet").forEach(b => b.onclick = () => $("menuSheet").classList.add("hidden"));
-$("menuSheet").addEventListener("click", e => { if (e.target.id === "menuSheet") $("menuSheet").classList.add("hidden"); });
+document.querySelectorAll(".close-sheet").forEach(b => {
+  const sheet = b.closest(".sheet");
+  b.onclick = () => sheet.id === "seatSheet" ? dismissSeatPicker() : sheet.classList.add("hidden");
+});
+document.querySelectorAll(".sheet").forEach(s => s.addEventListener("click", e => {
+  if (e.target !== s) return;
+  if (s.id === "seatSheet") dismissSeatPicker(); else s.classList.add("hidden");
+}));
 $("fsBtn").onclick = () => { toggleFullscreen(); $("menuSheet").classList.add("hidden"); };
 if (!fullscreenSupported()) $("fsBtn").classList.add("hidden");
 Vibe.bind($("vibeStick"), $("vibeBtn"), $("vibeNote"));
 GamepadView.bind($("gpFull"), $("gpNote"));
+bindTurbo(null); // 방장에게 연결되기 전에는 안내만 보인다
 $("sharpBtn").onclick = () => {
   const on = $("video").classList.toggle("sharp");
   $("sharpBtn").textContent = on ? "화면 부드럽게" : "화면 선명하게";
 };
 $("leaveBtn").onclick = () => {
   // 먼저 모든 버튼을 뗀 상태를 보내고, 그다음 입력 전송을 멈춘다
-bindTurbo(null); // 방장에게 연결되기 전에는 안내만 보인다
   J.mask = 0;
   sendInput();
   J.leaving = true;
-  try { J.conn && J.conn.send({ t: "bye" }); } catch { /* 무시 */ }
+  // leave: 진짜로 나감 → 방장이 내 자리를 바로 비운다
+  try { J.conn && J.conn.send({ t: "bye", leave: true }); } catch { /* 무시 */ }
   setTimeout(() => { try { J.peer && J.peer.destroy(); } catch { /* 무시 */ } location.href = "index.html"; }, 150);
 };
 window.addEventListener("pagehide", () => {

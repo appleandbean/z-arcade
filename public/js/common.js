@@ -420,7 +420,7 @@ function resolveGameConfig(entry) {
   const base = fileBase(entry.fileName);
   const preset = findPreset(entry.system, base);
   const layoutKey = entry.layout || (preset && preset.layout) || sys.layout;
-  return {
+  const cfg = {
     system: entry.system,
     core: sys.core,
     layoutKey,
@@ -435,6 +435,32 @@ function resolveGameConfig(entry) {
     // 시작 버튼이 실제로 누를 버튼(4인 기판은 시작 버튼이 없어 점프로 시작)
     startBits: (preset && preset.startBits) || [RP.START],
   };
+  // 자리 고르기: 오락실 게임은 자리(1P~4P)마다 캐릭터가 정해진 경우가 많아, 방장·참가자가 직접 자리를 고른다
+  cfg.seatSelect = SEAT_SELECT_SYSTEMS.includes(entry.system) && cfg.players > 1;
+  return cfg;
+}
+
+// 방장·참가자가 자리를 직접 고르는 기종(콘솔은 지금처럼 자동 배정)
+const SEAT_SELECT_SYSTEMS = ["arcade", "mame"];
+
+// 자리 고르기 버튼을 그린다. seats: [{ slot, sub, taken, current }], onPick(slot)
+// 이름 같은 받은 값은 textContent 로만 넣는다.
+function renderSeatButtons(box, seats, onPick) {
+  box.textContent = "";
+  for (const s of seats) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "seat-btn" + (s.current ? " current" : "");
+    b.style.setProperty("--pc", PLAYER_COLORS[s.slot] || "#888");
+    b.disabled = !!s.taken;
+    const big = document.createElement("b");
+    big.textContent = (s.slot + 1) + "P";
+    const small = document.createElement("small");
+    small.textContent = s.sub || "";
+    b.append(big, small);
+    b.onclick = () => onPick(s.slot);
+    box.appendChild(b);
+  }
 }
 
 // 화면 꺼짐 방지(지원 기기만)

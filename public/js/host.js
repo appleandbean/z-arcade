@@ -76,7 +76,9 @@ const S = {
   started: false,    // 에뮬레이터 시작 완료
   peer: null,
   code: null,
-  slots: [],         // index = 플레이어 번호(0=방장). { cid, name, conn, call, connected, lastSeen, mask }
+  slots: [],         // index = 플레이어 번호(0=1P). 방장 자리는 S.hostSlot. { cid, name, conn, call, connected, lastSeen, mask }
+  host: null,        // 방장 자리 표시용 객체(S.slots[S.hostSlot] === S.host)
+  hostSlot: 0,       // 방장 자리(오락실 게임은 방장이 고른다)
   spectators: new Map(), // conn.peer → { conn, call, name, cid }
   prevMask: [0, 0, 0, 0],
   quality: localStorage.getItem("zarcade.quality") || "mid",
@@ -102,7 +104,8 @@ async function renderLibrary() {
         <span class="g-meta">${escapeHtml(SYSTEMS[e.system] ? SYSTEMS[e.system].name : e.system)} · 최대 ${cfg.players}인 · ${escapeHtml(e.fileName)}</span>
       </button>
       <button class="game-del" aria-label="삭제">✕</button>`;
-    li.querySelector(".game-main").onclick = () => startFromLibrary(e.id);
+    // 오락실 게임은 방장이 몇 P로 할지 먼저 고른다(고른 버튼을 누르는 순간 게임 시작)
+    li.querySelector(".game-main").onclick = () => cfg.seatSelect ? askHostSeat(e, cfg) : startFromLibrary(e.id, 0);
     li.querySelector(".game-del").onclick = async () => {
       if (confirm(`'${cfg.title}'을(를) 이 휴대폰 목록에서 지울까요?`)) { await Library.remove(e.id); renderLibrary(); }
     };
@@ -140,7 +143,7 @@ $("addOk").onclick = async () => {
   renderLibrary();
 };
 
-async function startFromLibrary(id) {
+async function startFromLibrary(id, hostSlot) {
   if (S.starting || S.game) return; // 연달아 눌러도 한 번만 시작
   S.starting = true;
   enterFullscreen(); // 터치 직후에 바로 요청해야 휴대폰에서 거부되지 않는다
@@ -149,13 +152,87 @@ async function startFromLibrary(id) {
   if (!e) { S.starting = false; return toast("게임을 찾을 수 없습니다"); }
   Library.update(id, { lastPlayed: Date.now() });
   const file = new File([e.blob], e.fileName, { type: e.blob.type || "application/octet-stream" });
-  startGame(e, file);
+  startGame(e, file, hostSlot);
+}
+
+// 방장이 게임마다 마지막으로 고른 자리(다음에 같은 게임을 고를 때 표시)
+function loadHostSeats() {
+  try { return JSON.parse(localStorage.getItem("zarcade.hostSeat") || "{}") || {}; } catch { return {}; }
+}
+function rememberHostSeat(id, slot) {
+  const m = loadHostSeats();
+  m[id] = slot;
+  try { localStorage.setItem("zarcade.hostSeat", JSON.stringify(m)); } catch { /* 무시 */ }
+}
+
+// 게임 시작 전: 방장 자리 고르기
+function askHostSeat(entry, cfg) {
+  if (S.starting || S.game) return;
+  const last = loadHostSeats()[entry.id];
+  const hasLast = Number.isInteger(last) && last >= 0 && last < cfg.players;
+  const cur = hasLast ? last : 0;
+  $("seatTitle").textContent = "몇 P로 할까요?";
+  $("seatHint").textContent = `${cfg.title} · 최대 ${cfg.players}인. 친구들은 들어올 때 남은 자리 중에서 고릅니다.`;
+  const seats = [];
+  for (let i = 0; i < cfg.players; i++) seats.push({ slot: i, sub: i === cur && hasLast ? "지난번 자리" : "", current: i === cur });
+  renderSeatButtons($("seatBtns"), seats, slot => {
+    closeSheets();
+    rememberHostSeat(entry.id, slot);
+    startFromLibrary(entry.id, slot);
+  });
+  openSheet("seatSheet");
+}
+
+// 게임 중: 방장 자리 바꾸기(비어 있는 자리로만)
+function openHostSeatPicker() {
+  if (!S.game || !S.game.seatSelect) return;
+  $("seatTitle").textContent = "내 자리 바꾸기";
+  $("seatHint").textContent = "친구가 쓰고 있는 자리는 고를 수 없어요.";
+  const seats = [];
+  for (let i = 0; i < S.game.players; i++) {
+    const s = S.slots[i];
+    const mine = s === S.host;
+    const other = !mine && seatHolder(i);
+    const back = !mine && !other && reservedBy(i);
+    seats.push({ slot: i, current: mine, taken: !!(other || back), sub: mine ? "지금 내 자리" : other ? other.name : back ? "돌아올 친구 자리" : "비어 있음" });
+  }
+  renderSeatButtons($("seatBtns"), seats, slot => { closeSheets(); setHostSlot(slot); });
+  closeSheets();
+  openSheet("seatSheet");
+}
+
+function setHostSlot(n) {
+  if (!S.game || !S.game.seatSelect || !Number.isInteger(n) || n < 0 || n >= S.game.players || n === S.hostSlot) return;
+  const holder = seatHolder(n);
+  if (holder) return toast(`${holder.name} 님이 쓰고 있는 자리예요`);
+  if (reservedBy(n)) return toast("곧 돌아올 친구 자리예요. 잠시 뒤에 다시 골라 주세요");
+  const old = S.hostSlot;
+  const prev = S.slots[n];
+  if (prev && prev !== S.host) prev.slot = -1; // 잠시 끊겨 있던 참가자의 자리는 비운다(다시 들어오면 새로 고른다)
+  applyMask(old, 0, { bits: 0, frames: 3 });
+  S.slots[old] = undefined;
+  S.hostSlot = n;
+  S.slots[n] = S.host;
+  saveSlot("host", n);
+  if (S.entry) rememberHostSeat(S.entry.id, n);
+  applyMask(n, S.pad ? S.pad.mask : 0, S.turbo);
+  updateSeatBtn();
+  toast(`방장 자리를 ${n + 1}P로 바꿨어요`);
+  pushRoster();
+}
+
+function updateSeatBtn() {
+  const on = !!(S.game && S.game.seatSelect);
+  $("seatBtn").classList.toggle("hidden", !on);
+  if (on) $("seatBtn").textContent = `내 자리 바꾸기 (지금 ${S.hostSlot + 1}P)`;
 }
 
 // ───────────────────────── 3. 게임 실행 ─────────────────────────
-function startGame(entry, file) {
+function startGame(entry, file, hostSlot) {
   S.entry = entry;
   S.game = resolveGameConfig(entry);
+  // 방장 자리: 오락실 게임은 방장이 고른 자리, 그 밖에는 1P
+  S.hostSlot = S.game.seatSelect && Number.isInteger(hostSlot) && hostSlot >= 0 && hostSlot < S.game.players ? hostSlot : 0;
   document.title = "Z-Arcade · " + S.game.title;
   $("libraryView").classList.add("hidden");
   $("gameView").classList.remove("hidden");
@@ -163,7 +240,7 @@ function startGame(entry, file) {
   enterFullscreen();
   WakeLock.init();
 
-  // 방장 패드 = 1P
+  // 방장 패드 = S.hostSlot 자리(게임 중에 바뀔 수 있으므로 매번 S.hostSlot 을 읽는다)
   S.turbo = Turbo.get(S.game.layoutKey);
   S.pad = createPad({
     root: $("pad"),
@@ -171,14 +248,17 @@ function startGame(entry, file) {
     selectLabel: S.game.selectLabel,
     startLabel: S.game.startLabel,
     startBits: S.game.startBits,
-    onChange: m => applyMask(0, m, S.turbo),
+    onChange: m => applyMask(S.hostSlot, m, S.turbo),
   });
   S.pad.setTurbo(S.turbo.bits);
   Turbo.bind({
     box: $("turboBtns"), speedSel: $("turboSpeed"), note: $("turboNote"), layoutKey: S.game.layoutKey,
-    onChange: t => { S.turbo = t; S.pad.setTurbo(t.bits); applyMask(0, S.pad.mask, t); },
+    onChange: t => { S.turbo = t; S.pad.setTurbo(t.bits); applyMask(S.hostSlot, S.pad.mask, t); },
   });
-  S.slots[0] = { cid: "host", name: "방장", connected: true, mask: 0 };
+  S.host = { cid: "host", name: "방장", connected: true, mask: 0 };
+  S.slots[S.hostSlot] = S.host;
+  saveSlot("host", S.hostSlot); // 이 자리를 기억해 두던 참가자 기록은 지운다
+  updateSeatBtn();
 
   // EmulatorJS 설정(전역 변수 방식). ZARCADE_RA_CFG 는 멀티탭·포스코어 같은 4인 주변기기 설정
   Object.assign(window, {
@@ -393,7 +473,7 @@ function buildOutgoingStream() {
 
 // ───────────────────────── 5. 방(P2P) ─────────────────────────
 function allGuests() {
-  return [...S.slots.slice(1).filter(Boolean), ...S.spectators.values()].filter(g => g.conn && g.connected);
+  return [...S.slots.filter(s => s && s !== S.host), ...S.spectators.values()].filter(g => g.conn && g.connected);
 }
 
 function openRoom() {
@@ -408,6 +488,8 @@ function openRoom() {
     const peer = new Peer(PEER_PREFIX + code, opts);
     S.peer = peer;
     peer.on("open", () => {
+      // 게임을 바꿔 방을 다시 연 경우: 먼저 있던 친구들이 돌아올 자리를 60초 동안 비워 둔다
+      if (HAD_ROOM && !reserveUntil) reserveUntil = Date.now() + 60_000;
       sessionStorage.setItem("zarcade.roomCode", code);
       $("roomCode").textContent = code;
       $("inviteCode").textContent = code;
@@ -453,7 +535,7 @@ function onGuestConnection(conn) {
     const pc = conn.peerConnection;
     if (!pc) return;
     if (["disconnected", "failed", "closed"].includes(pc.iceConnectionState)) {
-      if (g.slot > 0 && S.slots[g.slot] === g) applyMask(g.slot, 0);
+      if (g.slot >= 0 && S.slots[g.slot] === g) applyMask(g.slot, 0);
       if (pc.iceConnectionState !== "disconnected") { clearInterval(watch); gone(); }
     }
     if (!conn.open && pc.iceConnectionState === "closed") clearInterval(watch);
@@ -468,12 +550,20 @@ function onGuestMessage(g, msg) {
     case "hello": {
       if (g.cid) return; // 한 연결에서 인사는 한 번만
       g.cid = String(msg.cid || "").slice(0, 64) || randomId(8);
+      if (g.cid === "host") g.cid = randomId(8); // 방장 자리 기록과 겹치지 않게
       g.name = String(msg.name || "").slice(0, 12) || "친구";
-      assignSlot(g);
+      // want: 참가 주소에 ?seat=번호 로 미리 정한 자리(0부터). 없으면 들어온 뒤 고른다
+      assignSlot(g, Number.isInteger(msg.want) ? msg.want : -1);
       break;
     }
+    case "seat":
+      // 참가자가 자리를 고름: slot(0부터), -1 = 관전, auto = 빈자리 아무 데나
+      if (g.cid) requestSeat(g, msg.auto ? "auto" : (Number.isInteger(msg.slot) ? msg.slot : -2));
+      break;
     case "in": {
-      if (g.slot <= 0 || S.slots[g.slot] !== g) return;
+      if (g.slot < 0 || S.slots[g.slot] !== g) return;
+      // 자리를 옮기기 전에 보낸 입력은 버린다(ep 를 안 보내는 예전 참가 화면은 그대로 받는다)
+      if (Number.isInteger(msg.ep) && msg.ep !== g.ep) return;
       const seq = Number(msg.s) || 0;
       if (seq <= g.lastSeq && g.lastSeq - seq < 100000) return; // 늦게 도착한 옛 입력은 버림
       g.lastSeq = seq;
@@ -490,6 +580,8 @@ function onGuestMessage(g, msg) {
       if (g.cid && performance.now() - (g._lastRecall || 0) > 5000) { g._lastRecall = performance.now(); ensureCall(g, true); }
       break;
     case "bye":
+      // leave: 참가자가 '나가기'를 누름 → 자리를 바로 비운다(새로고침·앱 전환은 자리를 잠시 맡아 둔다)
+      if (msg.leave) releaseSeat(g, true);
       onGuestGone(g);
       break;
   }
@@ -506,48 +598,159 @@ function saveSlot(cid, slot) {
   try { sessionStorage.setItem("zarcade.slotMap", JSON.stringify(m)); } catch { /* 무시 */ }
 }
 
-function assignSlot(g) {
-  const max = S.game ? S.game.players : 4;
-  // 1) 같은 기기(cid)가 쓰던 자리 우선
-  let slot = S.slots.findIndex((s, i) => i > 0 && s && s.cid === g.cid);
-  if (slot > 0) {
-    const old = S.slots[slot];
+function forgetSlot(cid) {
+  const m = loadSlotMap();
+  if (!(cid in m)) return;
+  delete m[cid];
+  try { sessionStorage.setItem("zarcade.slotMap", JSON.stringify(m)); } catch { /* 무시 */ }
+}
+
+// 방장이 게임을 바꿔 방을 다시 연 직후 60초 동안만, 다른 기기가 기억해 둔 자리를 비워 둔다(그 사람이 돌아올 자리).
+// 예전에는 이미 나간 사람의 기록까지 계속 피해서, 순서대로 들어와도 2P를 건너뛰고 3P가 되는 일이 있었다.
+const HAD_ROOM = !!sessionStorage.getItem("zarcade.roomCode");
+let reserveUntil = 0;
+
+const SEAT_HOLD = 60_000; // 잠깐 끊긴 참가자의 자리를 맡아 두는 시간
+function maxPlayers() { return S.game ? S.game.players : 4; }
+
+// i번 자리를 지금 쓰고 있는(또는 잠깐 끊겨 맡아 둔) 사람. except 는 본인이라 빼고 본다.
+function seatHolder(i, except) {
+  const s = S.slots[i];
+  if (!s || s === except) return null;
+  if (s === S.host || s.connected || Date.now() - s.lastSeen <= SEAT_HOLD) return s;
+  return null;
+}
+// 방을 다시 연 직후, 아직 돌아오지 않은 다른 기기가 기억해 둔 자리인지
+function reservedBy(i, g) {
+  if (Date.now() > reserveUntil) return null;
+  for (const [cid, s] of Object.entries(loadSlotMap())) {
+    if (s !== i || cid === "host" || (g && cid === g.cid)) continue;
+    if (S.slots.some(x => x && x.cid === cid) || [...S.spectators.values()].some(x => x.cid === cid)) continue; // 이미 돌아옴
+    return cid;
+  }
+  return null;
+}
+function seatFree(i, g) {
+  return Number.isInteger(i) && i >= 0 && i < maxPlayers() && !seatHolder(i, g) && !reservedBy(i, g);
+}
+// 빈자리 아무 데나: 1P부터 차례로. 다 차 있으면 돌아올 사람 몫으로 비워 둔 자리라도 쓴다.
+function autoSlot(g) {
+  const max = maxPlayers();
+  for (let i = 0; i < max; i++) if (seatFree(i, g)) return i;
+  for (let i = 0; i < max; i++) if (!seatHolder(i, g)) return i;
+  return -1;
+}
+// 관전 인원(자리를 고르는 중인 사람은 빼고 센다)
+function spectatorCount(except) {
+  return [...S.spectators.values()].filter(x => x !== except && x.connected && !x._gone && !x.picking).length;
+}
+// 자리를 고르는 중인 사람 수. 빈자리 수만큼만 받아, 관전 정원을 넘겨 영상 송출이 늘어나지 않게 한다.
+function pickerCount(except) {
+  return [...S.spectators.values()].filter(x => x !== except && x.connected && !x._gone && x.picking).length;
+}
+// 앉을 수 있는 자리 수(autoSlot 과 같은 기준: 지금 쓰는 사람이 없는 자리)
+function openSeatCount(g) {
+  let n = 0;
+  for (let i = 0; i < maxPlayers(); i++) if (!seatHolder(i, g)) n++;
+  return n;
+}
+
+// 자리 번호(ep): 자리가 바뀔 때마다 늘린다. 참가자는 welcome 으로 받은 ep 를 입력에 붙여 보내고,
+// 방장은 ep 가 다른 입력(자리를 옮기기 전에 보낸 것)을 버린다. 순서 보장이 없는 채널이라 필요하다.
+let seatEpoch = 0;
+
+// 같은 기기(cid)가 새로 접속하면 예전 연결은 닫는다(한 기기가 자리 두 개를 차지하지 않게)
+function supersede(g) {
+  for (const x of [...S.slots.filter(Boolean), ...S.spectators.values()]) {
+    if (x === g || x === S.host || x.cid !== g.cid || x._gone) continue;
+    try { if (x.conn) x.conn.close(); } catch { /* 무시 */ }
+    onGuestGone(x);
+  }
+}
+
+// g 를 slot 자리에 앉힌다(앉아 있던 자리·관전 목록에서는 뺀다)
+function occupy(g, slot) {
+  if (g.slot >= 0 && g.slot !== slot && S.slots[g.slot] === g) { applyMask(g.slot, 0); S.slots[g.slot] = undefined; }
+  if (g.conn && S.spectators.get(g.conn.peer) === g) S.spectators.delete(g.conn.peer);
+  g.picking = false;
+  g.ep = ++seatEpoch;
+  g.slot = slot;
+  S.slots[slot] = g;
+  saveSlot(g.cid, slot);
+  applyMask(slot, 0, { bits: 0, frames: 3 }); // 새 사람의 터보 설정은 첫 입력 신호로 받는다
+}
+// g 가 앉아 있던 자리를 비운다. forget 이면 다시 들어와도 그 자리로 돌려보내지 않는다.
+function releaseSeat(g, forget) {
+  if (g.slot >= 0 && S.slots[g.slot] === g) { applyMask(g.slot, 0); S.slots[g.slot] = undefined; }
+  g.slot = -1;
+  if (forget && g.cid) forgetSlot(g.cid);
+}
+function toSpectator(g, picking) {
+  const was = g.slot;
+  releaseSeat(g, false);
+  if (was >= 0 || !g.ep) g.ep = ++seatEpoch;
+  g.picking = !!picking;
+  S.spectators.set(g.conn.peer, g);
+}
+
+function assignSlot(g, want) {
+  const max = maxPlayers();
+  let slot = -1;
+  supersede(g);
+  // 1) 같은 기기(cid)가 지금 쓰고 있는 자리(재접속)
+  const same = S.slots.findIndex(s => s && s !== S.host && s.cid === g.cid);
+  if (same >= 0 && same < max) {
+    const old = S.slots[same];
     if (old.conn && old.conn !== g.conn) { try { old.conn.close(); } catch { /* 무시 */ } if (old.call) try { old.call.close(); } catch { /* 무시 */ } }
+    slot = same;
   } else {
-    slot = -1;
     // 2) 방장이 새로고침(게임 바꾸기)하기 전에 이 기기가 쓰던 자리가 비어 있으면 그 자리
     const remembered = loadSlotMap()[g.cid];
-    if (remembered > 0 && remembered < max) {
-      const s = S.slots[remembered];
-      if (!s || !s.connected) slot = remembered;
+    if (Number.isInteger(remembered) && remembered >= 0 && remembered < max && !seatHolder(remembered, g)) slot = remembered;
+  }
+  // 같은 기기의 예전 관전 기록은 정리
+  for (const [k, x] of S.spectators) if (x !== g && x.cid === g.cid) S.spectators.delete(k);
+  // 3) 오락실: 주소로 미리 정한 자리가 비어 있으면 그 자리, 아니면 들어와서 직접 고른다
+  //    그 밖의 기종: 지금처럼 빈자리 자동 배정
+  let pick = false;
+  if (slot < 0) {
+    if (S.game && S.game.seatSelect) {
+      if (seatFree(want, g)) slot = want;
+      else pick = true;
+    } else {
+      slot = autoSlot(g);
     }
   }
-  if (slot <= 0) {
-    // 3) 빈자리 또는 60초 넘게 비어 있는 자리(다른 기기가 기억해 둔 자리는 가능하면 피한다)
-    const reserved = new Set(Object.entries(loadSlotMap()).filter(([cid]) => cid !== g.cid).map(([, s]) => s));
-    for (let pass = 0; pass < 2 && slot <= 0; pass++) for (let i = 1; i < max; i++) {
-      if (pass === 0 && reserved.has(i)) continue;
-      const s = S.slots[i];
-      if (!s || (!s.connected && Date.now() - s.lastSeen > 60_000)) { slot = i; break; }
-    }
-  }
-  if (slot > 0 && slot < max) {
-    g.slot = slot;
-    S.slots[slot] = g;
-    saveSlot(g.cid, slot);
-    applyMask(slot, 0, { bits: 0, frames: 3 }); // 새 사람의 터보 설정은 첫 입력 신호로 받는다
+  if (slot >= 0) {
+    occupy(g, slot);
   } else {
-    if (S.spectators.size >= MAX_SPECTATORS && !S.spectators.has(g.conn.peer)) {
+    // 자리를 고르는 동안과 관전은 관전 목록에 둔다. 고르는 사람은 빈자리 수만큼만 받고,
+    // 고를 자리가 없으면 관전으로, 관전도 가득하면 돌려보낸다.
+    const canPick = pick && pickerCount(g) < openSeatCount(g);
+    if (!canPick && spectatorCount(g) >= MAX_SPECTATORS) {
       safeSend(g.conn, { t: "full" });
       setTimeout(() => { try { g.conn.close(); } catch { /* 무시 */ } onGuestGone(g); }, 300);
       return;
     }
-    g.slot = -1;
-    S.spectators.set(g.conn.peer, g);
+    if (!canPick) pick = false;
+    toSpectator(g, pick);
   }
+  sendWelcome(g, pick);
+  toast(g.slot >= 0 ? `${g.name} 님이 ${g.slot + 1}P로 들어왔어요`
+    : pick ? `${g.name} 님이 들어와 자리를 고르는 중이에요` : `${g.name} 님이 관전으로 들어왔어요`);
+  if (allGuests().length) closeSheet("inviteSheet");
+  ensureCall(g);
+  pushRoster();
+}
+
+// pick: 참가자 화면에 자리 고르기 창을 띄우라는 뜻
+function sendWelcome(g, pick) {
   safeSend(g.conn, {
     t: "welcome",
     slot: g.slot,
+    ep: g.ep || 0, // 늦게 도착한 옛 welcome 을 참가자가 걸러 낼 수 있게
+    pick: !!pick,
+    seatSelect: !!S.game.seatSelect,
     title: S.game.title,
     system: S.game.system,
     layoutKey: S.game.layoutKey,
@@ -556,9 +759,44 @@ function assignSlot(g) {
     startLabel: S.game.startLabel,
     startBits: S.game.startBits,
   });
-  toast(g.slot > 0 ? `${g.name} 님이 ${g.slot + 1}P로 들어왔어요` : `${g.name} 님이 관전으로 들어왔어요`);
-  if (allGuests().length) closeSheet("inviteSheet");
-  ensureCall(g);
+}
+
+// 참가자의 자리 요청: n = 0부터의 자리 번호, -1 = 관전, "auto" = 빈자리 아무 데나
+function requestSeat(g, n) {
+  if (g._gone || !S.game) return;
+  const no = reason => { safeSend(g.conn, { t: "seat-no", reason }); pushRoster(); };
+  if (!S.game.seatSelect) return no("이 게임은 자리를 고를 수 없어요");
+  let auto = false;
+  if (n === "auto") {
+    if (g.slot >= 0) { sendWelcome(g, false); return; }
+    // 입장할 때 고를 자리가 있는지 판정한 기준(autoSlot)과 같게: 다 차 있으면 돌아올 사람 몫의 자리라도 쓴다
+    n = autoSlot(g);
+    if (n < 0) return no("빈자리가 없어요. 관전으로 볼 수 있어요");
+    auto = true;
+  }
+  if (n === -1) {
+    if (g.slot >= 0 || g.picking) {
+      // 자리를 고르던 사람이 관전을 택한 경우도 관전 정원을 지킨다
+      if (spectatorCount(g) >= MAX_SPECTATORS) return no("관전 자리가 가득 찼어요. 빈자리를 골라 주세요");
+      const from = g.slot;
+      if (from >= 0) releaseSeat(g, true);
+      toSpectator(g, false);
+      toast(from >= 0 ? `${g.name} 님이 ${from + 1}P에서 관전으로 옮겼어요` : `${g.name} 님이 관전으로 들어왔어요`);
+    }
+    sendWelcome(g, false);
+    pushRoster();
+    return;
+  }
+  if (!Number.isInteger(n) || n < 0 || n >= S.game.players) return no("없는 자리예요");
+  if (n === g.slot) { sendWelcome(g, false); return; }
+  if (auto ? seatHolder(n, g) : !seatFree(n, g)) {
+    const h = seatHolder(n, g);
+    return no(h ? `${h.name} 님이 쓰고 있는 자리예요` : "다른 친구가 곧 돌아올 자리예요. 잠시 뒤에 다시 골라 주세요");
+  }
+  const from = g.slot;
+  occupy(g, n);
+  sendWelcome(g, false);
+  toast(from >= 0 ? `${g.name} 님이 ${from + 1}P에서 ${n + 1}P로 옮겼어요` : `${g.name} 님이 ${n + 1}P를 골랐어요`);
   pushRoster();
 }
 
@@ -599,9 +837,10 @@ function onGuestGone(g) {
   g.lastSeen = Date.now();
   clearInterval(g._watch);
   // 같은 기기가 새로 접속해 자리를 이어받았다면 그 자리의 입력은 건드리지 않는다
-  if (g.slot > 0 && S.slots[g.slot] === g) applyMask(g.slot, 0);
+  if (g.slot >= 0 && S.slots[g.slot] === g) applyMask(g.slot, 0);
   if (g.call) { try { g.call.close(); } catch { /* 무시 */ } g.call = null; }
-  S.spectators.delete(g.conn && g.conn.peer);
+  // 같은 참가자 주소로 다시 들어온 새 연결은 지우지 않는다
+  if (g.conn && S.spectators.get(g.conn.peer) === g) S.spectators.delete(g.conn.peer);
   pushRoster();
 }
 
@@ -609,21 +848,38 @@ function safeSend(conn, msg) {
   try { if (conn && conn.open) conn.send(msg); } catch { /* 무시 */ }
 }
 
-function pushRoster() {
-  const max = S.game ? S.game.players : 4;
+// 자리 목록: on = 지금 접속 중, host = 방장 자리, held = 잠깐 끊긴 사람이나 돌아올 사람 몫으로 비워 둔 자리
+function buildRoster() {
+  const max = maxPlayers();
   const roster = [];
   for (let i = 0; i < max; i++) {
     const s = S.slots[i];
-    roster.push({ slot: i, name: s ? s.name : "", on: !!(s && s.connected) });
+    const on = !!(s && s.connected);
+    const held = !on && !!(seatHolder(i) || reservedBy(i));
+    roster.push({ slot: i, name: on || held ? (s && s.name) || "" : "", on, host: s === S.host, held });
   }
   const spect = [...S.spectators.values()].filter(g => g.connected).length;
+  return { roster, spect };
+}
+let lastRosterJson = "";
+let rosterSeq = 0; // 순번: 참가자가 늦게 도착한 옛 목록을 걸러 낸다
+function pushRoster() {
+  const { roster, spect } = buildRoster();
+  lastRosterJson = JSON.stringify([roster, spect]);
+  const rv = ++rosterSeq;
   // 방장 화면 표시
   const box = $("roster");
   box.innerHTML = roster.map(r =>
-    `<span class="chip ${r.on ? "on" : ""}" style="--pc:${PLAYER_COLORS[r.slot]}">${r.slot + 1}P${r.on ? " " + escapeHtml(r.name) : ""}</span>`
+    `<span class="chip ${r.on ? "on" : ""} ${r.host ? "me" : ""}" style="--pc:${PLAYER_COLORS[r.slot]}">${r.slot + 1}P${r.on ? " " + escapeHtml(r.name) : r.held ? " 대기" : ""}</span>`
   ).join("") + (spect ? `<span class="chip spect">관전 ${spect}</span>` : "");
-  for (const g of allGuests()) safeSend(g.conn, { t: "roster", roster, spect });
+  for (const g of allGuests()) safeSend(g.conn, { t: "roster", roster, spect, rv });
 }
+// 맡아 둔 자리가 시간이 지나 풀리는 것처럼 사건 없이 바뀌는 상태도 알린다
+setInterval(() => {
+  if (!S.game) return;
+  const { roster, spect } = buildRoster();
+  if (JSON.stringify([roster, spect]) !== lastRosterJson) pushRoster();
+}, 3000);
 
 function setNet(text, cls) {
   const n = $("netStatus");
@@ -639,6 +895,7 @@ document.querySelectorAll(".close-sheet").forEach(b => b.onclick = closeSheets);
 document.querySelectorAll(".sheet").forEach(s => s.addEventListener("click", e => { if (e.target === s) closeSheets(); }));
 
 $("inviteBtn").onclick = () => openSheet("inviteSheet");
+$("seatBtn").onclick = openHostSeatPicker;
 $("menuBtn").onclick = () => openSheet("menuSheet");
 $("shareBtn").onclick = async () => {
   const url = joinUrl(S.code);
@@ -667,9 +924,9 @@ $("fsBtn").onclick = () => { toggleFullscreen(); closeSheets(); };
 setInterval(() => {
   if (!S.started) return;
   const now = performance.now();
-  for (let i = 1; i < 4; i++) {
+  for (let i = 0; i < 4; i++) {
     const g = S.slots[i];
-    if (!g || g._gone) continue;
+    if (!g || g === S.host || g._gone) continue;
     if ((rawMask[i] || wantMask[i] || S.prevMask[i]) && now - (g.lastIn || 0) > INPUT_TIMEOUT) applyMask(i, 0);
   }
 }, 250);
@@ -706,7 +963,8 @@ document.addEventListener("visibilitychange", () => {
     // &device=teamplayer|teamplayer2|wayplay|jcart : 목록에 없는 ROM(4인 시험 ROM 등)을 4인 어댑터로 시험
     const device = params.get("device");
     if (device) (GAMES_4P[entry.system] = GAMES_4P[entry.system] || {})[fileBase(name)] = { title: name, players: 4, device: device === "jcart" ? undefined : device };
-    startGame(entry, file);
+    // &seat=2 : 방장을 2P로 시작(오락실 게임만)
+    startGame(entry, file, (Number(params.get("seat")) || 1) - 1);
     return;
   }
   renderLibrary();
