@@ -88,6 +88,7 @@ const S = {
   pad: null,
   run: "video",      // 연결 방식: "video"(방장 화면을 영상으로 보냄) | "local"(각자 실행: 참가자 휴대폰도 게임을 돌림)
   rom: null,         // 각자 실행 모드에서 참가자에게 보낼 게임 파일 { hash, size, name, file }
+  gen: randomId(8),  // 게임 회차: 방장 페이지가 새로 열릴 때마다 바뀐다(참가자의 맞추기 요청이 이번 게임의 것인지 확인)
 };
 
 // ───────────────────────── 2. 게임 목록 화면 ─────────────────────────
@@ -290,13 +291,17 @@ function startGame(entry, file, hostSlot, run) {
   updateSeatBtn();
 
   // EmulatorJS 설정(전역 변수 방식). 각자 실행 모드의 참가자와 같은 설정을 쓰도록 common.js 의 emulatorGlobals 로 만든다
-  // 치트 파일(js/cheats.js): 각자 실행 모드에서는 3단계에서 참가자에게도 같은 파일·구성을 맞춰야 한다(docs/netplay-phase2.md)
-  Object.assign(window, emulatorGlobals(S.game, file, { localRun: S.run === "local" }), {
-    EJS_externalFiles: Cheats.filesFor(S.game.core, fileBase(entry.fileName)), // FBNeo 치트 파일(js/cheats.js)
+  // 치트(js/cheats.js)는 각자 실행 모드에서 쓰지 않는다: 참가자 휴대폰에 같은 치트 파일·구성을 맞추는 일은 아직 없다(docs/netplay-phase3.md)
+  const local = S.run === "local";
+  Object.assign(window, emulatorGlobals(S.game, file, { localRun: local }), {
+    EJS_externalFiles: local ? {} : Cheats.filesFor(S.game.core, fileBase(entry.fileName)), // FBNeo 치트 파일(js/cheats.js)
     EJS_onGameStart: onEmulatorStarted,
   });
   // 프레임 단위 입력: 매 프레임 직전에 4자리의 최종 입력을 확정해 넣는다(첫 프레임부터 세도록 게임을 불러오기 전에 시작)
-  NetSync.start({ inputFor: frameInputs });
+  // 각자 실행: 실행한 프레임의 확정 입력을 참가자에게 보내고(lsFrameEnd), 입력을 넣지 못하면 넣을 때까지 진행하지 않는다(strict)
+  // 참가자가 상태를 받아 불러오는 동안에는 잠깐 진행을 멈춘다(lsHolding): 참가자가 뒤처지지 않은 채로 출발하게
+  // 입력을 끝내 넣지 못하고 진행하면(onGiveUp) 참가자에게 보낸 흐름과 달라졌을 수 있으므로 모두 다시 맞추게 한다
+  NetSync.start({ inputFor: local ? f => (lsHolding() ? null : frameInputs(f)) : frameInputs, onFrameEnd: local ? lsFrameEnd : null, strict: local, onGiveUp: local ? lsResyncAll : null });
   // EEPROM 초기화 후 리셋을 기다리는 기판: 정확히 BOOT_RESET_FRAME 프레임째 직전에 한 번 다시 시작
   if (S.game.bootReset) restartEmu(BOOT_RESET_FRAME);
   const s = document.createElement("script");
@@ -312,7 +317,7 @@ function onEmulatorStarted() {
   const emu = window.EJS_emulator;
   try { emu.elements.parent.blur && emu.elements.parent.blur(); } catch { /* 무시 */ }
   startCapture();
-  Cheats.onStarted(emu.gameManager, S.game.core, fileBase(S.entry.fileName));
+  if (S.run !== "local") Cheats.onStarted(emu.gameManager, S.game.core, fileBase(S.entry.fileName));
   if (S.game.bootReset) toast("첫 부팅 초기화 중… 잠시 후 자동으로 다시 시작합니다", 5000);
   // 이미 들어와 있던 친구들에게 화면 보내기
   for (const g of allGuests()) ensureCall(g);
@@ -406,11 +411,162 @@ function frameInputs(f) {
 
 // 게임을 처음부터 다시 시작한다. 게임 상태를 바꾸는 조작이므로 프레임 경계(at)에서 한다.
 // frame 을 주지 않으면 다음 프레임 직전에 한다. 리셋 전에 모인 짧은 탭은 버린다.
+// 각자 실행 모드에서는 명령 기록(lsCmds)에 남겨 참가자도 같은 프레임에 다시 시작하게 한다.
 function restartEmu(frame) {
-  return NetSync.at(frame === undefined ? NetSync.frame() : frame, () => {
+  let entry = null;
+  const f = NetSync.at(frame === undefined ? NetSync.frame() : frame, at => {
     tapLatch.fill(0);
-    window.EJS_emulator.gameManager.restart();
+    try {
+      window.EJS_emulator.gameManager.restart();
+    } catch (e) {
+      // 방장에서 실패한 명령은 참가자에게 보내지 않는다. 상태와 함께 이미 받은 참가자가 있을 수 있고
+      // 방장 게임이 일부만 바뀌었을 수도 있으므로, 각자 실행 중인 참가자는 모두 다시 맞추게 한다.
+      if (entry) { entry.failed = true; lsResyncAll(); }
+      throw e;
+    }
+    if (entry) entry.done = true;
+    lsSettleFrame = at + LS_SETTLE; // 다시 시작 직후에는 참가자에게 보낼 상태를 저장하지 않는다(아래 LS_SETTLE)
   });
+  if (S.run === "local") entry = lsCommand(f, "restart");
+  return f;
+}
+
+// ───────────────────────── 3-1. 각자 실행: 확정 입력 보내기(넷플레이 3단계, js/lockstep.js) ─────────────────────────
+// 각자 실행하는 참가자 g 에는 g.ls = { id, att, F, ack, exec, live, loaded, holdUntil } 가 붙는다.
+//  id: 맞추기 번호(상태를 보낼 때마다 새로), att: 참가자가 정한 시도 번호(늦게 온 그만둠 알림을 가려낸다),
+//  F: 보낸 상태의 프레임, ack: 참가자가 빠짐없이 받았다고 알린 마지막 프레임, exec: 참가자가 실제로 진행한 마지막 프레임,
+//  live: 참가자가 상태를 불러와 진행을 시작함(이때부터 영상을 보내지 않는다), loaded: 이 맞추기 번호의 상태를 불러왔다고 알림,
+//  holdUntil: 불러왔다는 알림을 기다리며 방장이 진행을 멈추는 마감 시각(0 = 멈추지 않음)
+const LS_BEHIND = 600;    // 참가자가 받거나 진행한 프레임이 이만큼(약 10초) 뒤처지면 멈추고 영상으로 돌린다(참가자가 다시 맞춤)
+const LS_HOLD_MS = 2500;  // 상태를 저장한 뒤 참가자가 불러왔다고 알릴 때까지 방장이 진행을 멈추는 최대 시간
+const LS_HOLD_GAP = 5000; // 방장 멈춤은 방 전체에서 이 간격에 한 번까지(여러 참가자가 잇달아 맞춰도 게임이 계속 멈추지 않게)
+const LS_SYNC_GAP = 3000; // 한 기기(cid)의 맞추기 요청은 이 간격에 한 번까지(다시 연결해도 이어서 센다)
+const LS_MAX_SENDS = 2;   // 동시에 보내는 상태 수
+// 부팅·다시 시작 뒤 이 프레임 수(약 2초)가 지나기 전에는 상태를 저장하지 않는다. 다시 시작 7프레임 뒤에 저장한 상태를 불러온
+// 참가자가 크게 갈라졌다: 상태에 담기지 않는 코어 내부 값이 부팅·다시 시작 직후 몇 프레임 동안 바뀌다가 자리 잡는 것으로 보인다
+// (참가자 쪽 미리 돌리기 LS_WARMUP 과 같은 현상, docs/netplay-phase3.md)
+const LS_SETTLE = 120;
+let lsSettleFrame = LS_SETTLE;
+const lsCmds = [];        // 프레임 지정 명령 기록 { id, f, k, done, failed }
+const lsSyncAt = new Map(); // 기기(cid) → 마지막 맞추기 요청 시각
+let lsCmdSeq = 0, lsSyncSeq = 0, lsLastHold = -1e9;
+
+// 상태를 저장해 보낸 뒤 아직 불러왔다는 알림이 없는 참가자가 있으면(최대 LS_HOLD_MS) 방장도 진행하지 않는다.
+// 그사이 방장이 앞서 가면 참가자가 그만큼 뒤처진 채로 출발하고, 휴대폰이 더 빨리 돌 수 없으면 그 뒤처짐이 계속 남는다.
+function lsHolding() {
+  const now = performance.now();
+  for (const g of allGuests()) if (g.ls && !g.ls.loaded && now < g.ls.holdUntil) return true;
+  return false;
+}
+
+function lsCommand(f, k) {
+  const entry = { id: ++lsCmdSeq, f, k, done: false, failed: false };
+  lsCmds.push(entry);
+  return entry;
+}
+
+// 방장이 프레임 하나를 실행할 때마다: 각자 실행하는 참가자에게 받지 못한 프레임부터 지금까지의 확정 입력을 보낸다
+function lsFrameEnd(frame) {
+  // 오래된 명령 기록 정리(입력 기록 보관 범위 밖)
+  while (lsCmds.length && lsCmds[0].f < frame - 1100) lsCmds.shift();
+  for (const g of allGuests()) if (g.ls) lsSend(g, frame);
+}
+function lsSend(g, frame) {
+  const ls = g.ls;
+  const last = frame - 1; // 실행을 마친 마지막 프레임
+  // 상태를 보내는 동안에는 참가자가 아직 받을 수 없으므로 뒤처짐을 따지지 않는다
+  if (!g.lsReq && last - Math.min(ls.ack, ls.exec) > LS_BEHIND) return lsStop(g, "behind");
+  // 보내는 쪽 대기열이 밀려 있으면 이번에는 건너뛴다(같은 구간을 프레임마다 쌓지 않고, 다음에 최신 ack 기준으로 다시 묶는다)
+  const dc = g.conn.dataChannel;
+  if ((g.conn.bufferSize || 0) > 0 || (dc && dc.bufferedAmount > 64 * 1024)) return;
+  const from = ls.ack + 1, to = Math.min(last, from + Lockstep.WINDOW - 1);
+  if (to < from) return;
+  const runs = Lockstep.encodeRuns(from, to, f => NetSync.masksAt(f));
+  if (!runs) return lsStop(g, "behind");
+  // 상태와 함께 보낸 명령(F 프레임)은 빼고, 그 뒤 프레임의 명령만 함께 보낸다(방장에서 실패한 명령은 보내지 않는다)
+  const c = lsCmds.filter(x => x.f >= from && x.f <= to && x.f > ls.F && !x.failed).map(x => [x.id, x.f, x.k]);
+  if (c.length > Lockstep.MAX_COMMANDS) return lsStop(g, "resync");
+  safeSend(g.conn, c.length ? { t: "ls", id: ls.id, a: from, r: runs, c } : { t: "ls", id: ls.id, a: from, r: runs });
+}
+// 각자 실행을 멈추고 영상으로 돌린다. why 를 주면 참가자에게 알린다(참가자가 스스로 그만둔 경우는 알리지 않음).
+// 이 알림이 빠지더라도, 참가자가 옛 번호로 받은 프레임을 알려 오면 다시 알린다("la" 처리)
+function lsStop(g, why) {
+  const ls = g.ls;
+  if (!ls) return;
+  g.ls = null;
+  if (why) safeSend(g.conn, { t: "ls-stop", id: ls.id, why });
+  if (ls.live && why === "behind") toast(`${g.name} 님 휴대폰이 게임을 따라오지 못해 영상으로 돌렸어요`, 3500);
+  ensureCall(g);
+  pushRoster();
+}
+// 방장 게임이 참가자에게 보낸 흐름과 달라졌을 수 있다(명령 실패, 입력 넣기 실패) → 각자 실행 중인 참가자를 모두 다시 맞추게 한다
+function lsResyncAll() {
+  for (const g of allGuests()) if (g.ls) lsStop(g, "resync");
+}
+
+// 참가자가 상태를 받으러 연 연결(metadata.kind = "sync"). 지금 방에 들어와 있는 참가자(같은 PeerJS 주소)에게만 보낸다.
+function lsGuestByPeer(peerId) {
+  return allGuests().find(g => g.cid && g.conn.peer === peerId) || null;
+}
+function onSyncConnection(conn) {
+  const close = () => { try { conn.close(); } catch { /* 무시 */ } };
+  if (S.run !== "local" || !S.rom) { setTimeout(close, 0); return; }
+  let asked = false, reqGuest = null, req = null, captured = false;
+  const noRequest = setTimeout(() => { if (!asked) close(); }, 10_000);
+  const no = reason => { Lockstep.sendJson(conn, { t: "err", reason }); setTimeout(close, 500); };
+  conn.on("data", d => {
+    if (asked || typeof d !== "string") return;
+    let m;
+    try { m = JSON.parse(d); } catch { return; }
+    if (!m || m.t !== "get") return;
+    asked = true;
+    clearTimeout(noRequest);
+    const g = lsGuestByPeer(conn.peer);
+    if (!S.started) return no("방장 게임이 아직 켜지는 중이에요");
+    if (!g || m.gen !== S.gen) return no("지금 방의 게임이 아니에요");
+    if (g.lsReq) return no("이미 맞추는 중이에요");
+    const now = performance.now();
+    if (now - (lsSyncAt.get(g.cid) || -1e9) < LS_SYNC_GAP) return no("잠시 뒤에 다시 맞춰 주세요");
+    if (allGuests().filter(x => x.lsReq).length >= LS_MAX_SENDS) return no("다른 친구와 맞추는 중이에요");
+    lsSyncAt.set(g.cid, now);
+    const att = Number.isInteger(m.att) ? m.att : 0;
+    const token = {};
+    reqGuest = g; req = token;
+    g.lsReq = token; // 진행 중인 맞추기(연결이 닫히면 취소)
+    const finish = () => { if (g.lsReq === token) g.lsReq = null; };
+    // 다음 프레임 경계에서 상태를 저장한다(그 프레임의 입력을 넣기 직전 = 프레임 f 를 실행하기 전 상태).
+    // 부팅·다시 시작 직후라면 자리 잡을 때까지 미룬다(그 사이 다시 시작하면 또 미룬다)
+    const capture = f => {
+      if (g.lsReq !== token) return; // 그사이 연결이 닫혀 취소됨
+      if (f < lsSettleFrame) { NetSync.at(lsSettleFrame, capture); return; }
+      captured = true;
+      let bytes = null;
+      try { bytes = window.EJS_emulator.gameManager.getState(); } catch (e) { console.warn("상태 저장 실패", e); }
+      if (!bytes || !bytes.length || g._gone || !conn.open) { finish(); return no("게임 상태를 저장하지 못했어요"); }
+      // 이 프레임에 아직 실행하지 않은 명령(상태 저장 뒤에 예약된 것)과 그 뒤의 명령을 함께 보낸다
+      const cmds = lsCmds.filter(x => x.f >= f && !x.done && !x.failed).map(x => [x.id, x.f, x.k]);
+      if (cmds.length > Lockstep.MAX_COMMANDS) { finish(); return no("예약된 명령이 너무 많아요"); }
+      const id = ++lsSyncSeq;
+      const old = g.ls;
+      const t = performance.now();
+      const hold = t - lsLastHold > LS_HOLD_GAP;
+      if (hold) lsLastHold = t;
+      g.ls = { id, att, F: f, ack: f - 1, exec: f - 1, live: !!(old && old.live), loaded: false, holdUntil: hold ? t + LS_HOLD_MS : 0 };
+      Lockstep.sendState(conn, { t: "meta", id, f, c: cmds }, bytes)
+        .catch(e => {
+          console.warn("상태 보내기 실패", e);
+          if (g.ls && g.ls.id === id) { if (g.ls.live) lsStop(g, null); else g.ls = null; }
+        })
+        .finally(finish);
+    };
+    NetSync.at(Math.max(NetSync.frame(), lsSettleFrame), capture);
+  });
+  conn.on("close", () => {
+    clearTimeout(noRequest);
+    // 상태를 저장하기 전에 닫혔으면 요청을 취소한다(저장한 뒤라면 보내기가 실패하며 정리된다)
+    if (reqGuest && reqGuest.lsReq === req && !captured) reqGuest.lsReq = null;
+  });
+  conn.on("error", close);
 }
 
 // ───────────────────────── 4. 화면·소리 송출 스트림 ─────────────────────────
@@ -527,8 +683,13 @@ function openRoom() {
       setNet("방 열림", "ok");
       if (!allGuests().length && !params.has("noinvite")) openSheet("inviteSheet");
     });
-    // 게임 파일 전송용 연결(각자 실행 모드)은 따로 처리한다
-    peer.on("connection", conn => (conn.metadata && conn.metadata.kind === "rom" ? onRomConnection(conn) : onGuestConnection(conn)));
+    // 게임 파일 전송용·상태 맞추기용 연결(각자 실행 모드)은 따로 처리한다
+    peer.on("connection", conn => {
+      const kind = conn.metadata && conn.metadata.kind;
+      if (kind === "rom") onRomConnection(conn);
+      else if (kind === "sync") onSyncConnection(conn);
+      else onGuestConnection(conn);
+    });
     peer.on("disconnected", () => {
       setNet("중개 서버 재연결 중…", "wait");
       setTimeout(() => { if (!peer.destroyed) peer.reconnect(); }, 1500);
@@ -651,6 +812,33 @@ function onGuestMessage(g, msg) {
       pushRoster();
       break;
     }
+    case "la": {
+      // 각자 실행: 참가자가 빠짐없이 받은 마지막 프레임(f), 다음에 진행할 프레임(x). live = 상태를 불러와 진행을 시작함
+      const ls = g.ls;
+      if (!Number.isInteger(msg.id) || !Number.isInteger(msg.f)) return;
+      if (!ls || msg.id !== ls.id) {
+        // 이미 멈춘(또는 바뀐) 맞추기 번호의 알림: 멈춤 알림이 빠졌을 수 있으므로 다시 알린다(0.3초에 한 번까지).
+        // 참가자가 새로 맞추는 중이면 옛 번호의 멈춤 알림은 무시한다.
+        if (performance.now() - (g.lsStopSent || 0) > 300) { g.lsStopSent = performance.now(); safeSend(g.conn, { t: "ls-stop", id: msg.id, why: "stale" }); }
+        return;
+      }
+      ls.loaded = true; // 참가자는 상태를 다 불러온 뒤에만 이 번호로 알린다
+      if (msg.f > ls.ack && msg.f < NetSync.frame()) ls.ack = msg.f;
+      if (Number.isInteger(msg.x)) ls.exec = Math.max(ls.exec, Math.min(msg.x - 1, ls.ack));
+      if (msg.live && !ls.live) {
+        ls.live = true;
+        // 이제 참가자 휴대폰이 게임 화면·소리를 직접 만든다 → 영상 송출을 끊는다
+        if (g.call) { const c = g.call; g.call = null; try { c.close(); } catch { /* 무시 */ } }
+        toast(`${g.name} 님 휴대폰에서 각자 실행 시작`);
+        pushRoster();
+      }
+      break;
+    }
+    case "ls-quit":
+      // 참가자가 각자 실행을 그만둠(에뮬레이터 오류 등) → 영상으로
+      // att: 참가자의 맞추기 시도 번호(다시 맞추다 실패해 새 맞추기 번호를 모를 때). 늦게 온 옛 시도의 알림은 무시한다
+      if (g.ls && (msg.id === g.ls.id || (Number.isInteger(msg.att) && msg.att > 0 && msg.att === g.ls.att))) lsStop(g, null);
+      break;
     case "need-video":
       // 참가자가 화면을 못 받고 있다고 알려 옴 → 화면 연결을 새로 건다(5초에 한 번까지)
       if (g.cid && performance.now() - (g._lastRecall || 0) > 5000) { g._lastRecall = performance.now(); ensureCall(g, true); }
@@ -838,11 +1026,11 @@ function sendWelcome(g, pick) {
   });
 }
 
-// 연결 방식 안내. 각자 실행이면 참가자가 받을 게임 파일과, 같은 설정인지 확인할 값(fp)을 함께 보낸다.
-// 화면은 3단계(lockstep)가 들어올 때까지 계속 영상으로 보낸다.
+// 연결 방식 안내. 각자 실행이면 참가자가 받을 게임 파일과, 같은 설정인지 확인할 값(fp), 게임 회차(gen)를 함께 보낸다.
+// 참가자는 게임을 준비한 뒤 gen 을 붙여 상태를 요청하고, 상태를 불러오면 영상 대신 자기 휴대폰 화면으로 본다.
 function runInfo() {
   if (S.run !== "local" || !S.rom) return { mode: "video" };
-  return { mode: "local", hash: S.rom.hash, size: S.rom.size, name: S.rom.name, system: S.game.system, fp: emulatorFingerprint(S.game) };
+  return { mode: "local", hash: S.rom.hash, size: S.rom.size, name: S.rom.name, system: S.game.system, fp: emulatorFingerprint(S.game), gen: S.gen };
 }
 
 // 참가자의 자리 요청: n = 0부터의 자리 번호, -1 = 관전, "auto" = 빈자리 아무 데나
@@ -886,6 +1074,7 @@ function requestSeat(g, n) {
 
 function ensureCall(g, force = false) {
   if (!S.started || !g.conn || !g.connected || g._gone) return;
+  if (g.ls && g.ls.live) return; // 각자 실행 중: 참가자 휴대폰이 화면을 직접 만든다
   if (g.call) {
     if (!force && g.call.open) return;
     // 다시 걸기: 기존 통화는 닫는다(한 연결당 화면 통화는 하나만)
@@ -942,7 +1131,8 @@ function buildRoster() {
     const held = !on && !!(seatHolder(i) || reservedBy(i));
     // ready: 각자 실행 모드에서 그 자리 참가자의 휴대폰에 게임이 준비됨
     const ready = on && s !== S.host && S.run === "local" && s.emu === "ready";
-    roster.push({ slot: i, name: on || held ? (s && s.name) || "" : "", on, host: s === S.host, held, ready });
+    const live = on && s !== S.host && !!(s.ls && s.ls.live); // 각자 실행 중(영상 없이 확정 입력으로 진행)
+    roster.push({ slot: i, name: on || held ? (s && s.name) || "" : "", on, host: s === S.host, held, ready, live });
   }
   const spect = [...S.spectators.values()].filter(g => g.connected).length;
   return { roster, spect };
@@ -956,7 +1146,7 @@ function pushRoster() {
   // 방장 화면 표시
   const box = $("roster");
   box.innerHTML = roster.map(r =>
-    `<span class="chip ${r.on ? "on" : ""} ${r.host ? "me" : ""}" style="--pc:${PLAYER_COLORS[r.slot]}">${r.slot + 1}P${r.on ? " " + escapeHtml(r.name) : r.held ? " 대기" : ""}${r.ready ? " ✓" : ""}</span>`
+    `<span class="chip ${r.on ? "on" : ""} ${r.host ? "me" : ""}" style="--pc:${PLAYER_COLORS[r.slot]}">${r.slot + 1}P${r.on ? " " + escapeHtml(r.name) : r.held ? " 대기" : ""}${r.live ? " ⚡" : r.ready ? " ✓" : ""}</span>`
   ).join("") + (spect ? `<span class="chip spect">관전 ${spect}</span>` : "");
   for (const g of allGuests()) safeSend(g.conn, { t: "roster", roster, spect, rv });
 }

@@ -259,9 +259,12 @@ button, input, select { font: inherit; color: inherit; }
 /* ───── 각자 실행 모드(넷플레이 2단계) ───── */
 /* 방장 게임 시작 창의 연결 방식 스위치 */
 .run-row { margin: 4px 0 10px; }
-/* 참가자 휴대폰의 에뮬레이터: 3단계(lockstep) 전까지는 가려 두고 영상을 본다. 개발용 ?showemu=1 이면 보인다 */
+/* 참가자 휴대폰의 에뮬레이터: 방장 게임에 맞추기 전에는 가려 두고 영상을 본다. 맞춘 뒤(body.local-live)에는 에뮬레이터 화면을 보이고 영상을 가린다.
+   EmulatorJS 화면은 만질 수 없게 둔다(멈춤·저장 같은 자체 기능이 방장과 다른 흐름을 만들지 않게). 개발용 ?showemu=1 이면 늘 보인다 */
 #game.local-emu { opacity: 0; pointer-events: none; }
 body.emu-visible #game.local-emu { opacity: 1; }
+body.local-live #game.local-emu { opacity: 1; }
+body.local-live #video { visibility: hidden; }
 /* 참가자 상단 줄: 게임 받는 중·준비됨 표시 */
 .run-badge { font-size: 12px; padding: 2px 8px; border-radius: 10px; background: #262c66; color: var(--muted); white-space: nowrap; }
 .run-badge.ok { background: #1f5c46; color: #c8ffe9; }
