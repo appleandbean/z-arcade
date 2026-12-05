@@ -8,7 +8,9 @@
 //  - 시작 맞추기: 참가자가 따로 연 "도착·순서 보장" 연결(metadata.kind = "sync")로 상태를 요청하면,
 //    방장은 다음 프레임 경계에서 상태를 저장해 {t:"meta", id, f, size, c} + 이진 조각 + {t:"end"} 로 보낸다.
 //    참가자는 NetSync.loadState 로 불러와 프레임 f 부터 이어 간다.
-// 이 파일은 양쪽이 함께 쓰는 부분(입력 묶음 줄이기·풀기, 상태 보내기·받기)만 담는다.
+//  - 디싱크 감지(4단계): 양쪽이 HASH_EVERY 프레임마다 상태 조각 해시를 만들고, 방장이 {t:"lh"} 로 보내면 참가자가 비교해
+//    크게 다르면 스스로 다시 맞춘다.
+// 이 파일은 양쪽이 함께 쓰는 부분(입력 묶음 줄이기·풀기, 상태 보내기·받기, 상태 해시)만 담는다.
 "use strict";
 
 const Lockstep = (() => {
@@ -57,6 +59,43 @@ const Lockstep = (() => {
       out.push({ id: c[0], f: c[1], k: c[2] });
     }
     return out;
+  }
+
+  // ───────── 디싱크 감지(4단계): 조각별 해시 ─────────
+  // 방장과 참가자가 같은 프레임 경계(HASH_EVERY 의 배수)에서 각자 상태를 저장해 조각마다 해시를 만들고, 참가자가 비교한다.
+  // 같은 진행이어도 상태의 몇 바이트(코어의 시간 관련 값 등)는 늘 흔들리므로 바이트 하나하나가 아니라
+  // "다른 조각의 수"로 판단한다. 흔들리는 바이트는 몇 조각에만 몰려 있고, 실제로 갈라지면 조각 대부분이 달라진다.
+  const HASH_EVERY = 300;           // 해시를 만드는 프레임 간격(약 5초)
+  const HASH_BLOCKS = 128;          // 상태를 나누는 최대 조각 수(조각 크기는 최소 1KB)
+  const MAX_HASHES = 4096;          // 받는 쪽이 받아들이는 최대 조각 수(MAX_STATE / 최소 조각)
+  // bytes → { s: 크기, bs: 조각 크기, h: [조각별 FNV-1a 32비트] }
+  const blockSize = s => Math.max(1024, Math.ceil(s / HASH_BLOCKS));
+  function blockHashes(bytes) {
+    const s = bytes.length;
+    const bs = blockSize(s);
+    const h = [];
+    for (let off = 0; off < s; off += bs) {
+      const end = Math.min(s, off + bs);
+      let x = 0x811c9dc5;
+      for (let i = off; i < end; i++) x = Math.imul(x ^ bytes[i], 0x01000193);
+      h.push(x >>> 0);
+    }
+    return { s, bs, h };
+  }
+  // 받은 해시 묶음이 형식에 맞는지(조각 크기가 blockHashes 의 규칙대로이고 조각 수가 크기와 맞는지)
+  function validHashes(o) {
+    if (!o || !Number.isInteger(o.s) || o.s <= 0 || o.s > MAX_STATE || o.bs !== blockSize(o.s) || !Array.isArray(o.h)) return false;
+    if (o.h.length > MAX_HASHES || o.h.length !== Math.ceil(o.s / o.bs)) return false;
+    return o.h.every(x => Number.isInteger(x) && x >= 0 && x <= 0xffffffff);
+  }
+  // 두 해시 묶음 비교 → { d: 다른 조각 수, n: 조각 수, bad: 갈라졌다고 볼지 }
+  // 크기나 조각 크기가 다르면 바로 갈라진 것으로 본다. 다른 조각이 max(8, 전체의 15%) 이상이면 갈라진 것.
+  function compareHashes(a, b) {
+    if (a.s !== b.s || a.bs !== b.bs || a.h.length !== b.h.length) return { d: -1, n: Math.max(a.h.length, b.h.length), bad: true };
+    const n = a.h.length;
+    let d = 0;
+    for (let i = 0; i < n; i++) if (a.h[i] !== b.h[i]) d++;
+    return { d, n, bad: d >= Math.min(n, Math.max(8, Math.ceil(n * 0.15))) };
   }
 
   // ───────── 방장: 상태 보내기 ─────────
@@ -143,5 +182,5 @@ const Lockstep = (() => {
     return { promise, cancel() { done(new Error("취소")); } };
   }
 
-  return { WINDOW, MAX_COMMANDS, encodeRuns, decodeRuns, parseCommands, sendJson, sendState, fetchState };
+  return { WINDOW, MAX_COMMANDS, HASH_EVERY, encodeRuns, decodeRuns, parseCommands, blockHashes, validHashes, compareHashes, sendJson, sendState, fetchState };
 })();

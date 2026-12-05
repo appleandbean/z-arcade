@@ -444,12 +444,16 @@ const LS_SYNC_GAP = 3000; // 한 기기(cid)의 맞추기 요청은 이 간격�
 const LS_MAX_SENDS = 2;   // 동시에 보내는 상태 수
 // 부팅·다시 시작 뒤 이 프레임 수(약 2초)가 지나기 전에는 상태를 저장하지 않는다. 다시 시작 7프레임 뒤에 저장한 상태를 불러온
 // 참가자가 크게 갈라졌다: 상태에 담기지 않는 코어 내부 값이 부팅·다시 시작 직후 몇 프레임 동안 바뀌다가 자리 잡는 것으로 보인다
-// (참가자 쪽 미리 돌리기 LS_WARMUP 과 같은 현상, docs/netplay-phase3.md)
+// (참가자도 자기 코어가 부팅·다시 시작 뒤 같은 프레임 수를 돈 다음에만 상태를 불러온다: join.js LS_SETTLE, docs/netplay-phase3·4.md)
 const LS_SETTLE = 120;
 let lsSettleFrame = LS_SETTLE;
 const lsCmds = [];        // 프레임 지정 명령 기록 { id, f, k, done, failed }
 const lsSyncAt = new Map(); // 기기(cid) → 마지막 맞추기 요청 시각
 let lsCmdSeq = 0, lsSyncSeq = 0, lsLastHold = -1e9;
+// 디싱크 감지(4단계): 방장이 Lockstep.HASH_EVERY 프레임마다 만든 마지막 상태 해시 { f, s, bs, h }.
+// 각자 실행 중인 참가자에게 보내면 참가자가 같은 프레임의 자기 해시와 비교해, 크게 다르면 스스로 다시 맞춘다
+let lsHash = null;
+const LS_HASH_RESEND = 250; // 참가자가 받았다고 알리지 않으면 이 간격(ms)으로 다시 보낸다(순서·도착 보장 없는 연결)
 
 // 상태를 저장해 보낸 뒤 아직 불러왔다는 알림이 없는 참가자가 있으면(최대 LS_HOLD_MS) 방장도 진행하지 않는다.
 // 그사이 방장이 앞서 가면 참가자가 그만큼 뒤처진 채로 출발하고, 휴대폰이 더 빨리 돌 수 없으면 그 뒤처짐이 계속 남는다.
@@ -469,7 +473,24 @@ function lsCommand(f, k) {
 function lsFrameEnd(frame) {
   // 오래된 명령 기록 정리(입력 기록 보관 범위 밖)
   while (lsCmds.length && lsCmds[0].f < frame - 1100) lsCmds.shift();
+  // 프레임 frame 을 실행하기 직전(그 프레임의 명령보다도 먼저)의 상태 해시. 참가자도 같은 경계에서 만든다
+  if (frame % Lockstep.HASH_EVERY === 0 && allGuests().some(g => g.ls && g.ls.loaded)) lsHashAt(frame);
   for (const g of allGuests()) if (g.ls) lsSend(g, frame);
+}
+function lsHashAt(frame) {
+  lsHash = null;
+  let bytes = null;
+  try { bytes = window.EJS_emulator.gameManager.getState(); } catch (e) { console.warn("해시용 상태 저장 실패", e); }
+  if (bytes && bytes.length) lsHash = Object.assign({ f: frame }, Lockstep.blockHashes(bytes));
+}
+// 마지막 해시를 아직 받지 못한 참가자에게 보낸다(참가자가 "la" 의 hf 로 받은 해시 프레임을 알린다)
+function lsSendHash(g) {
+  const ls = g.ls, h = lsHash;
+  if (!h || !ls.loaded || h.f <= ls.F || ls.hf >= h.f) return;
+  const now = performance.now();
+  if (now - ls.lhAt < LS_HASH_RESEND) return;
+  ls.lhAt = now;
+  safeSend(g.conn, { t: "lh", id: ls.id, f: h.f, s: h.s, bs: h.bs, h: h.h });
 }
 function lsSend(g, frame) {
   const ls = g.ls;
@@ -479,6 +500,7 @@ function lsSend(g, frame) {
   // 보내는 쪽 대기열이 밀려 있으면 이번에는 건너뛴다(같은 구간을 프레임마다 쌓지 않고, 다음에 최신 ack 기준으로 다시 묶는다)
   const dc = g.conn.dataChannel;
   if ((g.conn.bufferSize || 0) > 0 || (dc && dc.bufferedAmount > 64 * 1024)) return;
+  lsSendHash(g);
   const from = ls.ack + 1, to = Math.min(last, from + Lockstep.WINDOW - 1);
   if (to < from) return;
   const runs = Lockstep.encodeRuns(from, to, f => NetSync.masksAt(f));
@@ -551,7 +573,7 @@ function onSyncConnection(conn) {
       const t = performance.now();
       const hold = t - lsLastHold > LS_HOLD_GAP;
       if (hold) lsLastHold = t;
-      g.ls = { id, att, F: f, ack: f - 1, exec: f - 1, live: !!(old && old.live), loaded: false, holdUntil: hold ? t + LS_HOLD_MS : 0 };
+      g.ls = { id, att, F: f, ack: f - 1, exec: f - 1, live: !!(old && old.live), loaded: false, holdUntil: hold ? t + LS_HOLD_MS : 0, hf: -1, lhAt: 0 };
       Lockstep.sendState(conn, { t: "meta", id, f, c: cmds }, bytes)
         .catch(e => {
           console.warn("상태 보내기 실패", e);
@@ -825,6 +847,8 @@ function onGuestMessage(g, msg) {
       ls.loaded = true; // 참가자는 상태를 다 불러온 뒤에만 이 번호로 알린다
       if (msg.f > ls.ack && msg.f < NetSync.frame()) ls.ack = msg.f;
       if (Number.isInteger(msg.x)) ls.exec = Math.max(ls.exec, Math.min(msg.x - 1, ls.ack));
+      // 받은 마지막 방장 해시 프레임(방장이 만든 마지막 해시보다 뒤일 수는 없다)
+      if (Number.isInteger(msg.hf) && msg.hf > ls.hf && lsHash && msg.hf <= lsHash.f) ls.hf = msg.hf;
       if (msg.live && !ls.live) {
         ls.live = true;
         // 이제 참가자 휴대폰이 게임 화면·소리를 직접 만든다 → 영상 송출을 끊는다
@@ -834,6 +858,13 @@ function onGuestMessage(g, msg) {
       }
       break;
     }
+    case "ls-desync":
+      // 참가자가 자기 상태 해시가 방장과 크게 다르다고 알려 옴(참가자는 스스로 다시 맞춘다). 기록만 남긴다
+      if (g.ls && msg.id === g.ls.id) {
+        g.lsDesyncs = (g.lsDesyncs || 0) + 1;
+        console.info(`${g.name} 님 디싱크 감지: 프레임 ${msg.f}, 다른 조각 ${msg.d}/${msg.n} (누적 ${g.lsDesyncs}회)`);
+      }
+      break;
     case "ls-quit":
       // 참가자가 각자 실행을 그만둠(에뮬레이터 오류 등) → 영상으로
       // att: 참가자의 맞추기 시도 번호(다시 맞추다 실패해 새 맞추기 번호를 모를 때). 늦게 온 옛 시도의 알림은 무시한다

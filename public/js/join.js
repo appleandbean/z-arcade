@@ -309,6 +309,9 @@ function onData(msg) {
     case "ls":
       lsReceive(msg);
       break;
+    case "lh":
+      lsHostHash(msg);
+      break;
     case "ls-stop":
       lsStopped(msg);
       break;
@@ -548,9 +551,15 @@ const LS_SOFT_BACKLOG = 12, LS_SOFT_MS = 3000, LS_SOFT_GAP = 20000;
 const LS_SYNC_LIMIT = 20000; // 맞추기 한 번(중개 서버 연결 기다리기 포함)의 마감 시간
 const LS_RETRY_RESET = 60000; // 이만큼 문제없이 진행하면 다시 맞춘 횟수를 처음으로(잠깐씩 다른 앱에 다녀와도 영상으로 굳지 않게)
 const LS_MAX_RETRY = 3;   // 맞추기 실패·뒤처짐으로 다시 맞추는 최대 횟수(넘으면 이 게임에서는 영상으로)
-// 처음 상태를 불러오기 전에 빈 입력으로 미리 돌려 두는 프레임 수. 한 프레임도 돌지 않은 코어에 상태를 불러오면
-// 첫 프레임에서 코어·RetroArch 의 늦은 초기화가 일어나 방장과 결과가 크게 갈라졌다(docs/netplay-phase3.md).
-const LS_WARMUP = 60;
+// 상태를 불러오기 전에 이 휴대폰 코어가 마지막 부팅·다시 시작 뒤 돌았어야 하는 프레임 수(방장의 LS_SETTLE 과 같은 값).
+// 모자라면 빈 입력으로 마저 돌린 뒤 불러온다. 한 프레임도 돌지 않은 코어나, 다시 시작하고 몇 프레임 만에 멈춘 코어에
+// 상태를 불러오면 상태에 담기지 않는 코어 내부 값이 달라 방장과 결과가 크게 갈라졌다(docs/netplay-phase3.md, netplay-phase4.md).
+const LS_SETTLE = 120;
+// 디싱크 감지(4단계): Lockstep.HASH_EVERY 프레임마다 내 상태 해시를 만들어 방장이 보낸 같은 프레임의 해시와 비교하고,
+// 크게 다르면(Lockstep.compareHashes) 화면은 그대로 둔 채 방장 상태를 다시 받는다. 다시 맞춘 직후에는 LS_DESYNC_GAP 동안
+// 또 맞추지 않고, LS_DESYNC_WINDOW 안에 LS_DESYNC_MAX 번을 넘게 어긋나면 이 게임은 각자 실행이 맞지 않는 것으로 보고 영상으로 돌린다.
+const LS_DESYNC_GAP = 10000, LS_DESYNC_MAX = 5, LS_DESYNC_WINDOW = 120000;
+const LS_HASH_KEEP = 8;   // 비교를 기다리며 보관하는 해시 수(내 것·방장 것 각각)
 const LS = {
   state: "off",           // off: 맞추지 않음, syncing: 상태 받는 중, live: 진행 중, failed: 이 게임에서는 영상으로
   id: 0,                  // 방장이 정한 맞추기 번호(확정 입력 메시지에 붙어 온다)
@@ -575,14 +584,25 @@ const LS = {
   att: 0,                 // 맞추기 시도 번호(방장에게 보내, 늦게 도착한 옛 시도의 그만둠 알림을 가려내게 한다)
   liveAt: 0,              // 진행을 시작한 시각
   deadline: null,         // 맞추기 마감 타이머
+  myH: new Map(),         // 프레임 → 내 상태 해시(방장 해시를 기다리는 중)
+  hostH: new Map(),       // 프레임 → 방장 상태 해시(내 해시를 기다리는 중)
+  hf: -1,                 // 받은 마지막 방장 해시 프레임(방장에게 알려 다시 보내지 않게)
+  cmps: [],               // 최근 비교 결과 [프레임, 다른 조각 수, 조각 수](확인용)
+  lastDesync: -1e9,       // 마지막으로 어긋남을 감지해 다시 맞춘 시각(처음에는 아주 오래전: 페이지를 연 직후의 감지도 버리지 않게)
+  desyncAt: [],           // 최근 어긋남 감지 시각들
+  ran: 0,                 // 이 코어가 실제로 진행한 프레임 수(불러오기와 무관하게 계속 센다)
+  resetRan: 0,            // 마지막 부팅·다시 시작 때의 ran
+  settleWait: null,       // 코어가 자리 잡기를 기다리는 맞추기(자리 잡으면 부른다)
 };
+// 마지막 부팅·다시 시작 뒤 코어가 LS_SETTLE 프레임 넘게 돌았는지
+const lsSettled = () => LS.ran - LS.resetRan >= LS_SETTLE;
 
 // 상태를 받아야 하면 받는다(게임 준비 완료, 방장에게 새로 연결, 새 게임 회차)
 function lsEnsure() {
   if (J.emu.state !== "ready" || !J.emu.gen || LS.state === "failed" || LS.state === "syncing") return;
   if (LS.state === "live" && LS.gen === J.emu.gen && LS.conn === J.conn) return;
   if (!J.conn || !J.conn.open || !J.welcomedAt) return;
-  if (!LS.loaded && NetSync.frame() < LS_WARMUP) return; // 미리 돌리기가 끝나면 lsFrameEnd 가 다시 부른다
+  if (!lsSettled()) return; // 빈 입력으로 마저 돌리고(lsInput), 자리 잡으면 lsFrameEnd 가 다시 부른다
   lsSync();
 }
 
@@ -598,6 +618,11 @@ async function lsSync(soft) {
   // 마감: 중개 서버 연결을 기다리거나 방장이 프레임 경계에 오지 않아 끝없이 기다리지 않게
   const deadline = new Promise((_, rej) => { LS.deadline = setTimeout(() => rej(new Error("시간이 너무 오래 걸려요")), LS_SYNC_LIMIT); });
   try {
+    // 방금 다시 시작한 코어면 자리 잡을 때까지 빈 입력으로 돌린 뒤 상태를 받는다(방장이 그사이 멈춰 기다리지 않게 요청 전에)
+    if (!lsSettled()) {
+      await Promise.race([new Promise(res => { LS.settleWait = res; }), deadline]);
+      if (LS.token !== token) return;
+    }
     const peer = await Promise.race([ensurePeer(), deadline]);
     if (LS.token !== token) return;
     LS.xfer = Lockstep.fetchState(peer, PEER_PREFIX + J.code, { gen, att }, { cid: J.cid });
@@ -611,6 +636,9 @@ async function lsSync(soft) {
     LS.loaded = true;
     LS.rxF.fill(-1);
     LS.seen.clear();
+    LS.myH.clear();
+    LS.hostH.clear();
+    LS.hf = -1; // 방장도 이 맞추기 번호로는 아무 해시도 보내지 않은 것으로 안다
     // 확정 입력은 지금부터 받아 둔다. 방장에게 알리고 화면을 바꾸는 것은 불러오기 루프가 실제로 끝난 뒤(lsLoaded)
     Object.assign(LS, { id: st.id, F: st.f, gen, conn, top: st.f - 1, starving: true, over: 0, ffCool: 0, lagSince: 0, ready: false, state: "live" });
     for (const c of st.cmds) lsSchedule(c);
@@ -619,6 +647,7 @@ async function lsSync(soft) {
     if (LS.token !== token) return;
     if (LS.xfer) { try { LS.xfer.cancel(); } catch { /* 무시 */ } }
     LS.xfer = null;
+    LS.settleWait = null; // 자리 잡기를 기다리다 마감됐으면, 자리 잡을 때 lsFrameEnd 가 새로 맞추기를 부르게
     LS.state = "off";
     LS.token = null;
     console.warn("방장 게임에 맞추지 못함", e);
@@ -645,6 +674,7 @@ function lsHalt(keepView) {
   if (LS.xfer) { try { LS.xfer.cancel(); } catch { /* 무시 */ } LS.xfer = null; }
   clearTimeout(LS.deadline);
   LS.token = null;
+  LS.settleWait = null;
   LS.ready = false;
   if (LS.state !== "failed") LS.state = "off";
   lsSetFF(false);
@@ -688,8 +718,11 @@ function lsSchedule(c) {
   LS.seen.add(c.id);
   // 이미 지난 프레임의 명령이면 방장과 다른 흐름이 된다 → 멈추고 영상으로
   if (c.f < NetSync.next()) return lsFail("방장 명령이 늦게 도착해 영상으로 바꿨어요");
+  // 이 맞추기 번호로 진행 중일 때만 실행한다(멈춘 뒤 자리 잡기로 빈 입력 진행하는 동안 옛 명령이 실행되지 않게)
+  const id = LS.id;
   NetSync.at(c.f, () => {
-    if (c.k === "restart") window.EJS_emulator.gameManager.restart();
+    if (LS.state !== "live" || LS.id !== id) return;
+    if (c.k === "restart") { window.EJS_emulator.gameManager.restart(); LS.resetRan = LS.ran; }
   });
 }
 
@@ -725,12 +758,64 @@ function lsAck(force) {
   }
   LS.lastAck = now;
   // x: 다음에 진행할 프레임(방장이 이 휴대폰이 실제로 얼마나 뒤처졌는지 본다)
-  try { if (J.conn && J.conn.open) J.conn.send({ t: "la", id: LS.id, f: LS.top, x: NetSync.frame(), live: 1 }); } catch { /* 무시 */ }
+  try { if (J.conn && J.conn.open) J.conn.send({ t: "la", id: LS.id, f: LS.top, x: NetSync.frame(), live: 1, hf: LS.hf }); } catch { /* 무시 */ }
+}
+
+// ───────── 디싱크 감지(4단계) ─────────
+// 방장 → {t:"lh", id, f, s, bs, h}: 방장이 프레임 f 직전에 만든 상태 해시
+function lsHostHash(msg) {
+  if (LS.state !== "live" || msg.id !== LS.id || !Number.isInteger(msg.f) || msg.f <= LS.F) return;
+  const h = { s: msg.s, bs: msg.bs, h: msg.h };
+  if (!Lockstep.validHashes(h)) return; // 틀린 해시는 받았다고 알리지 않는다(방장이 다시 보낸다)
+  if (msg.f > LS.hf) LS.hf = msg.f;
+  if (LS.hostH.has(msg.f)) return;
+  LS.hostH.set(msg.f, h);
+  lsTrimHashes(LS.hostH);
+  lsCompare(msg.f);
+}
+// 프레임 f 직전의 내 상태 해시(lsFrameEnd 가 방장과 같은 경계에서 부른다)
+function lsHashAt(f) {
+  let bytes = null;
+  try { bytes = window.EJS_emulator.gameManager.getState(); } catch (e) { console.warn("해시용 상태 저장 실패", e); }
+  if (!bytes || !bytes.length) return;
+  LS.myH.set(f, Lockstep.blockHashes(bytes));
+  lsTrimHashes(LS.myH);
+  lsCompare(f);
+}
+function lsTrimHashes(map) {
+  const old = NetSync.frame() - LS_HASH_KEEP * Lockstep.HASH_EVERY;
+  for (const k of [...map.keys()]) if (k < old) map.delete(k);
+  while (map.size > LS_HASH_KEEP) map.delete(Math.min(...map.keys()));
+}
+function lsCompare(f) {
+  const a = LS.myH.get(f), b = LS.hostH.get(f);
+  if (!a || !b) return;
+  LS.myH.delete(f);
+  LS.hostH.delete(f);
+  const r = Lockstep.compareHashes(a, b);
+  LS.cmps.push([f, r.d, r.n]);
+  if (LS.cmps.length > 30) LS.cmps.shift();
+  if (r.bad) lsDesync(f, r);
+}
+function lsDesync(f, r) {
+  const now = performance.now();
+  if (now - LS.lastDesync < LS_DESYNC_GAP) return; // 방금 다시 맞췄다: 다음 비교에서 다시 본다
+  LS.lastDesync = now;
+  LS.desyncAt = LS.desyncAt.filter(t => now - t < LS_DESYNC_WINDOW);
+  LS.desyncAt.push(now);
+  console.warn(`방장 게임과 어긋남: 프레임 ${f}, 다른 조각 ${r.d}/${r.n}`);
+  try { if (J.conn && J.conn.open) J.conn.send({ t: "ls-desync", id: LS.id, f, d: r.d, n: r.n }); } catch { /* 무시 */ }
+  // 프레임 처리 중일 수 있으므로 바로 다음에
+  // (그사이 다른 일로 새로 맞췄으면 그 맞추기를 건드리지 않는다)
+  const id = LS.id, still = () => LS.state === "live" && LS.id === id;
+  if (LS.desyncAt.length > LS_DESYNC_MAX) setTimeout(() => { if (still()) lsFail("방장 게임과 자꾸 어긋나 영상으로 봅니다"); }, 0);
+  else setTimeout(() => { if (still()) lsSync(true); }, 0);
 }
 
 // NetSync: 프레임 f 의 확정 입력. 아직 도착하지 않았으면 null(그 프레임을 진행하지 않고 기다림)
 function lsInput(f) {
-  if (LS.state !== "live") return !LS.loaded && f < LS_WARMUP ? [0, 0, 0, 0] : null;
+  // 진행 중이 아니면 멈춰 있되, 코어가 아직 자리 잡지 않았으면 빈 입력으로 돌린다(상태를 불러오기 전 준비)
+  if (LS.state !== "live") return lsSettled() ? null : [0, 0, 0, 0];
   if (f > LS.top) { LS.starving = true; return null; }
   if (LS.starving && LS.top - f + 1 < LS_CUSHION) return null;
   LS.starving = false;
@@ -741,7 +826,14 @@ function lsInput(f) {
 
 // 프레임을 하나 진행할 때마다: 받아 둔 프레임이 쌓였으면 빨리 감기로 따라잡는다(빨리 감기도 루프 한 번에 한 프레임이라 세기는 그대로)
 function lsFrameEnd(frame) {
-  if (!LS.loaded && frame === LS_WARMUP) lsEnsure();
+  LS.ran++;
+  if (LS.state !== "live" && LS.ran - LS.resetRan === LS_SETTLE) {
+    if (LS.settleWait) { const w = LS.settleWait; LS.settleWait = null; w(); } // 기다리던 맞추기를 잇는다
+    if (LS.state === "off") setTimeout(lsEnsure, 0); // 기다리던 맞추기가 없으면 새로(lsEnsure 가 필요한지 따진다)
+  }
+  if (LS.state !== "live") return lsSetFF(false);
+  // 방장과 같은 경계(프레임 frame 을 실행하기 직전, 그 프레임의 명령보다 먼저)에서 상태 해시
+  if (LS.ready && frame > LS.F && frame % Lockstep.HASH_EVERY === 0) lsHashAt(frame);
   if (LS.state !== "live") return lsSetFF(false);
   const backlog = LS.top - frame + 1; // 받았지만 아직 진행하지 않은 프레임 수
   LS.over = backlog > LS_CUSHION + 1 ? LS.over + 1 : 0;
