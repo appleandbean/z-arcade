@@ -14,6 +14,7 @@
 const NetSync = (() => {
   const HISTORY = 1024;                       // 최근 프레임의 확정 입력을 보관할 개수
   const MAX_RETRY = 3;                        // 입력 넣기에 실패한 프레임을 다시 시도할 횟수(넘으면 멈추지 않도록 진행)
+  const STRICT_MAX_RETRY = 120;               // 엄격 모드에서 다시 시도할 횟수(약 2초). 넘으면 onHalt 로 멈추거나, 없으면 진행하고 onGiveUp 을 부른다
   const applied = new Uint16Array(4);         // 에뮬레이터에 지금 들어가 있는 마스크
   const hist = new Uint16Array(HISTORY * 4);  // 프레임별 확정 입력(고리 버퍼)
   const commands = new Map();                 // 프레임 → [함수] (그 프레임 직전에 실행)
@@ -25,6 +26,13 @@ const NetSync = (() => {
   let retries = 0;
   let loadingTo = -1;                         // loadState 뒤 불러오기 루프가 끝나면 맞출 프레임 번호
   let errors = 0;
+  // 엄격 모드(각자 실행): 입력 넣기에 실패하면 넣을 때까지 진행하지 않고, 프레임 명령이 실패하면 멈춘다(onHalt).
+  // 다른 기기와 다른 입력·명령으로 한 프레임이라도 진행하면 그 뒤로 결과가 계속 갈라지기 때문이다.
+  let strict = false;
+  let onHalt = null;
+  let onGiveUp = null;                        // (프레임) => void: 엄격 모드에서 입력을 끝내 넣지 못한 채 진행함(방장: 참가자를 다시 맞춘다)
+  let onLoad = null;                          // (프레임) => void: loadState 로 부탁한 불러오기 루프가 끝남
+  let halted = null;                          // 멈춘 이유(멈추지 않았으면 null)
 
   function gameManager() {
     const e = window.EJS_emulator;
@@ -36,7 +44,18 @@ const NetSync = (() => {
     const list = commands.get(f);
     if (!list) return;
     commands.delete(f);
-    for (const fn of list) { try { fn(f); } catch (e) { logError(e); } }
+    for (const fn of list) {
+      try { fn(f); } catch (e) {
+        logError(e);
+        if (onHalt) { halt("프레임 명령 실패: " + (e && e.message ? e.message : e)); return; }
+      }
+    }
+  }
+  function nextFrame() { return loadingTo >= 0 ? loadingTo : pending !== null ? frame + 1 : frame; }
+  function halt(why) {
+    if (halted) return;
+    halted = String(why);
+    if (onHalt) { try { onHalt(halted); } catch (e) { logError(e); } }
   }
 
   // masks 를 에뮬레이터에 넣는다. 중간에 실패하면 예외를 그대로 던진다(호출한 쪽이 다시 시도).
@@ -56,6 +75,7 @@ const NetSync = (() => {
     try {
       if (loadingTo >= 0) return undefined; // 불러오기에 쓰이는 루프: 입력을 건드리지 않는다
       if (!inputFor) return undefined;
+      if (halted) return false;
       const gm = gameManager();
       // 입력을 넣을 수 없는 프레임은 진행하지 않는다(세지 않고 확정 입력도 없는 프레임이 생기지 않게)
       if (!gm) return false;
@@ -64,6 +84,7 @@ const NetSync = (() => {
         if (!m) return false; // 이 프레임의 입력이 아직 없다(넷플레이 대기)
         pending = [0, 1, 2, 3].map(p => (m[p] | 0) & 0xffff);
         runCommands(frame);
+        if (halted) return false;
       }
       try {
         applyMasks(gm, pending);
@@ -71,7 +92,10 @@ const NetSync = (() => {
         // 일부 버튼만 들어갔을 수 있으므로 다음에는 모든 버튼을 다시 맞추고, 이 프레임은 건너뛰어 다시 시도한다
         needFull = true;
         logError(e);
-        if (++retries <= MAX_RETRY) return false;
+        if (!strict) { if (++retries <= MAX_RETRY) return false; }
+        else if (++retries <= STRICT_MAX_RETRY) return false;
+        else if (onHalt) { halt("입력을 넣지 못함: " + (e && e.message ? e.message : e)); return false; }
+        else if (onGiveUp) { try { onGiveUp(frame); } catch (e2) { logError(e2); } }
       }
       retries = 0;
       const base = (frame % HISTORY) * 4;
@@ -89,6 +113,7 @@ const NetSync = (() => {
       frame = loadingTo;
       loadingTo = -1;
       pending = null;
+      if (onLoad) { try { onLoad(frame); } catch (e) { logError(e); } }
       return;
     }
     pending = null;
@@ -98,7 +123,9 @@ const NetSync = (() => {
 
   return {
     // 게임을 불러오기 전에 부른다(첫 프레임부터 세기 위해). 프레임 번호와 입력 기록을 처음으로 되돌린다.
-    start({ inputFor: fn, onFrameEnd: end }) {
+    // strict: 엄격 모드(위 설명). onHalt(이유): 프레임 명령·입력 넣기가 실패해 멈췄을 때(주면 실패 시 멈춘다)
+    // onGiveUp(프레임): onHalt 가 없는 엄격 모드에서 입력을 끝내 넣지 못하고 진행했을 때. onLoad(프레임): 불러오기가 끝났을 때
+    start({ inputFor: fn, onFrameEnd: end, strict: st, onHalt: halt, onGiveUp: giveUp, onLoad: load }) {
       frame = 0;
       applied.fill(0);
       hist.fill(0);
@@ -109,6 +136,11 @@ const NetSync = (() => {
       loadingTo = -1;
       inputFor = fn;
       onFrameEnd = end || null;
+      strict = !!st;
+      onHalt = halt || null;
+      onGiveUp = giveUp || null;
+      onLoad = load || null;
+      halted = null;
       window.ZARCADE_PRE_FRAME = preFrame;
       window.ZARCADE_POST_FRAME = postFrame;
     },
@@ -122,21 +154,29 @@ const NetSync = (() => {
       const base = (f % HISTORY) * 4;
       return Array.from(hist.subarray(base, base + 4));
     },
+    // 다음에 실행할 프레임 번호. 상태를 불러오는 중이면 불러온 뒤의 번호
+    next: nextFrame,
+    // 멈춘 이유(엄격 모드에서 프레임 명령이 실패함). 멈추지 않았으면 null
+    halted() { return halted; },
     // 프레임 f 직전에 fn(f)를 실행한다. 이미 지난 프레임이면 다음 프레임 직전에 실행한다.
+    // (이번 프레임의 명령을 이미 실행했는데 입력 넣기를 다시 시도하는 중이면 그다음 프레임)
     at(f, fn) {
-      f = Math.max(frame, f | 0);
+      f = Math.max(nextFrame(), f | 0);
       if (!commands.has(f)) commands.set(f, []);
       commands.get(f).push(fn);
       return f;
     },
     // 상태를 불러와 그 상태의 프레임 번호(frameNo)부터 이어 간다. 다음 루프 하나는 불러오기에만 쓰인다.
+    // 예약해 둔 프레임 명령은 불러오기 전의 흐름에 속하므로 모두 지운다(불러온 뒤의 명령은 다시 예약한다).
     loadState(state, frameNo) {
       const gm = gameManager();
       if (!gm) return false;
       gm.loadState(state);
       loadingTo = Math.max(0, frameNo | 0);
+      commands.clear();
       pending = null;
       needFull = true;
+      retries = 0;
       return true;
     },
   };

@@ -4,6 +4,20 @@
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 
+// 각자 실행 모드에서는 이 휴대폰의 에뮬레이터가 소리를 낸다. 브라우저가 소리를 막아 둔 채(suspended) 만들어질 수 있으므로
+// EmulatorJS 가 만드는 AudioContext 를 기억해 두었다가, 화면을 만질 때(패드·버튼) 다시 켠다.
+const EmuAudio = (() => {
+  const list = [];
+  for (const k of ["AudioContext", "webkitAudioContext"]) {
+    const C = window[k];
+    if (typeof C !== "function") continue;
+    try { window[k] = class extends C { constructor(...a) { super(...a); list.push(this); } }; } catch { /* 무시 */ }
+  }
+  const resume = () => { for (const c of list) if (c.state === "suspended") c.resume().catch(() => {}); };
+  for (const ev of ["pointerdown", "touchstart", "keydown"]) document.addEventListener(ev, resume, { capture: true, passive: true });
+  return { resume, blocked: () => list.some(c => c.state === "suspended") };
+})();
+
 const J = {
   code: null,
   name: "",
@@ -85,6 +99,7 @@ function startPlay() {
 // 데이터 연결은 살아 있는데 화면이 안 오거나 끊겼으면 방장에게 화면을 다시 요청한다
 function videoWatchdog() {
   if (J.leaving || !J.conn || !J.conn.open || !J.welcomedAt) return;
+  if (LS.state === "live" || LS.state === "syncing") return; // 각자 실행: 화면은 이 휴대폰이 만든다
   const noVideo = !J.call || !J.gotStream;
   if (noVideo && performance.now() - J.welcomedAt > 8000 && performance.now() - J.lastVideoReq > 6000) {
     J.lastVideoReq = performance.now();
@@ -156,12 +171,13 @@ async function connect() {
     conn.send({ t: "hello", cid: J.cid, name: J.name, want: Number.isInteger(want) && want >= 0 && want < 4 ? want : -1 });
     showOverlay("방장 화면을 기다리는 중…");
   });
-  conn.on("data", onData);
+  conn.on("data", d => { if (J.conn === conn) onData(d); }); // 바꾼 뒤 닫히는 옛 연결의 늦은 메시지는 버린다
   const lost = () => {
     if (done || J.conn !== conn || J.leaving) return;
     done = true;
     // 방이 없을 때(peer-unavailable)는 곧바로 실패하므로, 한참 기다리다 못 연 경우만 직접 연결 실패로 센다
     if (!opened && peer.open && performance.now() - startedAt > 8000) J.iceFails++;
+    if (LS.state === "live" || LS.state === "syncing") lsHalt();
     setNet("끊김", "bad");
     showOverlay(noDirectRoute() ? NO_DIRECT_MSG : "연결이 끊겼습니다. 다시 연결하는 중…");
     scheduleRetry(1500);
@@ -290,9 +306,19 @@ function onData(msg) {
       updateVideoDelay();
       break;
     }
+    case "ls":
+      lsReceive(msg);
+      break;
+    case "lh":
+      lsHostHash(msg);
+      break;
+    case "ls-stop":
+      lsStopped(msg);
+      break;
     case "host-changing":
       // 게임이 바뀌므로 누르고 있던 입력을 모두 뗀다
       if (J.mask) { J.mask = 0; sendInput(); }
+      if (LS.state !== "failed") lsHalt(); // 각자 실행 중이면 멈춘다(같은 게임으로 다시 열리면 새로 맞춘다)
       // 받던 게임 파일은 멈춘다(방장이 다시 방을 열면 welcome 으로 새로 알려 준다)
       if (!J.emu.started) resetLocal();
       showOverlay("방장이 게임을 바꾸는 중… 잠시 후 자동으로 다시 연결됩니다");
@@ -324,7 +350,7 @@ function onCall(call) {
       try { r.playoutDelayHint = 0; } catch { /* 미지원 */ }
       try { if ("jitterBufferTarget" in r) r.jitterBufferTarget = 0; } catch { /* 미지원 */ }
     }
-    v.muted = false;
+    v.muted = LS.state === "live"; // 각자 실행 중에는 이 휴대폰 에뮬레이터 소리만
     v.play().then(() => {
       $("soundBtn").classList.add("hidden");
     }).catch(() => {
@@ -333,13 +359,13 @@ function onCall(call) {
       v.play().catch(() => {});
       $("soundBtn").classList.remove("hidden");
     });
-    hideOverlay();
+    if (LS.state !== "live") hideOverlay();
   });
   const dropped = () => {
     if (J.call !== call) return;
     J.call = null;
     J.gotStream = false;
-    if (J.leaving) return;
+    if (J.leaving || LS.state === "live") return; // 각자 실행을 시작해 방장이 영상을 끊음
     showOverlay("화면 연결이 끊겼습니다. 다시 연결하는 중…");
     // 데이터 연결이 살아 있으면 화면만 다시 요청한다
     J.lastVideoReq = performance.now();
@@ -351,7 +377,7 @@ function onCall(call) {
 
 // ───────── 각자 실행 모드(넷플레이 2단계) ─────────
 // 방장이 '각자 실행'으로 게임을 시작하면, 자리에 앉은 참가자는 게임 파일을 받아(받아 둔 것이 있으면 그것을) 확인하고
-// 방장과 같은 설정으로 에뮬레이터를 켠 뒤 0프레임에서 기다린다. 화면은 3단계(lockstep) 전까지 계속 영상으로 본다.
+// 방장과 같은 설정으로 에뮬레이터를 켠 뒤 0프레임에서 기다린다. 준비되면 방장 상태를 받아 함께 진행한다(아래 "각자 실행: 방장이 확정한 입력으로 진행").
 const LOCAL_START_LIMIT = 60_000; // 에뮬레이터를 켜기 시작해서 이 시간 안에 준비되지 않으면 실패로 본다
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -364,6 +390,7 @@ function parseRun(run) {
     name: String(run.name || "").slice(0, 128),
     system: normalizeSystem(String(run.system || "")),
     fp: String(run.fp || "").slice(0, 2000),
+    gen: /^[A-Za-z0-9]{1,16}$/.test(String(run.gen || "")) ? String(run.gen) : null, // 게임 회차(상태 요청에 붙인다)
   };
   if (!RomShare.isHash(info.hash) || !Number.isInteger(info.size) || info.size <= 0 || info.size > RomShare.MAX_SIZE) return null;
   if (!info.name || /[\\/]/.test(info.name) || !LOCAL_RUN_SYSTEMS.includes(info.system)) return null;
@@ -378,7 +405,12 @@ function onRunInfo(run) {
   const key = info && runKey(info);
   // 이미 다른 게임으로 에뮬레이터를 켰다: EmulatorJS 는 한 페이지에서 한 번만 켤 수 있으므로 페이지를 새로 연다
   if (J.emu.started && key !== J.emu.key) return reloadForNewGame();
-  if (J.emu.started) return reportEmu(J.emu.state); // 같은 게임: (다시 연결된) 방장에게 지금 상태를 다시 알린다
+  if (J.emu.started) {
+    // 같은 게임: (다시 연결된) 방장에게 지금 상태를 다시 알리고, 방장과 아직 맞추지 않았으면(새 연결·새 회차) 맞춘다
+    J.emu.gen = info.gen;
+    reportEmu(J.emu.state);
+    return lsEnsure();
+  }
   const seated = Number.isInteger(J.slot) && J.slot >= 0;
   // 영상 모드이거나, 받던 게임이 바뀌었거나, 관전으로 옮겼으면 받던 것을 멈춘다(관전은 받지 않는다. 자리에 앉으면 받는다)
   if (!info || !seated || (J.emu.key && J.emu.key !== key)) { resetLocal(); return; }
@@ -398,7 +430,7 @@ function resetLocal() {
 async function prepareLocal(info) {
   resetLocal();
   const token = {};
-  J.emu = { hash: info.hash, key: runKey(info), state: "loading", token, xfer: null, started: false };
+  J.emu = { hash: info.hash, key: runKey(info), gen: info.gen, state: "loading", token, xfer: null, started: false };
   const alive = () => J.emu.token === token;
   // 방장과 같은 프리셋(인원, 4인 장치, 자동 리셋)으로 계산되는지 먼저 확인한다
   const game = resolveGameConfig({ system: info.system, fileName: info.name });
@@ -449,11 +481,12 @@ function startLocalEmu(info, game, blob, token) {
       J.emu.state = "ready";
       setRunBadge("각자 실행 준비됨", "ok");
       reportEmu("ready");
+      lsEnsure();
     },
   });
-  // 2단계: 프레임을 진행하지 않고 0프레임에서 기다린다(이 프레임의 입력이 아직 없음 = null).
-  // 3단계에서 방장 상태를 불러온 뒤, 방장이 확정한 입력이 도착하는 만큼 진행한다.
-  NetSync.start({ inputFor: () => null });
+  // 방장 상태를 불러오기 전에는 0프레임에서 기다린다(lsInput 이 null). 불러온 뒤에는 방장이 확정한 입력이 도착한 프레임까지 진행한다.
+  // 엄격 모드: 입력을 넣지 못하면 넣을 때까지 기다리고, 프레임 명령(다시 시작)이 실패하면 멈추고 영상으로 돌린다
+  NetSync.start({ inputFor: lsInput, onFrameEnd: lsFrameEnd, onLoad: lsLoaded, strict: true, onHalt: why => lsFail("게임 진행 중 오류가 나서 영상으로 바꿨어요(" + why + ")") });
   // 에뮬레이터는 한 페이지에서 한 번만 켤 수 있어, 켜기에 실패하면 이 페이지에서는 다시 시도하지 않는다(새로고침하면 다시 시도)
   J.emu.startTimer = setTimeout(() => failLocal(token, "이 휴대폰에서 게임을 켜지 못했어요. 새로고침하면 다시 시도합니다"), LOCAL_START_LIMIT);
   const s = document.createElement("script");
@@ -501,6 +534,346 @@ function reloadForNewGame() {
   setTimeout(() => location.reload(), 200);
 }
 
+// ───────── 각자 실행: 방장이 확정한 입력으로 진행(넷플레이 3단계, js/lockstep.js) ─────────
+// 게임이 준비되면 방장에게 상태를 받아 불러오고, 그 뒤로는 방장이 보내 주는 프레임별 확정 입력이 도착한 만큼만 진행한다.
+// 화면·소리는 이 휴대폰의 에뮬레이터가 만든다(방장은 영상을 끊는다). 내 버튼은 지금처럼 방장에게 보내고,
+// 방장이 확정해 돌려준 입력으로 진행하므로 모든 휴대폰이 같은 결과를 낸다.
+const LS_RING = 2048;     // 받은 확정 입력을 보관하는 프레임 수(방장의 입력 기록 1024 + 한 번에 받는 240 보다 넉넉히)
+const LS_CUSHION = 2;     // 입력이 바닥나 멈췄으면 이만큼 모일 때까지 기다렸다 진행(도착 간격이 흔들려도 덜 끊기게)
+// 받아 둔 프레임(뒤처짐)이 FF_ON 보다 많거나, LS_CUSHION + 1 보다 많은 채로 FF_HOLD 프레임(약 0.5초) 넘게 이어지면 빨리 감기로 따라잡고,
+// LS_CUSHION 이하가 되면 멈춘다. 그냥 두면 한 번 생긴 뒤처짐이 그대로 남아 그만큼 늦게 보이기 때문이다.
+// 빨리 감기를 FF_MAX 프레임(약 2초) 해도 줄지 않으면 이 휴대폰이 더 빨리 돌 수 없는 것이므로 끄고 FF_COOL 프레임(약 5초) 쉰다
+// (빨리 감기 중에는 소리도 빨라지므로 계속 켜 두지 않는다. 계속 뒤처지면 방장이 멈추고 다시 맞추거나 영상으로 돌린다).
+const FF_ON = 8, FF_HOLD = 30, FF_RATIO = 4, FF_MAX = 120, FF_COOL = 300;
+// 빨리 감기로도 줄지 않는 뒤처짐이 LS_SOFT_BACKLOG 프레임 넘게 LS_SOFT_MS 동안 이어지면, 화면은 그대로 둔 채 방장 상태를 다시 받아
+// 지금 프레임으로 건너뛴다(방장은 그동안 잠깐 멈춘다). 너무 잦지 않게 LS_SOFT_GAP 에 한 번까지.
+const LS_SOFT_BACKLOG = 12, LS_SOFT_MS = 3000, LS_SOFT_GAP = 20000;
+const LS_SYNC_LIMIT = 20000; // 맞추기 한 번(중개 서버 연결 기다리기 포함)의 마감 시간
+const LS_RETRY_RESET = 60000; // 이만큼 문제없이 진행하면 다시 맞춘 횟수를 처음으로(잠깐씩 다른 앱에 다녀와도 영상으로 굳지 않게)
+const LS_MAX_RETRY = 3;   // 맞추기 실패·뒤처짐으로 다시 맞추는 최대 횟수(넘으면 이 게임에서는 영상으로)
+// 상태를 불러오기 전에 이 휴대폰 코어가 마지막 부팅·다시 시작 뒤 돌았어야 하는 프레임 수(방장의 LS_SETTLE 과 같은 값).
+// 모자라면 빈 입력으로 마저 돌린 뒤 불러온다. 한 프레임도 돌지 않은 코어나, 다시 시작하고 몇 프레임 만에 멈춘 코어에
+// 상태를 불러오면 상태에 담기지 않는 코어 내부 값이 달라 방장과 결과가 크게 갈라졌다(docs/netplay-phase3.md, netplay-phase4.md).
+const LS_SETTLE = 120;
+// 디싱크 감지(4단계): Lockstep.HASH_EVERY 프레임마다 내 상태 해시를 만들어 방장이 보낸 같은 프레임의 해시와 비교하고,
+// 크게 다르면(Lockstep.compareHashes) 화면은 그대로 둔 채 방장 상태를 다시 받는다. 다시 맞춘 직후에는 LS_DESYNC_GAP 동안
+// 또 맞추지 않고, LS_DESYNC_WINDOW 안에 LS_DESYNC_MAX 번을 넘게 어긋나면 이 게임은 각자 실행이 맞지 않는 것으로 보고 영상으로 돌린다.
+const LS_DESYNC_GAP = 10000, LS_DESYNC_MAX = 5, LS_DESYNC_WINDOW = 120000;
+const LS_HASH_KEEP = 8;   // 비교를 기다리며 보관하는 해시 수(내 것·방장 것 각각)
+const LS = {
+  state: "off",           // off: 맞추지 않음, syncing: 상태 받는 중, live: 진행 중, failed: 이 게임에서는 영상으로
+  id: 0,                  // 방장이 정한 맞추기 번호(확정 입력 메시지에 붙어 온다)
+  F: 0,                   // 불러온 상태의 프레임
+  gen: null,              // 맞춘 게임 회차
+  conn: null,             // 맞출 때의 방장 연결(다시 연결되면 방장이 잊으므로 다시 맞춘다)
+  xfer: null, token: null,
+  rxF: new Int32Array(LS_RING).fill(-1), // 칸마다 들어 있는 프레임 번호
+  rx: new Uint16Array(LS_RING * 4),      // 프레임별 확정 입력 4자리
+  top: -1,                // 빠짐없이 받은 마지막 프레임
+  starving: true,         // 입력이 바닥나 기다리는 중
+  ff: false,              // 빨리 감기 중
+  over: 0,                // 뒤처짐이 쌓인 채로 이어진 프레임 수
+  ffFrames: 0,            // 이번 빨리 감기로 진행한 프레임 수
+  ffCool: 0,              // 이 프레임 전에는 빨리 감기를 다시 켜지 않는다
+  lagSince: 0,            // 뒤처짐이 LS_SOFT_BACKLOG 를 넘기 시작한 시각(0 = 넘지 않음)
+  lastSoft: 0,            // 마지막으로 다시 받아 건너뛴 시각
+  seen: new Set(),        // 이미 예약한 명령 번호
+  lastAck: 0, ackTimer: null, retries: 0,
+  loaded: false,          // 상태를 한 번이라도 불러옴(그 전에는 미리 돌리기를 한다)
+  ready: false,           // 이번 맞추기의 상태를 실제로 다 불러옴(NetSync onLoad). 그 뒤에만 방장에게 알린다
+  att: 0,                 // 맞추기 시도 번호(방장에게 보내, 늦게 도착한 옛 시도의 그만둠 알림을 가려내게 한다)
+  liveAt: 0,              // 진행을 시작한 시각
+  deadline: null,         // 맞추기 마감 타이머
+  myH: new Map(),         // 프레임 → 내 상태 해시(방장 해시를 기다리는 중)
+  hostH: new Map(),       // 프레임 → 방장 상태 해시(내 해시를 기다리는 중)
+  hf: -1,                 // 받은 마지막 방장 해시 프레임(방장에게 알려 다시 보내지 않게)
+  cmps: [],               // 최근 비교 결과 [프레임, 다른 조각 수, 조각 수](확인용)
+  lastDesync: -1e9,       // 마지막으로 어긋남을 감지해 다시 맞춘 시각(처음에는 아주 오래전: 페이지를 연 직후의 감지도 버리지 않게)
+  desyncAt: [],           // 최근 어긋남 감지 시각들
+  ran: 0,                 // 이 코어가 실제로 진행한 프레임 수(불러오기와 무관하게 계속 센다)
+  resetRan: 0,            // 마지막 부팅·다시 시작 때의 ran
+  settleWait: null,       // 코어가 자리 잡기를 기다리는 맞추기(자리 잡으면 부른다)
+};
+// 마지막 부팅·다시 시작 뒤 코어가 LS_SETTLE 프레임 넘게 돌았는지
+const lsSettled = () => LS.ran - LS.resetRan >= LS_SETTLE;
+
+// 상태를 받아야 하면 받는다(게임 준비 완료, 방장에게 새로 연결, 새 게임 회차)
+function lsEnsure() {
+  if (J.emu.state !== "ready" || !J.emu.gen || LS.state === "failed" || LS.state === "syncing") return;
+  if (LS.state === "live" && LS.gen === J.emu.gen && LS.conn === J.conn) return;
+  if (!J.conn || !J.conn.open || !J.welcomedAt) return;
+  if (!lsSettled()) return; // 빈 입력으로 마저 돌리고(lsInput), 자리 잡으면 lsFrameEnd 가 다시 부른다
+  lsSync();
+}
+
+// soft: 각자 실행 중에 뒤처짐을 없애려고 다시 받는 경우(화면은 이 휴대폰 화면을 그대로 둔다)
+async function lsSync(soft) {
+  lsHalt(soft);
+  const token = {};
+  LS.token = token;
+  LS.state = "syncing";
+  const att = ++LS.att;
+  if (!soft) setRunBadge("방장 게임에 맞추는 중…");
+  const gen = J.emu.gen, conn = J.conn;
+  // 마감: 중개 서버 연결을 기다리거나 방장이 프레임 경계에 오지 않아 끝없이 기다리지 않게
+  const deadline = new Promise((_, rej) => { LS.deadline = setTimeout(() => rej(new Error("시간이 너무 오래 걸려요")), LS_SYNC_LIMIT); });
+  try {
+    // 방금 다시 시작한 코어면 자리 잡을 때까지 빈 입력으로 돌린 뒤 상태를 받는다(방장이 그사이 멈춰 기다리지 않게 요청 전에)
+    if (!lsSettled()) {
+      await Promise.race([new Promise(res => { LS.settleWait = res; }), deadline]);
+      if (LS.token !== token) return;
+    }
+    const peer = await Promise.race([ensurePeer(), deadline]);
+    if (LS.token !== token) return;
+    LS.xfer = Lockstep.fetchState(peer, PEER_PREFIX + J.code, { gen, att }, { cid: J.cid });
+    const st = await Promise.race([LS.xfer.promise, deadline]);
+    clearTimeout(LS.deadline);
+    LS.xfer = null;
+    if (LS.token !== token) return;
+    // 받는 사이 방장과 다시 연결됐거나 게임 회차가 바뀌었으면 방장이 이 상태를 잊었으므로 다시 받는다
+    if (J.conn !== conn || J.emu.gen !== gen) { LS.state = "off"; LS.token = null; return lsEnsure(); }
+    if (!NetSync.loadState(st.bytes, st.f)) throw new Error("상태를 불러오지 못했어요");
+    LS.loaded = true;
+    LS.rxF.fill(-1);
+    LS.seen.clear();
+    LS.myH.clear();
+    LS.hostH.clear();
+    LS.hf = -1; // 방장도 이 맞추기 번호로는 아무 해시도 보내지 않은 것으로 안다
+    // 확정 입력은 지금부터 받아 둔다. 방장에게 알리고 화면을 바꾸는 것은 불러오기 루프가 실제로 끝난 뒤(lsLoaded)
+    Object.assign(LS, { id: st.id, F: st.f, gen, conn, top: st.f - 1, starving: true, over: 0, ffCool: 0, lagSince: 0, ready: false, state: "live" });
+    for (const c of st.cmds) lsSchedule(c);
+  } catch (e) {
+    clearTimeout(LS.deadline);
+    if (LS.token !== token) return;
+    if (LS.xfer) { try { LS.xfer.cancel(); } catch { /* 무시 */ } }
+    LS.xfer = null;
+    LS.settleWait = null; // 자리 잡기를 기다리다 마감됐으면, 자리 잡을 때 lsFrameEnd 가 새로 맞추기를 부르게
+    LS.state = "off";
+    LS.token = null;
+    console.warn("방장 게임에 맞추지 못함", e);
+    lsShowLocal(false);
+    // 방장이 이 휴대폰을 각자 실행 중으로 알고 영상을 보내지 않을 수 있으므로 알린다(새 맞추기 번호는 모르므로 시도 번호로)
+    try { if (J.conn && J.conn.open) J.conn.send({ t: "ls-quit", att }); } catch { /* 무시 */ }
+    if (++LS.retries > LS_MAX_RETRY) return lsFail("방장 게임에 맞추지 못해 영상으로 봅니다" + (e && e.message ? `: ${e.message}` : ""));
+    setRunBadge("다시 맞추는 중…");
+    setTimeout(lsEnsure, 3500); // 방장은 한 참가자의 맞추기를 3초에 한 번까지 받는다
+  }
+}
+
+// NetSync: 상태 불러오기 루프가 끝남 → 이제 이 상태로 진행한다. 방장에게 알리고(방장은 멈춤을 풀고 영상을 끊는다) 화면을 바꾼다
+function lsLoaded() {
+  if (LS.state !== "live" || LS.ready) return;
+  LS.ready = true;
+  LS.liveAt = performance.now();
+  lsShowLocal(true);
+  lsAck(true);
+}
+
+// 진행을 멈춘다(받은 확정 입력은 버리고 영상으로). 다시 맞추면 이어 간다. keepView: 화면을 바꾸지 않는다(곧바로 다시 맞출 때)
+function lsHalt(keepView) {
+  if (LS.xfer) { try { LS.xfer.cancel(); } catch { /* 무시 */ } LS.xfer = null; }
+  clearTimeout(LS.deadline);
+  LS.token = null;
+  LS.settleWait = null;
+  LS.ready = false;
+  if (LS.state !== "failed") LS.state = "off";
+  lsSetFF(false);
+  if (!keepView) lsShowLocal(false);
+}
+
+// 이 게임에서는 각자 실행을 그만두고 영상으로 본다(방장에게 알려 영상을 다시 받는다)
+function lsFail(why) {
+  if (LS.state === "failed") return;
+  const id = LS.id, att = LS.att;
+  lsHalt();
+  LS.state = "failed";
+  try { if (J.conn && J.conn.open) J.conn.send({ t: "ls-quit", id, att }); } catch { /* 무시 */ }
+  setRunBadge("각자 실행 멈춤 · 영상으로 계속", "bad");
+  toast(why, 4000);
+}
+
+function lsShowLocal(on) {
+  const was = document.body.classList.contains("local-live");
+  document.body.classList.toggle("local-live", on);
+  if (on) {
+    $("video").muted = true; // 영상이 잠시 더 와도 소리가 겹치지 않게(방장이 곧 끊는다)
+    hideOverlay();
+    setRunBadge("각자 실행 중", "ok");
+    EmuAudio.resume();
+  } else if (was) {
+    if (LS.state !== "failed") setRunBadge(J.emu.state === "ready" ? "각자 실행 준비됨" : "", "ok");
+    // 영상으로 돌아감: 이미 받고 있던 영상이 있으면 소리를 되살린다(각자 실행 중에 도착한 영상은 음소거해 두었다)
+    if (J.gotStream) {
+      const v = $("video");
+      v.muted = false;
+      v.play().then(() => $("soundBtn").classList.add("hidden")).catch(() => { v.muted = true; v.play().catch(() => {}); $("soundBtn").classList.remove("hidden"); });
+      hideOverlay();
+    }
+  }
+}
+
+// 방장이 보낸 프레임 지정 명령을 그 프레임 직전에 실행하도록 예약한다
+function lsSchedule(c) {
+  if (LS.seen.has(c.id)) return;
+  LS.seen.add(c.id);
+  // 이미 지난 프레임의 명령이면 방장과 다른 흐름이 된다 → 멈추고 영상으로
+  if (c.f < NetSync.next()) return lsFail("방장 명령이 늦게 도착해 영상으로 바꿨어요");
+  // 이 맞추기 번호로 진행 중일 때만 실행한다(멈춘 뒤 자리 잡기로 빈 입력 진행하는 동안 옛 명령이 실행되지 않게)
+  const id = LS.id;
+  NetSync.at(c.f, () => {
+    if (LS.state !== "live" || LS.id !== id) return;
+    if (c.k === "restart") { window.EJS_emulator.gameManager.restart(); LS.resetRan = LS.ran; }
+  });
+}
+
+// 방장 → {t:"ls", id, a: 첫 프레임, r: 입력 묶음, c: 명령}
+function lsReceive(msg) {
+  if (LS.state !== "live" || msg.id !== LS.id) return;
+  const cmds = Lockstep.parseCommands(msg.c);
+  if (!cmds) return; // 명령 목록이 틀린 메시지는 통째로 버린다(일부 명령만 받고 진행하지 않게)
+  // 명령을 먼저 예약한다(그 프레임의 입력이 같은 메시지로 오므로, 입력보다 늦게 예약되는 일이 없게)
+  for (const c of cmds) if (c.f > LS.F) lsSchedule(c);
+  if (LS.state !== "live") return;
+  const top0 = LS.top;
+  // 아직 진행하지 않은 프레임의 칸은 덮어쓰지 않는다(이 휴대폰이 멈춘 사이 계속 받아도). 넘치는 프레임은 버리고, 뒤처짐은 방장이 따진다
+  const limit = NetSync.next() + LS_RING;
+  const ok = Lockstep.decodeRuns(msg.a, msg.r, (f, a, b, c, d) => {
+    if (f <= LS.top || f >= limit) return;
+    const k = f % LS_RING;
+    LS.rxF[k] = f;
+    LS.rx[k * 4] = a; LS.rx[k * 4 + 1] = b; LS.rx[k * 4 + 2] = c; LS.rx[k * 4 + 3] = d;
+  });
+  if (!ok) return;
+  while (LS.rxF[(LS.top + 1) % LS_RING] === LS.top + 1) LS.top++;
+  if (LS.top !== top0) lsAck(false);
+}
+
+// 빠짐없이 받은 마지막 프레임을 방장에게 알린다(방장은 그다음부터 다시 보낸다). 너무 잦지 않게 30ms 에 한 번까지
+function lsAck(force) {
+  if (LS.state !== "live" || !LS.ready) return;
+  const now = performance.now();
+  if (!force && now - LS.lastAck < 30) {
+    if (!LS.ackTimer) LS.ackTimer = setTimeout(() => { LS.ackTimer = null; lsAck(true); }, 30);
+    return;
+  }
+  LS.lastAck = now;
+  // x: 다음에 진행할 프레임(방장이 이 휴대폰이 실제로 얼마나 뒤처졌는지 본다)
+  try { if (J.conn && J.conn.open) J.conn.send({ t: "la", id: LS.id, f: LS.top, x: NetSync.frame(), live: 1, hf: LS.hf }); } catch { /* 무시 */ }
+}
+
+// ───────── 디싱크 감지(4단계) ─────────
+// 방장 → {t:"lh", id, f, s, bs, h}: 방장이 프레임 f 직전에 만든 상태 해시
+function lsHostHash(msg) {
+  if (LS.state !== "live" || msg.id !== LS.id || !Number.isInteger(msg.f) || msg.f <= LS.F) return;
+  const h = { s: msg.s, bs: msg.bs, h: msg.h };
+  if (!Lockstep.validHashes(h)) return; // 틀린 해시는 받았다고 알리지 않는다(방장이 다시 보낸다)
+  if (msg.f > LS.hf) LS.hf = msg.f;
+  if (LS.hostH.has(msg.f)) return;
+  LS.hostH.set(msg.f, h);
+  lsTrimHashes(LS.hostH);
+  lsCompare(msg.f);
+}
+// 프레임 f 직전의 내 상태 해시(lsFrameEnd 가 방장과 같은 경계에서 부른다)
+function lsHashAt(f) {
+  let bytes = null;
+  try { bytes = window.EJS_emulator.gameManager.getState(); } catch (e) { console.warn("해시용 상태 저장 실패", e); }
+  if (!bytes || !bytes.length) return;
+  LS.myH.set(f, Lockstep.blockHashes(bytes));
+  lsTrimHashes(LS.myH);
+  lsCompare(f);
+}
+function lsTrimHashes(map) {
+  const old = NetSync.frame() - LS_HASH_KEEP * Lockstep.HASH_EVERY;
+  for (const k of [...map.keys()]) if (k < old) map.delete(k);
+  while (map.size > LS_HASH_KEEP) map.delete(Math.min(...map.keys()));
+}
+function lsCompare(f) {
+  const a = LS.myH.get(f), b = LS.hostH.get(f);
+  if (!a || !b) return;
+  LS.myH.delete(f);
+  LS.hostH.delete(f);
+  const r = Lockstep.compareHashes(a, b);
+  LS.cmps.push([f, r.d, r.n]);
+  if (LS.cmps.length > 30) LS.cmps.shift();
+  if (r.bad) lsDesync(f, r);
+}
+function lsDesync(f, r) {
+  const now = performance.now();
+  if (now - LS.lastDesync < LS_DESYNC_GAP) return; // 방금 다시 맞췄다: 다음 비교에서 다시 본다
+  LS.lastDesync = now;
+  LS.desyncAt = LS.desyncAt.filter(t => now - t < LS_DESYNC_WINDOW);
+  LS.desyncAt.push(now);
+  console.warn(`방장 게임과 어긋남: 프레임 ${f}, 다른 조각 ${r.d}/${r.n}`);
+  try { if (J.conn && J.conn.open) J.conn.send({ t: "ls-desync", id: LS.id, f, d: r.d, n: r.n }); } catch { /* 무시 */ }
+  // 프레임 처리 중일 수 있으므로 바로 다음에
+  // (그사이 다른 일로 새로 맞췄으면 그 맞추기를 건드리지 않는다)
+  const id = LS.id, still = () => LS.state === "live" && LS.id === id;
+  if (LS.desyncAt.length > LS_DESYNC_MAX) setTimeout(() => { if (still()) lsFail("방장 게임과 자꾸 어긋나 영상으로 봅니다"); }, 0);
+  else setTimeout(() => { if (still()) lsSync(true); }, 0);
+}
+
+// NetSync: 프레임 f 의 확정 입력. 아직 도착하지 않았으면 null(그 프레임을 진행하지 않고 기다림)
+function lsInput(f) {
+  // 진행 중이 아니면 멈춰 있되, 코어가 아직 자리 잡지 않았으면 빈 입력으로 돌린다(상태를 불러오기 전 준비)
+  if (LS.state !== "live") return lsSettled() ? null : [0, 0, 0, 0];
+  if (f > LS.top) { LS.starving = true; return null; }
+  if (LS.starving && LS.top - f + 1 < LS_CUSHION) return null;
+  LS.starving = false;
+  const k = f % LS_RING;
+  if (LS.rxF[k] !== f) return null;
+  return [LS.rx[k * 4], LS.rx[k * 4 + 1], LS.rx[k * 4 + 2], LS.rx[k * 4 + 3]];
+}
+
+// 프레임을 하나 진행할 때마다: 받아 둔 프레임이 쌓였으면 빨리 감기로 따라잡는다(빨리 감기도 루프 한 번에 한 프레임이라 세기는 그대로)
+function lsFrameEnd(frame) {
+  LS.ran++;
+  if (LS.state !== "live" && LS.ran - LS.resetRan === LS_SETTLE) {
+    if (LS.settleWait) { const w = LS.settleWait; LS.settleWait = null; w(); } // 기다리던 맞추기를 잇는다
+    if (LS.state === "off") setTimeout(lsEnsure, 0); // 기다리던 맞추기가 없으면 새로(lsEnsure 가 필요한지 따진다)
+  }
+  if (LS.state !== "live") return lsSetFF(false);
+  // 방장과 같은 경계(프레임 frame 을 실행하기 직전, 그 프레임의 명령보다 먼저)에서 상태 해시
+  if (LS.ready && frame > LS.F && frame % Lockstep.HASH_EVERY === 0) lsHashAt(frame);
+  if (LS.state !== "live") return lsSetFF(false);
+  const backlog = LS.top - frame + 1; // 받았지만 아직 진행하지 않은 프레임 수
+  LS.over = backlog > LS_CUSHION + 1 ? LS.over + 1 : 0;
+  if (LS.ff) {
+    if (backlog <= LS_CUSHION) { lsSetFF(false); LS.over = 0; }
+    else if (++LS.ffFrames > FF_MAX) { lsSetFF(false); LS.over = 0; LS.ffCool = frame + FF_COOL; }
+  } else if (frame >= LS.ffCool && (backlog > FF_ON || LS.over > FF_HOLD)) {
+    LS.ffFrames = 0;
+    lsSetFF(true);
+  }
+  // 빨리 감기로도 줄지 않는 뒤처짐: 방장 상태를 다시 받아 건너뛴다(프레임 처리 중이므로 바로 다음에)
+  const now = performance.now();
+  if (backlog <= LS_SOFT_BACKLOG) LS.lagSince = 0;
+  else if (!LS.lagSince) LS.lagSince = now;
+  else if (now - LS.lagSince > LS_SOFT_MS && now - LS.lastSoft > LS_SOFT_GAP) {
+    LS.lastSoft = now;
+    LS.lagSince = 0;
+    setTimeout(() => { if (LS.state === "live") lsSync(true); }, 0);
+  }
+}
+function lsSetFF(on) {
+  if (LS.ff === on) return;
+  const gm = window.EJS_emulator && window.EJS_emulator.gameManager;
+  if (!gm) return;
+  try {
+    if (on) gm.setFastForwardRatio(FF_RATIO);
+    gm.toggleFastForward(on ? 1 : 0);
+    LS.ff = on;
+  } catch (e) { console.warn("빨리 감기 전환 실패", e); }
+}
+
+// 방장 → {t:"ls-stop", id, why}: 방장이 각자 실행을 멈추고 영상으로 돌렸다(이 휴대폰이 너무 뒤처짐 등) → 다시 맞춘다
+function lsStopped(msg) {
+  if (LS.state !== "live" || msg.id !== LS.id) return;
+  lsHalt();
+  if (++LS.retries > LS_MAX_RETRY) return lsFail("이 휴대폰이 게임 속도를 따라가지 못해 영상으로 봅니다");
+  toast("방장 게임과 다시 맞추는 중…", 2500);
+  setTimeout(lsEnsure, 500);
+}
+
 // ───────── 지연 표시 ─────────
 // "입력"은 데이터 연결 왕복 시간(ping). "영상"은 버튼을 누른 뒤 화면에 보이기까지의 추정치로,
 // ping(입력 올라감 + 영상 내려옴) + 수신 쪽 대기 버퍼·디코딩 시간(WebRTC getStats)을 더한 값이다.
@@ -511,7 +884,8 @@ function showNet() {
   if (rtt == null) return;
   const v = J.videoDelay;
   const worst = v != null ? v : rtt;
-  setNet("입력 " + rtt + "ms" + (v != null ? " · 영상 ≈" + v + "ms" : ""), worst < 60 ? "ok" : worst < 150 ? "wait" : "bad");
+  const tail = LS.state === "live" ? " · 각자 실행" : v != null ? " · 영상 ≈" + v + "ms" : "";
+  setNet("입력 " + rtt + "ms" + tail, worst < 60 ? "ok" : worst < 150 ? "wait" : "bad");
   $("netStatus").title = J.videoDetail || "";
 }
 async function updateVideoDelay() {
@@ -603,7 +977,15 @@ function bindTurbo(layoutKey) {
     onChange: t => { J.turbo = t; if (J.pad) J.pad.setTurbo(t.bits); sendInput(); },
   });
 }
-function heartbeat() { sendInput(); } // 0.2초마다 현재 상태를 다시 보내 놓친 입력을 보정
+// 0.2초마다 현재 상태를 다시 보내 놓친 입력을 보정. 각자 실행 중이면 받은 프레임 알림도 다시 보낸다(순서·도착 보장이 없으므로)
+function heartbeat() {
+  sendInput();
+  if (LS.state === "live" && LS.ready) {
+    lsAck(true);
+    if (EmuAudio.blocked()) $("soundBtn").classList.remove("hidden");
+    if (LS.retries && performance.now() - LS.liveAt > LS_RETRY_RESET) LS.retries = 0;
+  }
+}
 function ping() {
   if (J.conn && J.conn.open) { try { J.conn.send({ t: "ping", ts: performance.now() }); } catch { /* 무시 */ } }
   // 6초 넘게 응답이 없으면 끊긴 것으로 보고 다시 연결
@@ -615,7 +997,9 @@ function ping() {
 
 // ───────── 메뉴 ─────────
 $("soundBtn").onclick = () => {
+  EmuAudio.resume();
   const v = $("video");
+  if (LS.state === "live") { $("soundBtn").classList.add("hidden"); return; }
   v.muted = false;
   v.play().catch(() => {});
   $("soundBtn").classList.add("hidden");
