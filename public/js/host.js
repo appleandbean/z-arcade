@@ -111,16 +111,17 @@ async function renderLibrary() {
 }
 
 let pendingFiles = [];
-$("fileInput").addEventListener("change", e => {
+$("fileInput").addEventListener("change", async e => {
   pendingFiles = Array.from(e.target.files || []);
   e.target.value = "";
   if (!pendingFiles.length) return;
+  const guesses = await Promise.all(pendingFiles.map(guessSystemFile));
   const box = $("addList");
   box.innerHTML = "";
   pendingFiles.forEach((f, i) => {
     const row = document.createElement("label");
     row.className = "field";
-    const opts = Object.entries(SYSTEMS).map(([k, s]) => `<option value="${k}" ${k === guessSystem(f.name) ? "selected" : ""}>${s.name}</option>`).join("");
+    const opts = Object.entries(SYSTEMS).map(([k, s]) => `<option value="${k}" ${k === guesses[i] ? "selected" : ""}>${s.name}</option>`).join("");
     row.innerHTML = `<span class="ellipsis">${escapeHtml(f.name)}</span><select data-i="${i}">${opts}</select>`;
     box.appendChild(row);
   });
@@ -679,8 +680,12 @@ document.addEventListener("visibilitychange", () => {
     if (!res.ok) return alert("시험용 ROM 을 불러오지 못했습니다: " + devRom);
     const blob = await res.blob();
     const name = devRom.split("/").pop();
-    const entry = { id: "dev", fileName: name, system: params.get("system") || guessSystem(name), size: blob.size };
-    startGame(entry, new File([blob], name));
+    const file = new File([blob], name);
+    const entry = { id: "dev", fileName: name, system: params.get("system") || await guessSystemFile(file), size: blob.size };
+    // &device=teamplayer|teamplayer2|wayplay|jcart : 목록에 없는 ROM(4인 시험 ROM 등)을 4인 어댑터로 시험
+    const device = params.get("device");
+    if (device) (GAMES_4P[entry.system] = GAMES_4P[entry.system] || {})[fileBase(name)] = { title: name, players: 4, device: device === "jcart" ? undefined : device };
+    startGame(entry, file);
     return;
   }
   renderLibrary();

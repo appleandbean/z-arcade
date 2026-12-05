@@ -342,10 +342,42 @@ function guessSystem(fileName) {
   if (ext === "zip" || ext === "7z") {
     const g = typeof GAMES_4P !== "undefined" ? GAMES_4P : {};
     const base = fileBase(fileName);
-    for (const k of ["snes", "nes"]) if ((g[k] || {})[base]) return k;
+    for (const k of ["snes", "nes", "md"]) if (consolePreset(g[k], base)) return k;
   }
   for (const [k, s] of Object.entries(SYSTEMS)) if (s.exts.includes(ext)) return k;
   return "arcade";
+}
+// 파일 내용까지 보고 기종을 정한다. 콘솔 ROM 하나만 든 zip 은 안쪽 파일 확장자로 정해서,
+// 슈퍼패미컴판과 메가 드라이브판 이름이 같은 게임(Street Racer 등)을 구분한다. 아케이드 zip 은 파일이 여럿이라 이름으로 추정
+async function guessSystemFile(file) {
+  if (fileExt(file.name) === "zip") {
+    try {
+      const names = await zipEntryNames(file);
+      if (names.length === 1) {
+        const ext = fileExt(names[0]);
+        for (const [k, s] of Object.entries(SYSTEMS)) if (!s.exts.includes("zip") && s.exts.includes(ext)) return k;
+      }
+    } catch { /* 읽지 못하면 이름으로 추정 */ }
+  }
+  return guessSystem(file.name);
+}
+// zip 중앙 디렉터리에서 파일 이름 목록만 읽는다(압축은 풀지 않음)
+async function zipEntryNames(file) {
+  const tailLen = Math.min(file.size, 65557);
+  const tail = new DataView(await file.slice(file.size - tailLen).arrayBuffer());
+  let eocd = -1;
+  for (let i = tailLen - 22; i >= 0; i--) if (tail.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) return [];
+  const count = tail.getUint16(eocd + 10, true), size = tail.getUint32(eocd + 12, true), offset = tail.getUint32(eocd + 16, true);
+  const cd = new DataView(await file.slice(offset, offset + size).arrayBuffer());
+  const dec = new TextDecoder(), names = [];
+  for (let p = 0, n = 0; n < count && p + 46 <= cd.byteLength && cd.getUint32(p, true) === 0x02014b50; n++) {
+    const nameLen = cd.getUint16(p + 28, true), extraLen = cd.getUint16(p + 30, true), commentLen = cd.getUint16(p + 32, true);
+    const nm = dec.decode(new Uint8Array(cd.buffer, cd.byteOffset + p + 46, nameLen));
+    if (!nm.endsWith("/")) names.push(nm);
+    p += 46 + nameLen + extraLen + commentLen;
+  }
+  return names;
 }
 // 게임 설정 최종 결정: { system, core, layoutKey, layout, players, title, selectLabel, startLabel }
 // 콘솔 4인 주변기기를 켜는 RetroArch 설정(컨트롤러 포트 장치 번호는 각 코어 소스 기준)
@@ -356,10 +388,17 @@ const DEVICE_CFG = {
   multitap: "input_libretro_device_p2 = 257\n",
   fourscore: "input_libretro_device_p3 = 513\ninput_libretro_device_p4 = 513\n",
   fc4: "input_libretro_device_p3 = 513\ninput_libretro_device_p4 = 513\ninput_libretro_device_p5 = 769\n",
+  //  teamplayer: genesis_plus_gx 1번 포트에 세가 팀 플레이어(3버튼, SUBCLASS(JOYPAD,5) = 1537) → 1P~4P
+  //  wayplay: genesis_plus_gx 에 EA 4-Way Play(3버튼, SUBCLASS(JOYPAD,3) = 1025). 두 포트를 함께 쓰는 어댑터라 1·2번 포트 모두 지정
+  //  teamplayer2: 팀 플레이어를 2번 포트에 꽂는 게임용(1번 포트 일반 패드 = 1P, 팀 플레이어 = 2P~5P)
+  //  (J-Cart 게임은 카트리지 안에 3P·4P 단자가 있어 코어가 알아서 켜므로 장치 설정이 필요 없다)
+  teamplayer: "input_libretro_device_p1 = 1537\n",
+  teamplayer2: "input_libretro_device_p2 = 1537\n",
+  wayplay: "input_libretro_device_p1 = 1025\ninput_libretro_device_p2 = 1025\n",
 };
 // RetroArch 1.21(EmulatorJS)은 retroarch.cfg 의 input_libretro_device_pN 을 읽기만 하고 코어 포트에 적용하지 않는다.
 // 같은 내용을 코어 리맵 파일(remaps/<코어 이름>/<코어 이름>.rmp)로 넣어야 실제로 적용된다(2026-12-05 슈퍼 봄버맨 2로 확인).
-const REMAP_DIR = { snes9x: "Snes9x", fceumm: "FCEUmm" };
+const REMAP_DIR = { snes9x: "Snes9x", fceumm: "FCEUmm", genesis_plus_gx: "Genesis Plus GX" };
 function deviceRemap(core, preset) {
   const body = preset && DEVICE_CFG[preset.device];
   return body && REMAP_DIR[core] ? { dir: REMAP_DIR[core], body } : null;
@@ -367,7 +406,14 @@ function deviceRemap(core, preset) {
 function findPreset(system, base) {
   const g = typeof GAMES_4P !== "undefined" ? GAMES_4P : {};
   if (system === "arcade" || system === "mame") return ARCADE_PRESETS[base] || (g.arcade || {})[base] || null;
-  return (g[system] || {})[base] || null;
+  return consolePreset(g[system], base);
+}
+// 콘솔 게임 이름 찾기: 파일 이름 그대로 먼저, 없으면 지역·판 표시를 뗀 이름으로 찾는다.
+// 예) "mega bomberman (europe, korea)", "(k) mega bomberman (usa)" → "mega bomberman"
+function consolePreset(list, base) {
+  if (!list) return null;
+  const plain = base.replace(/^\(k\)\s*/, "").replace(/(\s*[([][^)\]]*[)\]])+$/, "").trim();
+  return list[base] || list[plain] || null;
 }
 function resolveGameConfig(entry) {
   const sys = SYSTEMS[entry.system] || SYSTEMS.arcade;
