@@ -252,11 +252,17 @@ function onCall(call) {
   J.call = call;
   J.gotStream = false;
   call.answer(undefined, { sdpTransform: preferH264 });
+  // 방장은 립싱크를 끄려고 영상과 소리를 서로 다른 스트림으로 보낸다 → 받은 트랙을 한 스트림으로 모아 재생
+  const merged = new MediaStream();
   call.on("stream", stream => {
     if (J.call !== call) return;
     J.gotStream = true;
     const v = $("video");
-    v.srcObject = stream;
+    for (const t of stream.getTracks()) {
+      for (const old of merged.getTracks()) if (old.kind === t.kind && old !== t) merged.removeTrack(old);
+      if (!merged.getTracks().includes(t)) merged.addTrack(t);
+    }
+    if (v.srcObject !== merged) v.srcObject = merged;
     // 지연을 줄이기 위해 수신 버퍼를 최소로
     const pc = call.peerConnection;
     if (pc) for (const r of pc.getReceivers()) {

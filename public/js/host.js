@@ -312,18 +312,39 @@ function startCapture() {
   ctx.fillStyle = "#000";
   ctx.fillRect(0, 0, cap.width, cap.height);
   S.capCanvas = cap;
-  S.capStream = cap.captureStream(q.fps);
-  const vt = S.capStream.getVideoTracks()[0];
+  // 프레임을 직접 밀어 넣는 방식(captureStream(0) + requestFrame): 에뮬레이터가 새 프레임을 그린 직후 바로 보내
+  // 브라우저의 캡처 주기를 기다리는 지연을 없앤다. 지원하지 않는 브라우저는 고정 주기 캡처로 대신한다.
+  let vt = null, manual = false;
+  try {
+    S.capStream = cap.captureStream(0);
+    vt = S.capStream.getVideoTracks()[0];
+    manual = !!(vt && typeof vt.requestFrame === "function");
+  } catch { /* 아래에서 대신 */ }
+  if (!manual) {
+    S.capStream = cap.captureStream(q.fps);
+    vt = S.capStream.getVideoTracks()[0];
+  }
   if (vt && "contentHint" in vt) vt.contentHint = "motion";
 
+  let lastFrame = -1, lastPush = 0;
   const draw = () => {
-    const src = window.EJS_emulator && window.EJS_emulator.canvas;
+    const emu = window.EJS_emulator;
+    const src = emu && emu.canvas;
     if (src && src.width && src.height) {
-      // 화면 비율을 유지하며 가운데 맞춤
-      const sw = src.width, sh = src.height;
-      const scale = Math.min(cap.width / sw, cap.height / sh);
-      const dw = Math.round(sw * scale), dh = Math.round(sh * scale);
-      ctx.drawImage(src, 0, 0, sw, sh, (cap.width - dw) >> 1, (cap.height - dh) >> 1, dw, dh);
+      // 에뮬레이터 프레임이 바뀌었을 때만 복사·전송(120Hz 화면에서 같은 프레임을 두 번 보내지 않음).
+      // 멈춰 있어도 0.5초마다 한 장은 보내 화면이 끊기지 않게 한다.
+      let f = -2;
+      try { f = emu.gameManager.getFrameNum(); } catch { /* 무시 */ }
+      const now = performance.now();
+      if (f !== lastFrame || f === -2 || now - lastPush > 500) {
+        lastFrame = f; lastPush = now;
+        // 화면 비율을 유지하며 가운데 맞춤
+        const sw = src.width, sh = src.height;
+        const scale = Math.min(cap.width / sw, cap.height / sh);
+        const dw = Math.round(sw * scale), dh = Math.round(sh * scale);
+        ctx.drawImage(src, 0, 0, sw, sh, (cap.width - dw) >> 1, (cap.height - dh) >> 1, dw, dh);
+        if (manual) { try { vt.requestFrame(); } catch { /* 무시 */ } }
+      }
     }
     requestAnimationFrame(draw);
   };
@@ -551,7 +572,7 @@ function ensureCall(g, force = false) {
   }
   const stream = buildOutgoingStream();
   if (!stream.getTracks().length) return;
-  const call = S.peer.call(g.conn.peer, stream, { sdpTransform: preferH264, metadata: { kind: "screen" } });
+  const call = S.peer.call(g.conn.peer, stream, { sdpTransform: sdp => splitAvSync(preferH264(sdp)), metadata: { kind: "screen" } });
   if (!call) return;
   g.call = call;
   const t0 = performance.now();

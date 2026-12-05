@@ -514,6 +514,22 @@ function preferH264(sdp) {
   } catch { return sdp; }
 }
 
+// 소리를 영상과 다른 스트림으로 표시한다(SDP 의 소리 구간 msid 의 스트림 이름만 바꿈).
+// 같은 스트림이면 받는 쪽 브라우저가 소리 재생 시점에 맞추려고 영상을 버퍼에 붙잡아 두어(립싱크) 화면 지연이 크게 늘어난다.
+// 게임에서는 입력 반응이 중요하므로 립싱크를 끈다.
+function splitAvSync(sdp) {
+  try {
+    const parts = sdp.split(/\r\n(?=m=)/);
+    for (let i = 0; i < parts.length; i++) {
+      if (!parts[i].startsWith("m=audio")) continue;
+      parts[i] = parts[i]
+        .replace(/^a=msid:\S+ /gm, "a=msid:zarcade-sound ")
+        .replace(/^(a=ssrc:\d+ msid:)\S+ /gm, "$1zarcade-sound ");
+    }
+    return parts.join("\r\n");
+  } catch { return sdp; }
+}
+
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
