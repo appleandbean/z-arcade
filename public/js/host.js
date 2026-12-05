@@ -113,7 +113,9 @@ async function renderLibrary() {
       </button>
       <button class="game-del" aria-label="삭제">✕</button>`;
     // 오락실 게임은 방장이 몇 P로 할지 먼저 고른다(고른 버튼을 누르는 순간 게임 시작)
-    li.querySelector(".game-main").onclick = () => cfg.seatSelect ? askHostSeat(e, cfg) : startFromLibrary(e.id, 0);
+    // 콘솔 게임은 자리가 자동이라 바로 시작하되, 각자 실행을 쓸 수 있으면 연결 방식만 먼저 고른다
+    li.querySelector(".game-main").onclick = () => cfg.seatSelect ? askHostSeat(e, cfg)
+      : canRunLocal(cfg, { size: e.size, name: e.fileName }) ? askRunMode(e, cfg) : startFromLibrary(e.id, 0);
     li.querySelector(".game-del").onclick = async () => {
       if (confirm(`'${cfg.title}'을(를) 이 휴대폰 목록에서 지울까요?`)) { await Library.remove(e.id); renderLibrary(); }
     };
@@ -211,6 +213,30 @@ function askHostSeat(entry, cfg) {
     rememberHostSeat(entry.id, slot);
     startFromLibrary(entry.id, slot, run);
   });
+  openSheet("seatSheet");
+}
+
+// 게임 시작 전(자리가 자동인 콘솔 게임): 연결 방식만 고르고 시작한다. 오락실의 자리 고르기 창을 같이 쓴다
+function askRunMode(entry, cfg) {
+  if (S.starting || S.game) return;
+  $("seatTitle").textContent = "게임 시작";
+  $("seatHint").textContent = `${cfg.title} · 최대 ${cfg.players}인. 친구 자리는 들어오는 순서대로 정해집니다.`;
+  $("runRow").classList.remove("hidden");
+  $("runLocal").checked = loadRunMode() === "local";
+  const box = $("seatBtns");
+  box.textContent = "";
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "btn primary";
+  b.style.gridColumn = "1 / -1";
+  b.textContent = "시작하기";
+  b.onclick = () => {
+    const run = $("runLocal").checked ? "local" : "video";
+    try { localStorage.setItem("zarcade.runMode", run); } catch { /* 무시 */ }
+    closeSheets();
+    startFromLibrary(entry.id, 0, run);
+  };
+  box.appendChild(b);
   openSheet("seatSheet");
 }
 

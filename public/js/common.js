@@ -451,8 +451,9 @@ function resolveGameConfig(entry) {
 const SEAT_SELECT_SYSTEMS = ["arcade"];
 
 // 각자 실행 모드(참가자 휴대폰도 게임을 직접 돌림)를 쓸 수 있는 기종.
-// 0단계 검증에서 결정론(같은 입력 → 같은 결과)과 상태 불러오기를 확인한 FBNeo(오락실)만 연다(docs/netplay-phase0.md).
-const LOCAL_RUN_SYSTEMS = ["arcade"];
+// 오락실(FBNeo)은 0단계에서(docs/netplay-phase0.md), 슈퍼패미컴(snes9x)·패미컴(fceumm)·메가 드라이브(genesis_plus_gx)는
+// 6단계에서(docs/netplay-phase6.md "콘솔") 결정론(같은 입력 → 같은 결과)과 상태 불러오기, 방장·참가자 해시 비교를 확인했다.
+const LOCAL_RUN_SYSTEMS = ["arcade", "snes", "nes", "md"];
 
 // EmulatorJS 전역 설정(EJS_*). 방장과 참가자가 완전히 같은 설정으로 에뮬레이터를 켜도록 한곳에서 만든다.
 // game: resolveGameConfig 결과, file: 게임 파일(File), localRun: 각자 실행 모드
