@@ -209,7 +209,7 @@ function setHostSlot(n) {
   const old = S.hostSlot;
   const prev = S.slots[n];
   if (prev && prev !== S.host) prev.slot = -1; // 잠시 끊겨 있던 참가자의 자리는 비운다(다시 들어오면 새로 고른다)
-  applyMask(old, 0, { bits: 0, frames: 3 });
+  clearSlot(old);
   S.slots[old] = undefined;
   S.hostSlot = n;
   S.slots[n] = S.host;
@@ -279,6 +279,10 @@ function startGame(entry, file, hostSlot) {
     EJS_defaultControls: { 0: {}, 1: {}, 2: {}, 3: {} },
     EJS_onGameStart: onEmulatorStarted,
   });
+  // 프레임 단위 입력: 매 프레임 직전에 4자리의 최종 입력을 확정해 넣는다(첫 프레임부터 세도록 게임을 불러오기 전에 시작)
+  NetSync.start({ inputFor: frameInputs });
+  // EEPROM 초기화 후 리셋을 기다리는 기판: 정확히 BOOT_RESET_FRAME 프레임째 직전에 한 번 다시 시작
+  if (S.game.bootReset) restartEmu(BOOT_RESET_FRAME);
   const s = document.createElement("script");
   s.src = "vendor/emulatorjs/loader.js";
   document.body.appendChild(s);
@@ -292,96 +296,105 @@ function onEmulatorStarted() {
   const emu = window.EJS_emulator;
   try { emu.elements.parent.blur && emu.elements.parent.blur(); } catch { /* 무시 */ }
   startCapture();
-  // EEPROM 초기화 후 리셋을 기다리는 기판: 약 12초(720프레임) 뒤 자동으로 한 번 다시 시작
-  if (S.game.bootReset) {
-    toast("첫 부팅 초기화 중… 잠시 후 자동으로 다시 시작합니다", 5000);
-    const gm = emu.gameManager;
-    const iv = setInterval(() => {
-      let f = 0;
-      try { f = gm.getFrameNum(); } catch { /* 무시 */ }
-      if (f >= 720) { clearInterval(iv); gm.restart(); }
-    }, 500);
-  }
+  if (S.game.bootReset) toast("첫 부팅 초기화 중… 잠시 후 자동으로 다시 시작합니다", 5000);
   // 이미 들어와 있던 친구들에게 화면 보내기
   for (const g of allGuests()) ensureCall(g);
   pushRoster();
 }
 
-// 입력 주입: 비트 마스크의 바뀐 부분만 simulateInput 으로 보낸다.
-// 아주 짧은 탭(누름·뗌이 한 프레임 안에 도착)도 게임이 읽을 수 있도록 최소 MIN_HOLD 동안은 누른 상태를 유지한다.
-// 터보(연사): 터보 버튼을 누르고 있는 동안 에뮬레이터 프레임 번호에 맞춰 누름·뗌을 번갈아 넣는다.
-// 네트워크를 거치지 않고 방장 쪽에서 만들기 때문에 친구 자리도 연타 간격이 고르다.
-const MIN_HOLD = 50; // ms (약 3프레임)
+// 입력: 터치·게임패드·친구 신호는 applyMask 로 "지금 누르고 있는 버튼"(rawMask)만 바꾼다.
+// 에뮬레이터에 들어가는 최종 입력은 매 프레임 직전에 frameInputs 가 프레임 번호 기준으로 확정한다(NetSync).
+//  - 짧은 탭: 두 프레임 사이에 눌렀다 뗀 버튼도 tapLatch 에 모아 두었다가 다음 프레임에 넣는다.
+//  - 최소 유지: 누른 버튼은 최소 MIN_HOLD_FRAMES 프레임 동안 누른 상태로 둔다(게임이 짧은 탭을 읽도록).
+//  - 터보(연사): 터보 버튼을 누르고 있는 동안 프레임 번호에 맞춰 누름·뗌을 번갈아 넣는다.
+// 모든 판단을 방장이 프레임 단위로 하므로, 나중에 이 확정 입력만 친구들에게 보내면 모두 같은 결과가 나온다.
+const MIN_HOLD_FRAMES = 3;         // 약 50ms
+const BOOT_RESET_FRAME = 720;      // EEPROM 초기화를 기다리는 기판의 자동 리셋 시점(약 12초)
+const newBitArrays = () => [0, 1, 2, 3].map(() => new Array(16).fill(0));
 const rawMask = [0, 0, 0, 0];      // 실제로 누르고 있는 버튼
+const tapLatch = [0, 0, 0, 0];     // 지난 프레임 이후 새로 누른 버튼(그새 뗐어도 한 번은 넣는다)
+const releaseNow = [false, false, false, false]; // 자리를 비웠다: 다음 프레임에 최소 유지 없이 모두 뗀다
 const turboBits = [0, 0, 0, 0];    // 터보가 켜진 버튼
 const turboFrames = [3, 3, 3, 3];  // 누름·뗌 한쪽이 이어지는 프레임 수
-const turboStart = [0, 0, 0, 0];   // 터보 버튼을 누르기 시작한 프레임(누르자마자 바로 눌린 상태로 시작)
-const wantMask = [0, 0, 0, 0];
-const pressedAt = [new Array(16).fill(0), new Array(16).fill(0), new Array(16).fill(0), new Array(16).fill(0)];
-const releaseTimer = [0, 0, 0, 0];
-
-function curFrame() {
-  try {
-    const f = window.EJS_emulator.gameManager.getFrameNum();
-    if (Number.isFinite(f)) return f;
-  } catch { /* 무시 */ }
-  return Math.floor(performance.now() / (1000 / 60));
-}
+const turboStart = newBitArrays(); // 버튼별로 터보를 누르기 시작한 프레임(누르자마자 눌린 상태로 시작)
+const wantMask = [0, 0, 0, 0];     // 최소 유지를 적용하기 전의 입력
+const pressedAt = newBitArrays();  // 버튼별로 눌린 상태가 된 프레임
 
 // player 자리의 입력을 바꾼다. turbo({ bits, frames })를 주면 그 자리의 터보 설정도 바꾼다.
 function applyMask(player, mask, turbo) {
   if (player < 0 || player > 3) return;
+  mask = (mask | 0) & 0xffff;
   const heldBefore = rawMask[player] & turboBits[player];
   if (turbo) {
     turboBits[player] = (Number(turbo.bits) | 0) & 0xffff;
     turboFrames[player] = Math.max(1, Math.min(8, Number(turbo.frames) | 0 || 3));
   }
+  // 게임이 시작되기 전(로딩 중)에 눌렀다 뗀 버튼은 모으지 않는다(시작하자마자 엉뚱하게 눌리지 않도록)
+  if (S.started) tapLatch[player] |= mask & ~rawMask[player];
   rawMask[player] = mask;
-  const held = mask & turboBits[player];
-  if (held && !heldBefore) turboStart[player] = curFrame();
-  pushMask(player);
+  // 터보 위상은 버튼마다 따로 센다(다른 터보 버튼의 뗌 위상에 짧은 탭이 묻히지 않도록)
+  const newly = mask & turboBits[player] & ~heldBefore;
+  if (newly) for (let bit = 0; bit < 16; bit++) if (newly & (1 << bit)) turboStart[player][bit] = NetSync.frame();
 }
 
-// 터보 위상을 반영한 최종 입력을 에뮬레이터에 넣는다
-function pushMask(player) {
-  const held = rawMask[player] & turboBits[player];
-  let mask = rawMask[player];
+// 자리를 비우거나(이동·나가기), 연결이 끊기거나, 입력 신호가 끊겼을 때: 그 자리의 버튼과 대기 중인 탭을 모두 지운다.
+// 최소 유지도 적용하지 않고 다음 프레임에 바로 뗀다. 터보 설정은 그 자리의 다음 입력 신호로 다시 받는다.
+function clearSlot(player) {
+  if (player < 0 || player > 3) return;
+  rawMask[player] = 0;
+  tapLatch[player] = 0;
+  turboBits[player] = 0;
+  releaseNow[player] = true;
+}
+
+// 프레임 f 직전에 player 자리의 최종 입력을 정한다
+function frameMask(player, f) {
+  if (releaseNow[player]) {
+    releaseNow[player] = false;
+    wantMask[player] = 0;
+    S.prevMask[player] = 0;
+    return 0;
+  }
+  const raw = rawMask[player] | tapLatch[player];
+  tapLatch[player] = 0;
+  const held = raw & turboBits[player];
+  let mask = raw;
   if (held) {
-    const f = curFrame();
-    if (f < turboStart[player]) turboStart[player] = f; // 게임을 다시 시작해 프레임 번호가 줄어든 경우
-    const on = Math.floor((f - turboStart[player]) / turboFrames[player]) % 2 === 0;
-    if (!on) mask &= ~held;
+    for (let bit = 0; bit < 16; bit++) {
+      const b = 1 << bit;
+      if (!(held & b)) continue;
+      const on = Math.floor((f - turboStart[player][bit]) / turboFrames[player]) % 2 === 0;
+      if (!on) mask &= ~b;
+    }
   }
   wantMask[player] = mask;
-  const gm = window.EJS_emulator && window.EJS_emulator.gameManager;
-  if (!S.started || !gm) { S.prevMask[player] = 0; return; }
   const prev = S.prevMask[player];
-  const now = performance.now();
-  let next = prev;
-  let wait = 0;
+  let next = mask;
   for (let bit = 0; bit < 16; bit++) {
     const b = 1 << bit;
-    const want = (mask & b) !== 0, had = (prev & b) !== 0;
-    if (want && !had) { gm.simulateInput(player, bit, 1); next |= b; pressedAt[player][bit] = now; }
-    else if (!want && had) {
-      // 터보가 만든 뗌은 프레임에 맞춘 것이므로 최소 유지 시간을 기다리지 않는다
-      const left = (held & b) ? 0 : MIN_HOLD - (now - pressedAt[player][bit]);
-      if (left > 0) wait = Math.max(wait, left);
-      else { gm.simulateInput(player, bit, 0); next &= ~b; }
+    if ((prev & b) && !(mask & b)) {
+      // 터보가 만든 뗌은 프레임에 맞춘 것이므로 최소 유지를 적용하지 않는다
+      if (!(held & b) && f - pressedAt[player][bit] < MIN_HOLD_FRAMES) next |= b;
+    } else if ((next & b) && !(prev & b)) {
+      pressedAt[player][bit] = f;
     }
   }
   S.prevMask[player] = next;
-  if (wait > 0) {
-    clearTimeout(releaseTimer[player]);
-    releaseTimer[player] = setTimeout(() => pushMask(player), wait + 1);
-  }
+  return next;
 }
 
-// 터보 버튼을 누르고 있는 자리만 매 화면 갱신마다 다시 계산한다
-(function turboTick() {
-  for (let p = 0; p < 4; p++) if (rawMask[p] & turboBits[p]) pushMask(p);
-  requestAnimationFrame(turboTick);
-})();
+function frameInputs(f) {
+  return [frameMask(0, f), frameMask(1, f), frameMask(2, f), frameMask(3, f)];
+}
+
+// 게임을 처음부터 다시 시작한다. 게임 상태를 바꾸는 조작이므로 프레임 경계(at)에서 한다.
+// frame 을 주지 않으면 다음 프레임 직전에 한다. 리셋 전에 모인 짧은 탭은 버린다.
+function restartEmu(frame) {
+  return NetSync.at(frame === undefined ? NetSync.frame() : frame, () => {
+    tapLatch.fill(0);
+    window.EJS_emulator.gameManager.restart();
+  });
+}
 
 // ───────────────────────── 4. 화면·소리 송출 스트림 ─────────────────────────
 function startCapture() {
@@ -535,7 +548,7 @@ function onGuestConnection(conn) {
     const pc = conn.peerConnection;
     if (!pc) return;
     if (["disconnected", "failed", "closed"].includes(pc.iceConnectionState)) {
-      if (g.slot >= 0 && S.slots[g.slot] === g) applyMask(g.slot, 0);
+      if (g.slot >= 0 && S.slots[g.slot] === g) clearSlot(g.slot);
       if (pc.iceConnectionState !== "disconnected") { clearInterval(watch); gone(); }
     }
     if (!conn.open && pc.iceConnectionState === "closed") clearInterval(watch);
@@ -670,18 +683,18 @@ function supersede(g) {
 
 // g 를 slot 자리에 앉힌다(앉아 있던 자리·관전 목록에서는 뺀다)
 function occupy(g, slot) {
-  if (g.slot >= 0 && g.slot !== slot && S.slots[g.slot] === g) { applyMask(g.slot, 0); S.slots[g.slot] = undefined; }
+  if (g.slot >= 0 && g.slot !== slot && S.slots[g.slot] === g) { clearSlot(g.slot); S.slots[g.slot] = undefined; }
   if (g.conn && S.spectators.get(g.conn.peer) === g) S.spectators.delete(g.conn.peer);
   g.picking = false;
   g.ep = ++seatEpoch;
   g.slot = slot;
   S.slots[slot] = g;
   saveSlot(g.cid, slot);
-  applyMask(slot, 0, { bits: 0, frames: 3 }); // 새 사람의 터보 설정은 첫 입력 신호로 받는다
+  clearSlot(slot); // 새 사람의 터보 설정은 첫 입력 신호로 받는다
 }
 // g 가 앉아 있던 자리를 비운다. forget 이면 다시 들어와도 그 자리로 돌려보내지 않는다.
 function releaseSeat(g, forget) {
-  if (g.slot >= 0 && S.slots[g.slot] === g) { applyMask(g.slot, 0); S.slots[g.slot] = undefined; }
+  if (g.slot >= 0 && S.slots[g.slot] === g) { clearSlot(g.slot); S.slots[g.slot] = undefined; }
   g.slot = -1;
   if (forget && g.cid) forgetSlot(g.cid);
 }
@@ -837,7 +850,7 @@ function onGuestGone(g) {
   g.lastSeen = Date.now();
   clearInterval(g._watch);
   // 같은 기기가 새로 접속해 자리를 이어받았다면 그 자리의 입력은 건드리지 않는다
-  if (g.slot >= 0 && S.slots[g.slot] === g) applyMask(g.slot, 0);
+  if (g.slot >= 0 && S.slots[g.slot] === g) clearSlot(g.slot);
   if (g.call) { try { g.call.close(); } catch { /* 무시 */ } g.call = null; }
   // 같은 참가자 주소로 다시 들어온 새 연결은 지우지 않는다
   if (g.conn && S.spectators.get(g.conn.peer) === g) S.spectators.delete(g.conn.peer);
@@ -927,12 +940,12 @@ setInterval(() => {
   for (let i = 0; i < 4; i++) {
     const g = S.slots[i];
     if (!g || g === S.host || g._gone) continue;
-    if ((rawMask[i] || wantMask[i] || S.prevMask[i]) && now - (g.lastIn || 0) > INPUT_TIMEOUT) applyMask(i, 0);
+    if ((rawMask[i] || wantMask[i] || S.prevMask[i]) && now - (g.lastIn || 0) > INPUT_TIMEOUT) clearSlot(i);
   }
 }, 250);
 $("restartBtn").onclick = () => {
   const gm = window.EJS_emulator && window.EJS_emulator.gameManager;
-  if (gm && confirm("게임을 처음부터 다시 시작할까요?")) { gm.restart(); closeSheets(); }
+  if (gm && confirm("게임을 처음부터 다시 시작할까요?")) { restartEmu(); closeSheets(); }
 };
 $("changeBtn").onclick = () => {
   if (!confirm("지금 게임을 끝내고 목록으로 돌아갈까요? (방 코드는 유지됩니다)")) return;

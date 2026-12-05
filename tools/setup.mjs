@@ -27,12 +27,10 @@ function copyDir(src, dst, filter = () => true) {
   }
 }
 
-fs.rmSync(out, { recursive: true, force: true });
-
 // 1) EmulatorJS 본체: 개별 소스를 loader.js 가 읽는 순서대로 이어 붙여 emulator.min.js 하나로 만든다.
+//    아래 연결 위치 검사가 실패해도 기존 public/vendor 가 남도록, 번들을 메모리에서 다 만든 뒤에 지우고 쓴다.
 const order = ["emulator.js", "nipplejs.js", "shaders.js", "storage.js", "gamepad.js",
   "GameManager.js", "socket.io.min.js", "compression.js"];
-fs.mkdirSync(ejsOut, { recursive: true });
 let bundle = order.map(f => `/* ${f} */\n` + fs.readFileSync(path.join(ejsSrc, "src", f), "utf8")).join("\n;\n");
 // Z-Arcade 가 게임별로 RetroArch 설정(멀티탭·포스코어 같은 컨트롤러 장치)을 덧붙일 수 있게 한다.
 // host.js 가 게임 시작 전에 window.ZARCADE_RA_CFG 에 설정 줄을 넣는다(input_max_users 등).
@@ -49,6 +47,18 @@ bundle = bundle.replace(REMAP_ANCHOR, REMAP_ANCHOR + `
             const r = window.ZARCADE_RA_REMAP;
             this.writeFile("/home/web_user/retroarch/userdata/config/remaps/" + r.dir + "/" + r.dir + ".rmp", r.body);
         }`);
+// 프레임 경계 훅: 코어의 Emscripten MainLoop 은 Module.preMainLoop/postMainLoop 를 "초기화 때 한 번만" 읽는다.
+// 게임 시작 뒤 Module 에 넣으면 무시되므로 EJS_Runtime 초기화 설정에 넣어 둔다.
+// 매 프레임 직전에 window.ZARCADE_PRE_FRAME(false 를 돌려주면 그 프레임을 건너뜀), 직후에 window.ZARCADE_POST_FRAME 을 부른다.
+// public/js/netsync.js 가 이 둘을 채운다(docs/netplay-phase0.md 참고).
+const RUNTIME_ANCHOR = `window.EJS_Runtime({\n            noInitialRun: true,`;
+if (bundle.split(RUNTIME_ANCHOR).length !== 2) throw new Error("EmulatorJS 코어 초기화 코드가 바뀌어 Z-Arcade 프레임 훅을 넣지 못했습니다");
+bundle = bundle.replace(RUNTIME_ANCHOR, RUNTIME_ANCHOR + `
+            // Z-Arcade: 프레임 경계 훅(넷플레이 입력 동기화)
+            preMainLoop: () => (window.ZARCADE_PRE_FRAME ? window.ZARCADE_PRE_FRAME() : undefined),
+            postMainLoop: () => { if (window.ZARCADE_POST_FRAME) window.ZARCADE_POST_FRAME(); },`);
+fs.rmSync(out, { recursive: true, force: true });
+fs.mkdirSync(ejsOut, { recursive: true });
 fs.writeFileSync(path.join(ejsOut, "emulator.min.js"), bundle);
 copy(path.join(ejsSrc, "emulator.css"), path.join(ejsOut, "emulator.min.css"));
 copy(path.join(ejsSrc, "loader.js"), path.join(ejsOut, "loader.js"));
